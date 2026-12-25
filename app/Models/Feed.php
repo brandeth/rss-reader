@@ -42,6 +42,8 @@ class Feed extends Model
     /** @use HasFactory<FeedFactory> */
     use HasFactory;
 
+    public const MAX_URL_LENGTH = 768;
+
     /**
      * @var array<string, mixed>
      */
@@ -64,6 +66,14 @@ class Feed extends Model
     public function items(): HasMany
     {
         return $this->hasMany(FeedItem::class);
+    }
+
+    /**
+     * Get the feed's own icon, or the usual address of its website's icon.
+     */
+    public function iconUrl(): string
+    {
+        return $this->icon_url ?? rtrim((string) preg_replace('#^(https?://[^/?\#]+).*$#is', '$1', $this->site_url ?? $this->url), '/').'/favicon.ico';
     }
 
     /**

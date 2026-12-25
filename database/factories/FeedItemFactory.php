@@ -4,6 +4,8 @@ namespace Database\Factories;
 
 use App\Models\Feed;
 use App\Models\FeedItem;
+use App\Models\ItemRead;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -28,5 +30,15 @@ class FeedItemFactory extends Factory
             'published_at' => now(),
             'sort_at' => now(),
         ];
+    }
+
+    /**
+     * Indicate that a user has read the item.
+     */
+    public function readBy(User $user): static
+    {
+        return $this->afterCreating(function (FeedItem $item) use ($user): void {
+            ItemRead::create(['user_id' => $user->id, 'feed_item_id' => $item->id]);
+        });
     }
 }

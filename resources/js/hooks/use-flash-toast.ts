@@ -13,7 +13,23 @@ export function useFlashToast(): void {
                 return;
             }
 
-            toast[data.type](data.message);
+            const { undoUrl } = data;
+
+            toast[data.type](
+                data.message,
+                undoUrl
+                    ? {
+                          duration: 10000,
+                          action: {
+                              label: 'Undo',
+                              onClick: () =>
+                                  router.delete(undoUrl, {
+                                      preserveScroll: true,
+                                  }),
+                          },
+                      }
+                    : undefined,
+            );
         });
     }, []);
 }
