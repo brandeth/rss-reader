@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Actions\Feeds;
+
+use Illuminate\Support\Str;
+
+class FeedText
+{
+    private const INLINE_TAGS = 'a|abbr|b|cite|code|em|i|mark|q|small|span|strong|sub|sup|u';
+
+    /**
+     * Get the plain text of an HTML fragment.
+     */
+    public function plain(?string $html): string
+    {
+        $html = (string) preg_replace('/<!--.*?-->|<(script|style)\b[^>]*>.*?<\/\1>/is', ' ', (string) $html);
+        $html = (string) preg_replace('/<\/?(?:'.self::INLINE_TAGS.')\b[^>]*>/i', '', $html);
+        $html = (string) preg_replace('/<[a-z\/!?][^>]*>/i', ' ', $html);
+
+        return $this->squish($this->decode($html));
+    }
+
+    /**
+     * Get the plain text of a title.
+     *
+     * Titles such as "Using the <details> element" are common, so a tag is only
+     * treated as markup when it is an inline tag that is also closed.
+     */
+    public function title(?string $html): string
+    {
+        $title = (string) preg_replace('/<br\s*\/?>/i', ' ', (string) $html);
+
+        do {
+            $title = (string) preg_replace('/<('.self::INLINE_TAGS.')(?:\s[^>]*)?>(.*?)<\/\1>/is', '$2', $title, count: $replaced);
+        } while ($replaced > 0);
+
+        return $this->squish($this->decode($title));
+    }
+
+    /**
+     * Get a short plain text excerpt of an HTML fragment.
+     */
+    public function excerpt(string $plain, int $length): string
+    {
+        $plain = (string) preg_replace('/\s*The post .{1,300}? (?:appeared first|first appeared) on .{1,100}$/su', '', $plain);
+
+        return Str::limit($plain, $length, '…', preserveWords: true);
+    }
+
+    private function decode(string $text): string
+    {
+        return html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    private function squish(string $text): string
+    {
+        return Str::squish($text);
+    }
+}

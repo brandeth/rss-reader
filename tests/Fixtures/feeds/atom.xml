@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:base="https://example.org/blog/">
+  <title type="html">Field &amp;amp; Notes</title>
+  <subtitle>Things I learned</subtitle>
+  <link rel="self" href="https://example.org/atom.xml"/>
+  <link href="https://example.org/blog/"/>
+  <icon>/icon.png</icon>
+  <author><name>Linus</name></author>
+  <entry>
+    <id>tag:example.org,2024:1</id>
+    <title>XHTML entry</title>
+    <link rel="enclosure" href="https://example.org/audio.mp3"/>
+    <link rel="alternate" href="2024/first"/>
+    <published>2024-01-15T10:30:00+02:00</published>
+    <updated>2024-02-01T00:00:00Z</updated>
+    <summary>Short summary</summary>
+    <content type="xhtml"><div xmlns="http://www.w3.org/1999/xhtml"><p>Hello <strong>there</strong></p><img src="a.png"/></div></content>
+  </entry>
+  <entry>
+    <id>tag:example.org,2024:2</id>
+    <title>Updated only</title>
+    <link href="https://example.org/second"/>
+    <author><name>Margaret</name></author>
+    <author><name>Katherine</name></author>
+    <updated>2024-02-01T00:00:00Z</updated>
+  </entry>
+</feed>
