@@ -6,6 +6,7 @@ import type {
     FeedItem,
     ItemScope,
     ItemsPageProps,
+    ReaderPageProps,
     SidebarData,
     SidebarGroupData,
 } from '@/types';
@@ -30,6 +31,94 @@ function changeGroup<TGroup extends SidebarGroupData>(
                 : feed,
         ),
     };
+}
+
+/** What changed in the reader, which the list does not know about when someone goes back to it. */
+const changedInReader = new Map<number, boolean>();
+
+let openedList: string | null = null;
+let openedItemId: number | null = null;
+
+/**
+ * Remember where an article was opened, to return there later.
+ */
+export function openInReader(item: FeedItem): void {
+    openedList = window.location.pathname + window.location.search;
+    openedItemId = item.id;
+    setItemRead(item, true);
+}
+
+export function isOpenedFromList(): boolean {
+    return openedList !== null;
+}
+
+/**
+ * Go back to the list as it was, with the articles that were loaded and the scroll position.
+ */
+export function returnToList(url: string): boolean {
+    if (openedList !== url) {
+        return false;
+    }
+
+    window.history.back();
+
+    return true;
+}
+
+/**
+ * Bring a list up to date after going back to it. Returns the item that was opened from it.
+ */
+export function restoreList(): number | null {
+    const itemId = openedItemId;
+    openedList = null;
+    openedItemId = null;
+
+    if (changedInReader.size > 0) {
+        const changes = new Map(changedInReader);
+        changedInReader.clear();
+
+        router.replace<PageProps>({
+            preserveScroll: true,
+            preserveState: true,
+            props: (props) => ({
+                ...props,
+                items: {
+                    ...props.items,
+                    data: props.items.data.map((item) => ({
+                        ...item,
+                        isRead: changes.get(item.id) ?? item.isRead,
+                    })),
+                },
+            }),
+        });
+        router.reload({ only: ['sidebar', 'unreadCount'] });
+    }
+
+    return itemId;
+}
+
+/**
+ * Mark the article in the reader as read or unread.
+ */
+export function setArticleRead(id: number, isRead: boolean): void {
+    const fail = () => {
+        toast.error('The article could not be updated. Try again.');
+
+        return false;
+    };
+
+    router
+        .optimistic<ReaderPageProps>(() => ({ isRead }))
+        .visit(isRead ? read(id) : unread(id), {
+            async: true,
+            showProgress: false,
+            preserveScroll: true,
+            preserveState: true,
+            only: ['sidebar', 'isRead'],
+            onSuccess: () => changedInReader.set(id, isRead),
+            onHttpException: fail,
+            onNetworkError: fail,
+        });
 }
 
 /**

@@ -10,6 +10,7 @@ export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
     title,
+    backTo,
 }: AppLayoutProps) {
     return (
         <AppShell variant="sidebar">
@@ -21,7 +22,11 @@ export default function AppSidebarLayout({
                 tabIndex={-1}
                 className="min-w-0 overflow-x-clip pb-14 outline-none md:pb-0"
             >
-                <AppSidebarHeader breadcrumbs={breadcrumbs} title={title} />
+                <AppSidebarHeader
+                    breadcrumbs={breadcrumbs}
+                    title={title}
+                    backTo={backTo}
+                />
                 {children}
             </AppContent>
             <MobileNav />

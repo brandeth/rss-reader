@@ -92,6 +92,7 @@ class ItemController extends Controller
             'unreadCount' => fn () => $items->clone()->unreadBy($user)->count(),
             'items' => Inertia::scroll(fn () => FeedItemResource::collection($items->clone()
                 ->select(['id', 'feed_id', 'url', 'title', 'summary', 'published_at', 'sort_at'])
+                ->selectRaw('content is not null as has_content')
                 ->withExists(['reads as is_read' => fn (Builder $query) => $query->where('user_id', $user->id)])
                 ->when($filter === 'unread', fn (Builder $query) => $query->unreadBy($user))
                 ->orderByDesc('sort_at')

@@ -30,6 +30,18 @@ export function formatRelativeTime(date: string): string {
         : 'just now';
 }
 
+/**
+ * Describe a date in the future as "in 2h".
+ */
+export function formatTimeUntil(date: string): string {
+    const seconds = (new Date(date).getTime() - Date.now()) / 1000;
+    const unit = relativeUnits.find(([, size]) => seconds >= size);
+
+    return unit
+        ? relativeFormat.format(Math.round(seconds / unit[1]), unit[0])
+        : 'soon';
+}
+
 export function formatFullDate(date: string): string {
     return fullFormat.format(new Date(date));
 }

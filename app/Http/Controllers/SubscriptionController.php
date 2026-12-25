@@ -27,6 +27,7 @@ class SubscriptionController extends Controller
     {
         $subscriptions = $request->user()->subscriptions()->with('feed')->withStats($request->user())->get()
             ->sortBy(fn (Subscription $subscription): string => $subscription->title(), SORT_NATURAL | SORT_FLAG_CASE)
+            ->sortByDesc(fn (Subscription $subscription): bool => $subscription->health()->isProblem())
             ->values();
 
         return Inertia::render('feeds/index', [

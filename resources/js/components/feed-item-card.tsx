@@ -1,4 +1,5 @@
-import { Circle, CircleCheck } from 'lucide-react';
+import { Link } from '@inertiajs/react';
+import { BookOpen, Circle, CircleCheck } from 'lucide-react';
 import { FeedIcon } from '@/components/feed-icon';
 import { RelativeTime } from '@/components/relative-time';
 import { Badge } from '@/components/ui/badge';
@@ -8,17 +9,21 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { setItemRead } from '@/lib/read-state';
+import { openInReader, setItemRead } from '@/lib/read-state';
 import { cn } from '@/lib/utils';
-import type { FeedItem } from '@/types';
+import { show } from '@/routes/items';
+import type { FeedItem, ItemScope } from '@/types';
 
 export function FeedItemCard({
     item,
-    showSource,
+    scope,
+    filter,
 }: {
     item: FeedItem;
-    showSource: boolean;
+    scope: ItemScope;
+    filter: 'all' | 'unread';
 }) {
+    const showSource = scope.type !== 'feed';
     const toggleLabel = item.isRead ? 'Mark as unread' : 'Mark as read';
     const markAsRead = () => setItemRead(item, true);
 
@@ -80,10 +85,40 @@ export function FeedItemCard({
                         {item.summary}
                     </p>
                 )}
-                {showSource && item.category && (
-                    <Badge variant="secondary" className="mt-1">
-                        {item.category}
-                    </Badge>
+                {(item.hasContent || (showSource && item.category)) && (
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                        {showSource && item.category && (
+                            <Badge variant="secondary">{item.category}</Badge>
+                        )}
+                        {item.hasContent && (
+                            <Button
+                                variant="link"
+                                size="sm"
+                                asChild
+                                className="relative z-10 h-6 px-0 has-[>svg]:px-0"
+                            >
+                                <Link
+                                    href={show(item.id, {
+                                        query: {
+                                            list: scope.type,
+                                            id: scope.id ?? undefined,
+                                            filter:
+                                                filter === 'unread'
+                                                    ? filter
+                                                    : undefined,
+                                        },
+                                    })}
+                                    onClick={() => openInReader(item)}
+                                >
+                                    <BookOpen aria-hidden="true" />
+                                    Read here
+                                    <span className="sr-only">
+                                        : {item.title}
+                                    </span>
+                                </Link>
+                            </Button>
+                        )}
+                    </div>
                 )}
             </div>
             <Tooltip>

@@ -162,3 +162,16 @@ test('the management pages show the user\'s feeds and categories', function () {
     $this->get(route('subscriptions.edit', $subscription))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('feeds/edit')->where('feed.id', $subscription->id));
 });
+
+test('feeds with a problem are listed first with their next check', function () {
+    $user = User::factory()->create();
+    foreach (['Alpha' => FeedStatus::Active, 'Beta' => FeedStatus::Error, 'Gamma' => FeedStatus::Active, 'Omega' => FeedStatus::Dead] as $title => $status) {
+        Feed::factory()->has(Subscription::factory()->for($user))->create([
+            'title' => $title, 'status' => $status, 'next_fetch_at' => '2024-01-01 10:00:00',
+        ]);
+    }
+
+    $this->actingAs($user)->get(route('subscriptions.index'))->assertInertia(fn (Assert $page) => $page
+        ->where('feeds', fn ($feeds): bool => $feeds->pluck('title')->all() === ['Beta', 'Omega', 'Alpha', 'Gamma'])
+        ->where('feeds.0.nextCheckAt', '2024-01-01T10:00:00Z'));
+});

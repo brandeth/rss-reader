@@ -31,13 +31,6 @@ class StoreReadBatchRequest extends FormRequest
      */
     public function subscriptions(): Builder
     {
-        $subscriptions = $this->user()->subscriptions()->getQuery();
-
-        return match ($this->validated('type')) {
-            'category' => $subscriptions->where('category_id', $this->integer('id')),
-            'uncategorized' => $subscriptions->whereNull('category_id'),
-            'feed' => $subscriptions->whereKey($this->integer('id')),
-            default => $subscriptions,
-        };
+        return $this->user()->subscriptions()->inList($this->validated('type'), $this->integer('id'))->getQuery();
     }
 }

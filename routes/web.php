@@ -6,6 +6,7 @@ use App\Http\Controllers\FeedRefreshController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ItemReadController;
 use App\Http\Controllers\ReadBatchController;
+use App\Http\Controllers\ReaderController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,7 @@ Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subsc
     Route::inertia('saved', 'saved')->name('saved');
     Route::inertia('discover', 'discover')->name('discover');
 
+    Route::get('items/{item}', [ReaderController::class, 'show'])->name('items.show');
     Route::put('items/{item}/read', [ItemReadController::class, 'store'])->name('items.read');
     Route::delete('items/{item}/read', [ItemReadController::class, 'destroy'])->name('items.unread');
     Route::post('read-batches', [ReadBatchController::class, 'store'])->name('read-batches.store');

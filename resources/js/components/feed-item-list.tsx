@@ -4,7 +4,8 @@ import { FeedItemCard } from '@/components/feed-item-card';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDay } from '@/lib/dates';
-import type { FeedItem } from '@/types';
+import { restoreList } from '@/lib/read-state';
+import type { FeedItem, ItemScope } from '@/types';
 
 function groupByDay(items: FeedItem[]): [string, FeedItem[]][] {
     const days = new Map<string, FeedItem[]>();
@@ -19,10 +20,12 @@ function groupByDay(items: FeedItem[]): [string, FeedItem[]][] {
 
 export function FeedItemList({
     items,
-    showSource,
+    scope,
+    filter,
 }: {
     items: FeedItem[];
-    showSource: boolean;
+    scope: ItemScope;
+    filter: 'all' | 'unread';
 }) {
     const list = useRef<HTMLDivElement>(null);
     const focusIndex = useRef<number | null>(null);
@@ -39,6 +42,17 @@ export function FeedItemList({
                 ?.focus({ preventScroll: true });
         }
     }, [items]);
+
+    // Someone who comes back from the reader continues at the article they opened.
+    useEffect(() => {
+        const itemId = restoreList();
+
+        if (itemId !== null) {
+            list.current
+                ?.querySelector<HTMLElement>(`[data-item="${itemId}"]`)
+                ?.focus({ preventScroll: true });
+        }
+    }, []);
 
     return (
         <div ref={list}>
@@ -89,7 +103,8 @@ export function FeedItemList({
                                 >
                                     <FeedItemCard
                                         item={item}
-                                        showSource={showSource}
+                                        scope={scope}
+                                        filter={filter}
                                     />
                                 </li>
                             ))}

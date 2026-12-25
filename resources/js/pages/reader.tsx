@@ -1,0 +1,232 @@
+import { Head, Link } from '@inertiajs/react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Circle,
+    CircleCheck,
+    ExternalLink,
+} from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { FeedIcon } from '@/components/feed-icon';
+import { Button } from '@/components/ui/button';
+import { formatFullDate } from '@/lib/dates';
+import { isOpenedFromList, setArticleRead } from '@/lib/read-state';
+import { show } from '@/routes/items';
+import { show as showFeed } from '@/routes/subscriptions';
+import type { ReaderPageProps } from '@/types';
+
+export default function Reader({
+    article,
+    isRead,
+    list,
+    previous,
+    next,
+}: ReaderPageProps) {
+    const heading = useRef<HTMLHeadingElement>(null);
+    const openedId = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (openedId.current === article.id) {
+            return;
+        }
+
+        // The link that was followed is gone or belongs to the previous article, so focus moves to this one.
+        if (openedId.current !== null || isOpenedFromList()) {
+            heading.current?.focus({ preventScroll: true });
+        }
+
+        openedId.current = article.id;
+
+        if (!isRead) {
+            setArticleRead(article.id, true);
+        }
+    }, [article.id, isRead]);
+
+    const query = {
+        list: list.type,
+        id: list.id ?? undefined,
+        filter: list.filter === 'unread' ? 'unread' : undefined,
+    };
+
+    return (
+        <>
+            <Head title={article.title} />
+            <div className="mx-auto w-full max-w-content px-4 py-8 md:px-6 md:py-12">
+                <article dir="auto">
+                    <header className="space-y-4 border-b pb-6">
+                        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <FeedIcon url={article.source.iconUrl} />
+                            <Link
+                                href={showFeed(article.source.id)}
+                                className="hover:underline"
+                            >
+                                {article.source.title}
+                            </Link>
+                        </p>
+                        <h1
+                            ref={heading}
+                            tabIndex={-1}
+                            className="text-xl font-semibold tracking-tight break-words outline-none md:text-2xl"
+                        >
+                            {article.title}
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                            {article.author && `${article.author} · `}
+                            {!article.hasDate && 'Found '}
+                            <time
+                                dateTime={article.date}
+                                suppressHydrationWarning
+                            >
+                                {formatFullDate(article.date)}
+                            </time>
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                            {article.url && (
+                                <OriginalLink url={article.url}>
+                                    Read original
+                                </OriginalLink>
+                            )}
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    setArticleRead(article.id, !isRead)
+                                }
+                            >
+                                {isRead ? (
+                                    <Circle aria-hidden="true" />
+                                ) : (
+                                    <CircleCheck aria-hidden="true" />
+                                )}
+                                {isRead ? 'Mark as unread' : 'Mark as read'}
+                            </Button>
+                        </div>
+                    </header>
+
+                    {article.content ? (
+                        <>
+                            <p className="sr-only">
+                                Links in this article open in a new tab.
+                            </p>
+                            {/* Sanitized on the server by the PrepareArticle action. */}
+                            <div
+                                className="article-content pt-8"
+                                dangerouslySetInnerHTML={{
+                                    __html: article.content,
+                                }}
+                            />
+                        </>
+                    ) : (
+                        <div className="space-y-4 pt-8">
+                            {article.summary && (
+                                <p className="font-serif text-lg">
+                                    {article.summary}
+                                </p>
+                            )}
+                            <p className="text-sm text-muted-foreground">
+                                This feed only shares a preview.
+                                {article.url &&
+                                    ` Read the full article on ${article.source.title}.`}
+                            </p>
+                        </div>
+                    )}
+
+                    {article.url && (
+                        <footer className="pt-8">
+                            <OriginalLink url={article.url}>
+                                Read on {article.source.title}
+                            </OriginalLink>
+                        </footer>
+                    )}
+                </article>
+
+                {(previous || next) && (
+                    <nav
+                        aria-label="Articles"
+                        className="mt-10 grid gap-3 border-t pt-6 sm:grid-cols-2"
+                    >
+                        {previous && (
+                            <NeighbourLink
+                                label="Previous"
+                                title={previous.title}
+                                href={show.url(previous.id, { query })}
+                            />
+                        )}
+                        {next && (
+                            <NeighbourLink
+                                label="Next"
+                                title={next.title}
+                                href={show.url(next.id, { query })}
+                            />
+                        )}
+                    </nav>
+                )}
+            </div>
+        </>
+    );
+}
+
+function OriginalLink({ url, children }: { url: string; children: ReactNode }) {
+    return (
+        <Button
+            variant="outline"
+            size="sm"
+            asChild
+            className="h-auto min-h-8 whitespace-normal pointer-coarse:min-h-11"
+        >
+            <a href={url} target="_blank" rel="noopener noreferrer">
+                <ExternalLink aria-hidden="true" />
+                <span>
+                    {children}
+                    <span className="sr-only"> (opens in new tab)</span>
+                </span>
+            </a>
+        </Button>
+    );
+}
+
+/**
+ * Replaces the current article in the browser history, so that going back returns to the list.
+ */
+function NeighbourLink({
+    label,
+    title,
+    href,
+}: {
+    label: 'Previous' | 'Next';
+    title: string;
+    href: string;
+}) {
+    const isNext = label === 'Next';
+
+    return (
+        <Link
+            href={href}
+            replace
+            preserveState
+            prefetch
+            className={
+                isNext
+                    ? 'flex min-h-16 flex-col gap-1 rounded-lg border p-4 hover:bg-accent sm:col-start-2 sm:text-right'
+                    : 'flex min-h-16 flex-col gap-1 rounded-lg border p-4 hover:bg-accent'
+            }
+        >
+            <span
+                className={`flex items-center gap-1 text-sm text-muted-foreground ${isNext ? 'sm:justify-end' : ''}`}
+            >
+                {!isNext && <ArrowLeft aria-hidden="true" className="size-4" />}
+                {label}
+                <span className="sr-only">:</span>
+                {isNext && <ArrowRight aria-hidden="true" className="size-4" />}
+            </span>
+            <span className="line-clamp-2 text-base font-medium break-words">
+                {title}
+            </span>
+        </Link>
+    );
+}
+
+Reader.layout = (props: ReaderPageProps) => ({
+    backTo: { title: props.list.title, url: props.list.url },
+});

@@ -2,6 +2,7 @@ import { Link, router } from '@inertiajs/react';
 import { ExternalLink, Pencil, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { FeedHealth } from '@/components/feed-health';
+import { FeedProblem } from '@/components/feed-problem';
 import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
 import { edit, refresh } from '@/routes/subscriptions';
@@ -39,9 +40,7 @@ export function FeedSummary({ feed }: { feed: FeedDetails }) {
                     </span>
                 )}
             </p>
-            {feed.problem && (
-                <p className="max-w-content text-sm">{feed.problem}</p>
-            )}
+            <FeedProblem feed={feed} />
             <div className="flex flex-wrap gap-2">
                 <Button
                     variant="outline"

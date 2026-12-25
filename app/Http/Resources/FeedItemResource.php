@@ -29,6 +29,7 @@ class FeedItemResource extends JsonResource
             'url' => $this->url,
             'title' => $this->title,
             'summary' => $this->summary,
+            'hasContent' => (bool) $this->getAttribute('has_content'),
             'date' => $this->sort_at->toIso8601ZuluString(),
             'hasDate' => $this->published_at !== null,
             'isRead' => (bool) $this->getAttribute('is_read'),

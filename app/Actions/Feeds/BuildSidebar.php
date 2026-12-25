@@ -2,7 +2,6 @@
 
 namespace App\Actions\Feeds;
 
-use App\Enums\FeedHealth;
 use App\Models\Category;
 use App\Models\Subscription;
 use App\Models\User;
@@ -30,7 +29,7 @@ class BuildSidebar
         return [
             'unreadCount' => (int) $subscriptions->sum('unread_count'),
             'problemCount' => $subscriptions
-                ->filter(fn (Subscription $subscription): bool => in_array($subscription->health(), [FeedHealth::Error, FeedHealth::Dead], true))
+                ->filter(fn (Subscription $subscription): bool => $subscription->health()->isProblem())
                 ->count(),
             'categories' => array_values($user->categories()->orderBy('position')->orderBy('id')->get()
                 ->map(fn (Category $category): array => [
