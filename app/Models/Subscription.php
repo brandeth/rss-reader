@@ -2,11 +2,16 @@
 
 namespace App\Models;
 
+use App\Enums\FeedHealth;
+use App\Enums\FeedStatus;
 use Database\Factories\SubscriptionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,12 +22,16 @@ use Illuminate\Support\Carbon;
  * @property string|null $custom_title
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int|null $unread_count Only set by the "withStats" scope.
+ * @property-read Carbon|null $latest_item_at Only set by the "withStats" scope.
  */
 #[Fillable(['feed_id', 'category_id', 'custom_title'])]
 class Subscription extends Model
 {
     /** @use HasFactory<SubscriptionFactory> */
     use HasFactory;
+
+    private const QUIET_AFTER_DAYS = 30;
 
     /**
      * @return BelongsTo<User, $this>
@@ -46,5 +55,53 @@ class Subscription extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * @return HasMany<FeedItem, $this>
+     */
+    public function items(): HasMany
+    {
+        return $this->hasMany(FeedItem::class, 'feed_id', 'feed_id');
+    }
+
+    /**
+     * Get the name the user knows the feed by.
+     */
+    public function title(): string
+    {
+        return $this->custom_title ?? $this->feed->title ?? parse_url($this->feed->url, PHP_URL_HOST) ?: $this->feed->url;
+    }
+
+    /**
+     * Get the health of the feed. A feed that has not published lately is quiet, which is not a problem.
+     */
+    public function health(): FeedHealth
+    {
+        return match ($this->feed->status) {
+            FeedStatus::Pending => FeedHealth::Pending,
+            FeedStatus::Error => FeedHealth::Error,
+            FeedStatus::Dead => FeedHealth::Dead,
+            FeedStatus::Active => $this->latest_item_at?->lt(now()->subDays(self::QUIET_AFTER_DAYS))
+                ? FeedHealth::Quiet
+                : FeedHealth::Healthy,
+        };
+    }
+
+    /**
+     * Add the number of unread items and the date of the newest item.
+     *
+     * @param  Builder<Subscription>  $query
+     */
+    #[Scope]
+    protected function withStats(Builder $query, User $user): void
+    {
+        $query
+            ->withCount(['items as unread_count' => fn (Builder $query) => $query->whereDoesntHave(
+                'reads',
+                fn (Builder $query) => $query->where('user_id', $user->id),
+            )])
+            ->withMax('items as latest_item_at', 'sort_at')
+            ->withCasts(['latest_item_at' => 'datetime']);
     }
 }

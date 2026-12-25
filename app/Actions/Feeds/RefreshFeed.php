@@ -47,6 +47,14 @@ class RefreshFeed
             return;
         }
 
+        $this->store($feed, $download, $parsed);
+    }
+
+    /**
+     * Store a download that succeeded. Without a parsed feed, the feed has not changed.
+     */
+    public function store(Feed $feed, DownloadedFeed $download, ?ParsedFeed $parsed): void
+    {
         DB::transaction(function () use ($feed, $download, $parsed): void {
             if ($parsed !== null) {
                 $this->storeItems($feed, $parsed->items);
@@ -79,6 +87,7 @@ class RefreshFeed
             'status' => FeedStatus::Active,
             'last_error' => null,
             'failure_count' => 0,
+            'last_attempted_at' => now(),
             'last_succeeded_at' => now(),
             'next_fetch_at' => now()->addSeconds(min($wait, self::MAX_WAIT_MINUTES * 60)),
         ])->save();
@@ -109,7 +118,7 @@ class RefreshFeed
      */
     private function canMoveTo(string $url): bool
     {
-        return strlen($url) <= 768 && Feed::where('url', $url)->doesntExist();
+        return strlen($url) <= Feed::MAX_URL_LENGTH && Feed::where('url', $url)->doesntExist();
     }
 
     /**

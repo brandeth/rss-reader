@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\FeedItem;
+use App\Models\Subscription;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * An item as its reader sees it. The "subscription" relation must be set to the reader's own subscription.
+ *
+ * @mixin FeedItem
+ */
+class FeedItemResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        /** @var Subscription $subscription */
+        $subscription = $this->getRelation('subscription');
+
+        return [
+            'id' => $this->id,
+            'url' => $this->url,
+            'title' => $this->title,
+            'summary' => $this->summary,
+            'date' => $this->sort_at->toIso8601ZuluString(),
+            'hasDate' => $this->published_at !== null,
+            'isRead' => (bool) $this->getAttribute('is_read'),
+            'source' => [
+                'id' => $subscription->id,
+                'title' => $subscription->title(),
+                'iconUrl' => $subscription->feed->iconUrl(),
+            ],
+            'category' => $subscription->category?->name,
+        ];
+    }
+}

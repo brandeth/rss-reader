@@ -1,14 +1,40 @@
 <?php
 
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CategoryOrderController;
+use App\Http\Controllers\FeedRefreshController;
+use App\Http\Controllers\ItemController;
+use App\Http\Controllers\ItemReadController;
+use App\Http\Controllers\ReadBatchController;
+use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'welcome')->name('home');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subscription'])->group(function () {
+    Route::get('dashboard', [ItemController::class, 'index'])->name('dashboard');
     Route::inertia('digest', 'digest')->name('digest');
     Route::inertia('saved', 'saved')->name('saved');
     Route::inertia('discover', 'discover')->name('discover');
+
+    Route::put('items/{item}/read', [ItemReadController::class, 'store'])->name('items.read');
+    Route::delete('items/{item}/read', [ItemReadController::class, 'destroy'])->name('items.unread');
+    Route::post('read-batches', [ReadBatchController::class, 'store'])->name('read-batches.store');
+    Route::delete('read-batches/{batch}', [ReadBatchController::class, 'destroy'])->name('read-batches.destroy');
+
+    Route::get('categories/uncategorized', [ItemController::class, 'uncategorized'])->name('categories.uncategorized');
+    Route::get('categories/{category}', [ItemController::class, 'category'])->name('categories.show');
+    Route::resource('categories', CategoryController::class)->only(['store', 'update', 'destroy']);
+    Route::put('category-order', [CategoryOrderController::class, 'update'])->name('category-order.update');
+
+    Route::post('feeds', [SubscriptionController::class, 'store'])->middleware('throttle:20,1')->name('subscriptions.store');
+    Route::resource('feeds', SubscriptionController::class)
+        ->only(['index', 'create', 'edit', 'update', 'destroy'])
+        ->parameters(['feeds' => 'subscription'])
+        ->names('subscriptions');
+    Route::post('feeds/refresh', [FeedRefreshController::class, 'all'])->middleware('throttle:20,1')->name('subscriptions.refresh-all');
+    Route::post('feeds/{subscription}/refresh', [FeedRefreshController::class, 'one'])->middleware('throttle:20,1')->name('subscriptions.refresh');
+    Route::get('feeds/{subscription}', [ItemController::class, 'subscription'])->name('subscriptions.show');
 });
 
 require __DIR__.'/settings.php';
