@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import type { Auth } from '@/types';
 
 type Props = {
     passwordRules: string;
@@ -114,7 +115,9 @@ export default function Register({ passwordRules }: Props) {
     );
 }
 
-Register.layout = {
+Register.layout = ({ auth }: { auth: Auth }) => ({
     title: 'Create an account',
-    description: 'Enter your details below to create your account',
-};
+    description: auth.guestLifetime
+        ? 'Your feeds, categories and reading progress come with you.'
+        : 'Enter your details below to create your account',
+});

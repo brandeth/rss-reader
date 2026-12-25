@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $url
+ * @property string|null $starter_url The configured address, for feeds that new readers start with.
  * @property string|null $title
  * @property string|null $description
  * @property string|null $site_url
@@ -34,7 +35,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'url', 'title', 'description', 'site_url', 'icon_url', 'status', 'last_error', 'failure_count',
+    'url', 'starter_url', 'title', 'description', 'site_url', 'icon_url', 'status', 'last_error', 'failure_count',
     'etag', 'last_modified', 'last_attempted_at', 'last_succeeded_at', 'next_fetch_at',
 ])]
 class Feed extends Model
@@ -77,7 +78,7 @@ class Feed extends Model
     }
 
     /**
-     * Limit the query to feeds that someone reads and that are ready for another fetch.
+     * Limit the query to feeds that are ready for another fetch and that someone reads or may start with.
      *
      * @param  Builder<Feed>  $query
      */
@@ -85,10 +86,44 @@ class Feed extends Model
     protected function due(Builder $query): void
     {
         $query
-            ->whereHas('subscriptions')
+            ->where(fn (Builder $query) => $query->whereHas('subscriptions')->orWhere->starter())
             ->where(fn (Builder $query) => $query
                 ->whereNull('next_fetch_at')
                 ->orWhere('next_fetch_at', '<=', now()));
+    }
+
+    /**
+     * Limit the query to the curated feeds, which are always kept up to date so that they are ready for new readers.
+     *
+     * @param  Builder<Feed>  $query
+     */
+    #[Scope]
+    protected function starter(Builder $query): void
+    {
+        $query->whereIn('starter_url', self::starterUrls());
+    }
+
+    /**
+     * Limit the query to feeds that can be deleted, because nobody follows them and they are not curated.
+     *
+     * @param  Builder<Feed>  $query
+     */
+    #[Scope]
+    protected function unused(Builder $query): void
+    {
+        $query
+            ->whereDoesntHave('subscriptions')
+            ->where(fn (Builder $query) => $query
+                ->whereNull('starter_url')
+                ->orWhereNotIn('starter_url', self::starterUrls()));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function starterUrls(): array
+    {
+        return array_column(array_merge(...array_values(config()->array('feeds.starter'))), 'url');
     }
 
     /**

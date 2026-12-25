@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Actions\Feeds\LoadStarterFeeds;
 use App\Jobs\RefreshFeedJob;
 use App\Models\Feed;
 use Illuminate\Console\Attributes\Description;
@@ -15,8 +16,10 @@ class RefreshDueFeeds extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): int
+    public function handle(LoadStarterFeeds $loadStarterFeeds): int
     {
+        $loadStarterFeeds->handle();
+
         $count = 0;
 
         foreach (Feed::query()->due()->lazyById(200) as $feed) {

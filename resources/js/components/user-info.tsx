@@ -10,6 +10,7 @@ export function UserInfo({
     showEmail?: boolean;
 }) {
     const getInitials = useInitials();
+    const details = user.is_guest ? 'Temporary session' : user.email;
 
     return (
         <>
@@ -21,9 +22,9 @@ export function UserInfo({
             </Avatar>
             <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
-                {showEmail && (
+                {(showEmail || user.is_guest) && (
                     <span className="truncate text-xs text-muted-foreground">
-                        {user.email}
+                        {details}
                     </span>
                 )}
             </div>

@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import type { PropsWithChildren } from 'react';
 import Heading from '@/components/heading';
 import { Button } from '@/components/ui/button';
@@ -30,12 +30,20 @@ const sidebarNavItems: NavItem[] = [
 
 export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const isGuest = usePage().props.auth.guestLifetime !== null;
+    const navItems = isGuest
+        ? sidebarNavItems.filter((item) => item.title === 'Appearance')
+        : sidebarNavItems;
 
     return (
         <div className="px-4 py-6">
             <Heading
                 title="Settings"
-                description="Manage your profile and account settings"
+                description={
+                    isGuest
+                        ? 'Choose how the app looks'
+                        : 'Manage your profile and account settings'
+                }
             />
 
             <div className="flex flex-col lg:flex-row lg:space-x-12">
@@ -44,7 +52,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                         className="flex flex-col space-y-1 space-x-0"
                         aria-label="Settings"
                     >
-                        {sidebarNavItems.map((item, index) => (
+                        {navItems.map((item, index) => (
                             <Button
                                 key={`${toUrl(item.href)}-${index}`}
                                 size="sm"
