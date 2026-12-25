@@ -43,6 +43,7 @@ export type FeedDetails = {
     health: FeedHealth;
     problem: string | null;
     lastUpdatedAt: string | null;
+    nextCheckAt: string | null;
     latestItemAt: string | null;
 };
 
@@ -53,6 +54,7 @@ export type FeedItem = {
     summary: string | null;
     date: string;
     hasDate: boolean;
+    hasContent: boolean;
     isRead: boolean;
     source: { id: number; title: string; iconUrl: string };
     category: string | null;
@@ -74,4 +76,31 @@ export type ItemsPageProps = {
     unreadCount: number;
     items: { data: FeedItem[] };
     feed?: FeedDetails;
+};
+
+export type Article = {
+    id: number;
+    url: string | null;
+    title: string;
+    author: string | null;
+    summary: string | null;
+    /** Sanitized HTML, or null when the feed only shares a preview. */
+    content: string | null;
+    date: string;
+    hasDate: boolean;
+    source: FeedItem['source'];
+};
+
+export type ArticleLink = { id: number; title: string };
+
+export type ReaderPageProps = {
+    article: Article;
+    isRead: boolean;
+    list: ItemScope & {
+        filter: ItemsPageProps['filter'];
+        title: string;
+        url: string;
+    };
+    previous: ArticleLink | null;
+    next: ArticleLink | null;
 };

@@ -158,3 +158,20 @@ test('files that are not feeds are rejected', function (string $body, FeedError 
     'empty file' => ['', FeedError::NotAFeed],
     'RSS without a channel' => ['<rss version="2.0"></rss>', FeedError::Malformed],
 ]);
+
+test('only articles that are more than a teaser are kept', function (string $ending, bool $isKept) {
+    $text = str_repeat('Words about something. ', 20).$ending;
+
+    $item = parseFeed('<rss version="2.0"><channel><item><title>A</title><description><![CDATA[<p>'.$text.'</p>]]></description></item></channel></rss>')->items[0];
+
+    expect($item->content !== null)->toBe($isKept)
+        ->and($item->summary)->toStartWith('Words about something.');
+})->with([
+    'complete' => ['The end.', true],
+    'mentions reading more' => ['Read more books this year.', true],
+    'read more' => ['<a href="/a">Read more</a>', false],
+    'keep reading' => ['Keep reading.', false],
+    'full article' => ['Read Full Article', false],
+    'named website' => ['Continue reading on Example »', false],
+    'cut off' => ['And then…', false],
+]);

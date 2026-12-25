@@ -89,6 +89,23 @@ class Subscription extends Model
     }
 
     /**
+     * Limit the query to the feeds of one of the lists that items are shown in.
+     *
+     * @param  Builder<Subscription>  $query
+     * @param  int  $id  The category or subscription, for lists that belong to one.
+     */
+    #[Scope]
+    protected function inList(Builder $query, string $type, int $id): void
+    {
+        match ($type) {
+            'category' => $query->where('category_id', $id),
+            'uncategorized' => $query->whereNull('category_id'),
+            'feed' => $query->whereKey($id),
+            default => $query,
+        };
+    }
+
+    /**
      * Add the number of unread items and the date of the newest item.
      *
      * @param  Builder<Subscription>  $query

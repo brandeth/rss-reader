@@ -33,6 +33,7 @@ class SubscriptionResource extends JsonResource
             'health' => $this->health()->value,
             'problem' => $this->feed->last_error?->message(),
             'lastUpdatedAt' => $this->feed->last_succeeded_at?->toIso8601ZuluString(),
+            'nextCheckAt' => $this->feed->next_fetch_at?->toIso8601ZuluString(),
             'latestItemAt' => $this->latest_item_at?->toIso8601ZuluString(),
         ];
     }

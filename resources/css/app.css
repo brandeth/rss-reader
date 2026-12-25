@@ -201,6 +201,120 @@
 }
 
 /*
+ * Articles come from feeds as plain HTML without classes, so they are styled by element.
+ */
+@layer components {
+    .article-content {
+        @apply font-serif text-lg leading-relaxed break-words;
+
+        > * + *,
+        div > * + * {
+            @apply mt-5;
+        }
+
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+            @apply font-sans font-semibold tracking-tight;
+        }
+
+        h2 {
+            @apply mt-10 text-xl;
+        }
+
+        h3 {
+            @apply mt-8 text-lg;
+        }
+
+        h4,
+        h5,
+        h6 {
+            @apply mt-6 text-base;
+        }
+
+        a {
+            @apply text-primary underline underline-offset-4;
+        }
+
+        ul,
+        ol {
+            @apply space-y-2 pl-6;
+        }
+
+        ul {
+            @apply list-disc;
+        }
+
+        ol {
+            @apply list-decimal;
+        }
+
+        li > * + * {
+            @apply mt-2;
+        }
+
+        blockquote {
+            @apply space-y-4 border-l-4 pl-4 text-muted-foreground;
+        }
+
+        img,
+        video {
+            @apply h-auto max-w-full rounded-lg;
+        }
+
+        audio {
+            @apply w-full;
+        }
+
+        figcaption,
+        caption {
+            @apply mt-2 font-sans text-sm text-muted-foreground;
+        }
+
+        code,
+        kbd,
+        samp {
+            @apply rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.85em];
+        }
+
+        pre {
+            @apply overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-sm break-normal;
+
+            code {
+                @apply bg-transparent p-0 text-[1em];
+            }
+        }
+
+        .article-table {
+            @apply overflow-x-auto font-sans text-sm break-normal;
+        }
+
+        table {
+            @apply w-full border-collapse;
+        }
+
+        th,
+        td {
+            @apply border px-3 py-2 text-left align-top;
+        }
+
+        th {
+            @apply bg-muted font-semibold;
+        }
+
+        hr {
+            @apply my-10;
+        }
+
+        summary {
+            @apply cursor-pointer font-semibold;
+        }
+    }
+}
+
+/*
  * One focus indicator for every control. This is deliberately outside a layer so
  * it replaces the low-contrast component rings, and it uses an outline so it
  * stays visible in Windows high contrast mode.

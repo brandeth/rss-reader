@@ -172,7 +172,8 @@ export default function Items({
                 ) : (
                     <FeedItemList
                         items={items.data}
-                        showSource={scope.type !== 'feed'}
+                        scope={scope}
+                        filter={filter}
                     />
                 )}
             </div>

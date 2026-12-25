@@ -6,6 +6,8 @@ use Illuminate\Support\Str;
 
 class FeedText
 {
+    private const MAX_TEASER_LENGTH = 1000;
+
     private const INLINE_TAGS = 'a|abbr|b|cite|code|em|i|mark|q|small|span|strong|sub|sup|u';
 
     /**
@@ -45,6 +47,15 @@ class FeedText
         $plain = (string) preg_replace('/\s*The post .{1,300}? (?:appeared first|first appeared) on .{1,100}$/su', '', $plain);
 
         return Str::limit($plain, $length, '…', preserveWords: true);
+    }
+
+    /**
+     * Tell whether a short text only invites people to read the rest on the website.
+     */
+    public function isTeaser(string $plain): bool
+    {
+        return mb_strlen($plain) < self::MAX_TEASER_LENGTH
+            && preg_match('/(?:…|\.\.\.|\[…\]|(?:read more|keep reading|continue reading\b.{0,60}|read (?:the )?(?:full|rest)\b.{0,30})[\s.»→>]*)$/iu', $plain) === 1;
     }
 
     private function decode(string $text): string

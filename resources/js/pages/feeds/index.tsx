@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { ConfirmDelete } from '@/components/confirm-delete';
 import { EmptyState } from '@/components/empty-state';
 import { FeedHealth } from '@/components/feed-health';
+import { FeedHealthSummary } from '@/components/feed-health-summary';
 import { FeedIcon } from '@/components/feed-icon';
+import { FeedProblem } from '@/components/feed-problem';
 import { ManageCategories } from '@/components/manage-categories';
 import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
@@ -45,7 +47,7 @@ function FeedRow({ feed, category }: { feed: FeedDetails; category: string }) {
                         </span>
                     )}
                 </p>
-                {feed.problem && <p className="text-sm">{feed.problem}</p>}
+                <FeedProblem feed={feed} />
             </div>
             <div className="flex gap-1">
                 <Button
@@ -113,6 +115,7 @@ export default function ManageFeeds({
                             </Link>
                         </Button>
                     </div>
+                    {feeds.length > 0 && <FeedHealthSummary feeds={feeds} />}
                     {feeds.length > 0 ? (
                         <ul role="list" className="divide-y rounded-lg border">
                             {feeds.map((feed) => (

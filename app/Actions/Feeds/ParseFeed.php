@@ -29,7 +29,9 @@ class ParseFeed
 
     private const SUMMARY_LENGTH = 300;
 
-    private const MAX_CONTENT_BYTES = 500_000;
+    private const MIN_ARTICLE_LENGTH = 400;
+
+    public const MAX_CONTENT_BYTES = 500_000;
 
     public function __construct(
         private LoadFeedXml $loadXml,
@@ -152,7 +154,7 @@ class ParseFeed
     }
 
     /**
-     * Keep the HTML only when it holds more than the summary already shows.
+     * Keep the HTML only when it clearly holds more than the summary already shows, and is not a teaser for the full article.
      */
     private function readableContent(string $html): ?string
     {
@@ -160,7 +162,13 @@ class ParseFeed
             return null;
         }
 
-        $hasMore = mb_strlen($this->text->plain($html)) > self::SUMMARY_LENGTH
+        $plain = $this->text->plain($html);
+
+        if ($this->text->isTeaser($plain)) {
+            return null;
+        }
+
+        $hasMore = mb_strlen($plain) >= self::MIN_ARTICLE_LENGTH
             || preg_match('/<(img|picture|video|audio|iframe|pre)\b/i', $html) === 1;
 
         return $hasMore ? trim($html) : null;
