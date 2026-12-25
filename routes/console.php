@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('feeds:refresh')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+Schedule::command('guests:prune')->hourly()->onOneServer();

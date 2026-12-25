@@ -12,6 +12,9 @@ use function Pest\Laravel\artisan;
 use function Pest\Laravel\freezeTime;
 use function Pest\Laravel\mock;
 
+// Starter feeds are always refreshed, so these tests go without them.
+beforeEach(fn () => config(['feeds.starter' => []]));
+
 test('only feeds that are due and have subscribers are queued', function () {
     freezeTime();
     Queue::fake([RefreshFeedJob::class]);

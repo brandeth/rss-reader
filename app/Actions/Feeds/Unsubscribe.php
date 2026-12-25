@@ -2,6 +2,7 @@
 
 namespace App\Actions\Feeds;
 
+use App\Models\Feed;
 use App\Models\ItemRead;
 use App\Models\Subscription;
 use Illuminate\Support\Facades\DB;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 class Unsubscribe
 {
     /**
-     * Remove a subscription with its read items, and the feed itself when nobody else follows it.
+     * Remove a subscription with its read items, and the feed itself when nobody else needs it.
      */
     public function handle(Subscription $subscription): void
     {
@@ -21,9 +22,7 @@ class Unsubscribe
 
             $subscription->delete();
 
-            if ($subscription->feed->subscriptions()->doesntExist()) {
-                $subscription->feed->delete();
-            }
+            Feed::query()->whereKey($subscription->feed_id)->unused()->delete();
         });
     }
 }

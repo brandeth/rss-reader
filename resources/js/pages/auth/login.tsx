@@ -11,6 +11,7 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
+import type { Auth } from '@/types';
 
 type Props = {
     status?: string;
@@ -111,7 +112,9 @@ export default function Login({ status, canResetPassword }: Props) {
     );
 }
 
-Login.layout = {
+Login.layout = ({ auth }: { auth: Auth }) => ({
     title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
-};
+    description: auth.guestLifetime
+        ? 'This ends your guest session. Its feeds and reading progress are not added to your account.'
+        : 'Enter your email and password below to log in',
+});

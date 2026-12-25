@@ -1,8 +1,10 @@
 export type User = {
     id: number;
     name: string;
-    email: string;
+    /** Only empty for guests. */
+    email: string | null;
     avatar?: string;
+    is_guest: boolean;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;
@@ -12,6 +14,8 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /** How long a guest session lasts without activity. Empty for everyone who is not a guest. */
+    guestLifetime: string | null;
 };
 
 export type Passkey = {

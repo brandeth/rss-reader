@@ -104,3 +104,17 @@ export type ReaderPageProps = {
     previous: ArticleLink | null;
     next: ArticleLink | null;
 };
+
+export type PreviewArticle = {
+    id: number;
+    title: string;
+    summary: string | null;
+    source: string;
+    category: string;
+    date: string;
+};
+
+export type StarterCategory = {
+    name: string;
+    feeds: string[];
+};

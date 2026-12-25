@@ -47,6 +47,20 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user is a visitor with a temporary account.
+     */
+    public function guest(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'name' => 'Guest',
+            'email' => null,
+            'password' => null,
+            'is_guest' => true,
+            'last_seen_at' => now(),
+        ]);
+    }
+
+    /**
      * Indicate that the model has two-factor authentication configured.
      */
     public function withTwoFactor(): static

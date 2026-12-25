@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Actions\Feeds\BuildSidebar;
+use Carbon\CarbonInterval;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +42,9 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'guestLifetime' => $request->user()?->is_guest
+                    ? CarbonInterval::minutes(config()->integer('session.lifetime'))->cascade()->forHumans()
+                    : null,
             ],
             'sidebar' => fn () => $request->user() ? app(BuildSidebar::class)->handle($request->user()) : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
