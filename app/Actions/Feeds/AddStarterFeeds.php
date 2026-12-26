@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 
 class AddStarterFeeds
 {
-    public function __construct(private LoadStarterFeeds $loadStarterFeeds) {}
+    public function __construct(private LoadCuratedFeeds $loadCuratedFeeds) {}
 
     /**
      * Subscribe a user to the curated feeds, keeping any subscriptions they already have.
@@ -15,7 +15,7 @@ class AddStarterFeeds
     public function handle(User $user): void
     {
         DB::transaction(function () use ($user): void {
-            $starterFeeds = $this->loadStarterFeeds->handle();
+            $starterFeeds = $this->loadCuratedFeeds->handle();
             $position = 0;
 
             foreach (config()->array('feeds.starter') as $name => $feeds) {

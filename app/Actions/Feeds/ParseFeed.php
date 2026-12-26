@@ -37,6 +37,7 @@ class ParseFeed
         private LoadFeedXml $loadXml,
         private ParseFeedDate $parseDate,
         private FeedText $text,
+        private FindItemImage $findImage,
     ) {}
 
     /**
@@ -99,6 +100,7 @@ class ParseFeed
         }
 
         return $this->item(
+            element: $item,
             guid: trim((string) $guid?->textContent),
             url: $url,
             title: $this->html($this->child($item, 'title')),
@@ -115,6 +117,7 @@ class ParseFeed
     private function parseAtomEntry(DOMElement $entry, ?string $feedAuthor): ?ParsedItem
     {
         return $this->item(
+            element: $entry,
             guid: trim((string) $this->child($entry, 'id')?->textContent),
             url: $this->atomLink($entry),
             title: $this->html($this->child($entry, 'title')),
@@ -126,6 +129,7 @@ class ParseFeed
     }
 
     private function item(
+        DOMElement $element,
         string $guid,
         ?string $url,
         string $title,
@@ -150,6 +154,7 @@ class ParseFeed
             summary: $this->text->excerpt($plain, self::SUMMARY_LENGTH) ?: null,
             content: $this->readableContent($content !== '' ? $content : $description),
             publishedAt: $publishedAt,
+            imageUrl: $this->findImage->handle($element, $content.$description, $url ?? (string) $element->baseURI),
         );
     }
 

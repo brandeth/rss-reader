@@ -4,8 +4,9 @@ import { FeedItemCard } from '@/components/feed-item-card';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDay } from '@/lib/dates';
-import { restoreList } from '@/lib/read-state';
-import type { FeedItem, ItemScope } from '@/types';
+import { useReturnToItem } from '@/hooks/use-return-to-item';
+import { cn } from '@/lib/utils';
+import type { FeedItem, ItemLayout, ItemScope } from '@/types';
 
 function groupByDay(items: FeedItem[]): [string, FeedItem[]][] {
     const days = new Map<string, FeedItem[]>();
@@ -20,10 +21,12 @@ function groupByDay(items: FeedItem[]): [string, FeedItem[]][] {
 
 export function FeedItemList({
     items,
+    layout,
     scope,
     filter,
 }: {
     items: FeedItem[];
+    layout: ItemLayout;
     scope: ItemScope;
     filter: 'all' | 'unread';
 }) {
@@ -43,16 +46,7 @@ export function FeedItemList({
         }
     }, [items]);
 
-    // Someone who comes back from the reader continues at the article they opened.
-    useEffect(() => {
-        const itemId = restoreList();
-
-        if (itemId !== null) {
-            list.current
-                ?.querySelector<HTMLElement>(`[data-item="${itemId}"]`)
-                ?.focus({ preventScroll: true });
-        }
-    }, []);
+    useReturnToItem(list);
 
     return (
         <div ref={list}>
@@ -88,12 +82,19 @@ export function FeedItemList({
                 {groupByDay(items).map(([day, dayItems]) => (
                     <section key={day} aria-label={day}>
                         <h2
-                            className="border-b bg-background px-4 pt-6 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase md:px-6"
+                            className="border-b px-4 pt-6 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase md:px-6"
                             suppressHydrationWarning
                         >
                             {day}
                         </h2>
-                        <ul role="list" className="divide-y border-b">
+                        <ul
+                            role="list"
+                            className={cn(
+                                layout === 'cards'
+                                    ? 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 px-4 py-4 md:px-6'
+                                    : 'divide-y border-b',
+                            )}
+                        >
                             {dayItems.map((item) => (
                                 <li
                                     key={item.id}
@@ -103,6 +104,7 @@ export function FeedItemList({
                                 >
                                     <FeedItemCard
                                         item={item}
+                                        layout={layout}
                                         scope={scope}
                                         filter={filter}
                                     />

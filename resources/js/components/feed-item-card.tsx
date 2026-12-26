@@ -1,144 +1,153 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, Circle, CircleCheck } from 'lucide-react';
-import { FeedIcon } from '@/components/feed-icon';
-import { RelativeTime } from '@/components/relative-time';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from '@/components/ui/tooltip';
-import { openInReader, setItemRead } from '@/lib/read-state';
+    ItemImage,
+    ItemMeta,
+    ItemTime,
+    ItemTitle,
+    ReadHere,
+    ReadToggle,
+    UnreadDot,
+} from '@/components/feed-item-parts';
+import { FeedIcon } from '@/components/feed-icon';
+import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { show } from '@/routes/items';
-import type { FeedItem, ItemScope } from '@/types';
+import type { FeedItem, ItemLayout, ItemScope, ListQuery } from '@/types';
+
+type LayoutProps = {
+    item: FeedItem;
+    query: ListQuery;
+    /** Lists of one feed do not repeat its name and category. */
+    showSource: boolean;
+};
+
+const layouts = {
+    list: ListItem,
+    cards: CardItem,
+    compact: CompactItem,
+};
 
 export function FeedItemCard({
     item,
+    layout,
     scope,
     filter,
 }: {
     item: FeedItem;
+    layout: ItemLayout;
     scope: ItemScope;
     filter: 'all' | 'unread';
 }) {
-    const showSource = scope.type !== 'feed';
-    const toggleLabel = item.isRead ? 'Mark as unread' : 'Mark as read';
-    const markAsRead = () => setItemRead(item, true);
+    const Layout = layouts[layout];
+
+    return (
+        <Layout
+            item={item}
+            showSource={scope.type !== 'feed'}
+            query={{
+                list: scope.type,
+                id: scope.id ?? undefined,
+                filter: filter === 'unread' ? filter : undefined,
+            }}
+        />
+    );
+}
+
+function ListItem({ item, query, showSource }: LayoutProps) {
+    const category = showSource ? item.category : null;
 
     return (
         <article className="group relative flex gap-3 py-4 pr-2 pl-4 hover:bg-accent/50 md:pl-6">
-            <span
-                aria-hidden="true"
-                className={cn(
-                    'mt-1.5 size-2 shrink-0 rounded-full',
-                    item.isRead ? 'bg-transparent' : 'bg-unread',
-                )}
-            />
+            <UnreadDot item={item} className="mt-1.5" />
             <div className="min-w-0 flex-1 space-y-1">
-                <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                    {showSource && (
-                        <>
-                            <FeedIcon url={item.source.iconUrl} />
-                            <span className="truncate">
-                                {item.source.title}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                        </>
-                    )}
-                    <span className="shrink-0">
-                        {!item.hasDate && 'Found '}
-                        <RelativeTime date={item.date} />
-                    </span>
-                </p>
-                <h3
-                    className={cn(
-                        'text-base break-words',
-                        item.isRead
-                            ? 'font-normal text-muted-foreground'
-                            : 'font-semibold',
-                    )}
-                >
-                    {!item.isRead && <span className="sr-only">Unread: </span>}
-                    {item.url ? (
-                        <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={markAsRead}
-                            onAuxClick={(event) =>
-                                event.button === 1 && markAsRead()
-                            }
-                            data-item-link={item.id}
-                            className="group-hover:underline after:absolute after:inset-0"
-                        >
-                            {item.title}
-                            <span className="sr-only"> (opens in new tab)</span>
-                        </a>
-                    ) : (
-                        item.title
-                    )}
-                </h3>
+                <ItemMeta item={item} showSource={showSource} />
+                <ItemTitle item={item} />
                 {item.summary && (
                     <p className="line-clamp-2 text-sm break-words text-muted-foreground">
                         {item.summary}
                     </p>
                 )}
-                {(item.hasContent || (showSource && item.category)) && (
+                {(item.hasContent || category) && (
                     <div className="flex flex-wrap items-center gap-3 pt-1">
-                        {showSource && item.category && (
-                            <Badge variant="secondary">{item.category}</Badge>
+                        {category && (
+                            <Badge variant="secondary">{category}</Badge>
                         )}
-                        {item.hasContent && (
-                            <Button
-                                variant="link"
-                                size="sm"
-                                asChild
-                                className="relative z-10 h-6 px-0 has-[>svg]:px-0"
-                            >
-                                <Link
-                                    href={show(item.id, {
-                                        query: {
-                                            list: scope.type,
-                                            id: scope.id ?? undefined,
-                                            filter:
-                                                filter === 'unread'
-                                                    ? filter
-                                                    : undefined,
-                                        },
-                                    })}
-                                    onClick={() => openInReader(item)}
-                                >
-                                    <BookOpen aria-hidden="true" />
-                                    Read here
-                                    <span className="sr-only">
-                                        : {item.title}
-                                    </span>
-                                </Link>
-                            </Button>
-                        )}
+                        <ReadHere item={item} query={query} />
                     </div>
                 )}
             </div>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={`${toggleLabel}: ${item.title}`}
-                        onClick={() => setItemRead(item, !item.isRead)}
-                        className="relative z-10 shrink-0 text-muted-foreground"
-                    >
-                        {item.isRead ? (
-                            <Circle aria-hidden="true" />
-                        ) : (
-                            <CircleCheck aria-hidden="true" />
+            <ReadToggle item={item} />
+        </article>
+    );
+}
+
+/**
+ * Most feeds do not include pictures, so a card without one gives the room to the summary.
+ */
+function CardItem({ item, query, showSource }: LayoutProps) {
+    return (
+        <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border bg-card hover:border-input">
+            {item.imageUrl && (
+                <ItemImage key={item.imageUrl} url={item.imageUrl} />
+            )}
+            <div className="flex flex-1 flex-col gap-2 p-4 pb-2">
+                <div className="flex items-center gap-2">
+                    <ItemMeta
+                        item={item}
+                        showSource={showSource}
+                        className="flex-1"
+                    />
+                    <UnreadDot item={item} />
+                </div>
+                <ItemTitle item={item} />
+                {item.summary && (
+                    <p
+                        className={cn(
+                            'text-sm break-words text-muted-foreground',
+                            item.imageUrl ? 'line-clamp-3' : 'line-clamp-6',
                         )}
-                    </Button>
-                </TooltipTrigger>
-                <TooltipContent>{toggleLabel}</TooltipContent>
-            </Tooltip>
+                    >
+                        {item.summary}
+                    </p>
+                )}
+                <div className="mt-auto -mr-2 flex items-center gap-3">
+                    <ReadHere item={item} query={query} />
+                    <ReadToggle item={item} className="ml-auto" />
+                </div>
+            </div>
+        </article>
+    );
+}
+
+/**
+ * One line per article. On small screens the source moves below the title, which can take two lines.
+ */
+function CompactItem({ item, query, showSource }: LayoutProps) {
+    return (
+        <article className="group relative flex min-h-11 items-center gap-3 py-1 pr-2 pl-4 -outline-offset-2 outline-ring hover:bg-accent/50 has-[[data-item-link]:focus-visible]:outline-2 md:pl-6">
+            <UnreadDot item={item} />
+            {showSource && (
+                <p className="hidden w-40 shrink-0 items-center gap-2 text-sm text-muted-foreground md:flex">
+                    <FeedIcon url={item.source.iconUrl} />
+                    <span className="truncate">{item.source.title}</span>
+                </p>
+            )}
+            <div className="min-w-0 flex-1">
+                <ItemTitle
+                    item={item}
+                    className="line-clamp-2 text-sm md:block md:truncate"
+                />
+                <ItemMeta
+                    item={item}
+                    showSource={showSource}
+                    className="text-xs md:hidden"
+                />
+            </div>
+            <p className="hidden shrink-0 text-sm text-muted-foreground md:block">
+                <ItemTime item={item} />
+            </p>
+            <div className="flex w-18 shrink-0 justify-end pointer-coarse:w-auto">
+                <ReadHere item={item} query={query} isIcon />
+                <ReadToggle item={item} />
+            </div>
         </article>
     );
 }

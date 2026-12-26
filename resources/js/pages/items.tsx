@@ -4,9 +4,12 @@ import { useEffect, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { FeedItemList } from '@/components/feed-item-list';
 import { FeedSummary } from '@/components/feed-summary';
+import { LayoutSwitch } from '@/components/layout-switch';
 import { Button } from '@/components/ui/button';
 import { useNewItems } from '@/hooks/use-new-items';
 import { markAllAsRead } from '@/lib/read-state';
+import { cn } from '@/lib/utils';
+import { discover } from '@/routes';
 import { create, refreshAll } from '@/routes/subscriptions';
 import type { ItemsPageProps } from '@/types';
 
@@ -31,7 +34,9 @@ export default function Items({
 }: ItemsPageProps) {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const isEmpty = items.data.length === 0;
-    const [path] = usePage().url.split('?');
+    const page = usePage();
+    const [path] = page.url.split('?');
+    const { layout } = page.props.auth.user;
 
     useNewItems(latestItemId, isRefreshing || isFetching);
 
@@ -67,7 +72,12 @@ export default function Items({
     return (
         <>
             <Head title={title} />
-            <div className="mx-auto flex w-full max-w-feed flex-1 flex-col">
+            <div
+                className={cn(
+                    'mx-auto flex w-full flex-1 flex-col',
+                    layout === 'cards' ? 'max-w-page' : 'max-w-feed',
+                )}
+            >
                 {feed && <FeedSummary key={feed.id} feed={feed} />}
 
                 {followsFeeds && (
@@ -105,7 +115,8 @@ export default function Items({
                         >
                             {unreadCount.toLocaleString('en')} unread
                         </p>
-                        <div className="ml-auto flex gap-2">
+                        <div className="ml-auto flex flex-wrap gap-2">
+                            <LayoutSwitch />
                             {scope.type !== 'feed' && (
                                 <Button
                                     variant="outline"
@@ -124,7 +135,9 @@ export default function Items({
                                     }
                                 >
                                     <RefreshCw aria-hidden="true" />
-                                    Refresh
+                                    <span className="max-sm:sr-only">
+                                        Refresh
+                                    </span>
                                 </Button>
                             )}
                             <Button
@@ -172,6 +185,7 @@ export default function Items({
                 ) : (
                     <FeedItemList
                         items={items.data}
+                        layout={layout}
                         scope={scope}
                         filter={filter}
                     />
@@ -194,11 +208,16 @@ function ItemsEmptyState({
             <EmptyState
                 icon={Rss}
                 title="No feeds here yet"
-                description="Add a website or feed, and its articles will appear here, newest first."
+                description="Choose from our suggestions, or add a website you like. Its articles will appear here, newest first."
             >
-                <Button asChild>
-                    <Link href={create()}>Add feed</Link>
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                    <Button asChild>
+                        <Link href={discover()}>Browse suggestions</Link>
+                    </Button>
+                    <Button variant="outline" asChild>
+                        <Link href={create()}>Add feed</Link>
+                    </Button>
+                </div>
             </EmptyState>
         );
     }

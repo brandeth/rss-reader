@@ -2,11 +2,15 @@
 
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryOrderController;
+use App\Http\Controllers\DigestController;
+use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\FeedRefreshController;
 use App\Http\Controllers\GuestSessionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
 use App\Http\Controllers\ItemReadController;
+use App\Http\Controllers\LayoutController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ReadBatchController;
 use App\Http\Controllers\ReaderController;
 use App\Http\Controllers\SubscriptionController;
@@ -19,9 +23,15 @@ Route::post('guest', [GuestSessionController::class, 'store'])->middleware('thro
 
 Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subscription'])->group(function () {
     Route::get('dashboard', [ItemController::class, 'index'])->name('dashboard');
-    Route::inertia('digest', 'digest')->name('digest');
+    Route::get('digest', DigestController::class)->name('digest');
     Route::inertia('saved', 'saved')->name('saved');
-    Route::inertia('discover', 'discover')->name('discover');
+    Route::get('discover', [DiscoverController::class, 'index'])->name('discover');
+    Route::post('discover', [DiscoverController::class, 'store'])->middleware('throttle:60,1')->name('discover.store');
+    Route::put('layout', [LayoutController::class, 'update'])->name('layout.update');
+
+    Route::get('get-started', [OnboardingController::class, 'show'])->name('onboarding.show');
+    Route::post('get-started', [OnboardingController::class, 'store'])->middleware('throttle:20,1')->name('onboarding.store');
+    Route::delete('get-started', [OnboardingController::class, 'destroy'])->name('onboarding.skip');
 
     Route::get('items/{item}', [ReaderController::class, 'show'])->name('items.show');
     Route::put('items/{item}/read', [ItemReadController::class, 'store'])->name('items.read');

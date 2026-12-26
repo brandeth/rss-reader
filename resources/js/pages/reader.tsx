@@ -14,7 +14,7 @@ import { formatFullDate } from '@/lib/dates';
 import { isOpenedFromList, setArticleRead } from '@/lib/read-state';
 import { show } from '@/routes/items';
 import { show as showFeed } from '@/routes/subscriptions';
-import type { ReaderPageProps } from '@/types';
+import type { ListQuery, ReaderPageProps } from '@/types';
 
 export default function Reader({
     article,
@@ -43,10 +43,11 @@ export default function Reader({
         }
     }, [article.id, isRead]);
 
-    const query = {
+    const query: ListQuery = {
         list: list.type,
         id: list.id ?? undefined,
         filter: list.filter === 'unread' ? 'unread' : undefined,
+        period: list.period,
     };
 
     return (

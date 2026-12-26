@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\FeedItem;
 use App\Models\Subscription;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
@@ -19,10 +20,14 @@ class ItemController extends Controller
     private const PER_PAGE = 30;
 
     /**
-     * Show the items of every feed the user follows.
+     * Show the items of every feed the user follows. New users choose their first feeds before that.
      */
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
+        if ($request->user()->onboarded_at === null && $request->user()->subscriptions()->doesntExist()) {
+            return to_route('onboarding.show');
+        }
+
         return $this->list($request, 'all', 'All Items', $request->user()->subscriptions()->getQuery());
     }
 
@@ -91,7 +96,7 @@ class ItemController extends Controller
             'newItemCount' => Inertia::optional(fn () => $items->clone()->where('id', '>', $request->integer('after'))->count()),
             'unreadCount' => fn () => $items->clone()->unreadBy($user)->count(),
             'items' => Inertia::scroll(fn () => FeedItemResource::collection($items->clone()
-                ->select(['id', 'feed_id', 'url', 'title', 'summary', 'published_at', 'sort_at'])
+                ->select(['id', 'feed_id', 'url', 'title', 'summary', 'image_url', 'published_at', 'sort_at'])
                 ->selectRaw('content is not null as has_content')
                 ->withExists(['reads as is_read' => fn (Builder $query) => $query->where('user_id', $user->id)])
                 ->when($filter === 'unread', fn (Builder $query) => $query->unreadBy($user))

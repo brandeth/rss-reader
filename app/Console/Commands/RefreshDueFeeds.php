@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Actions\Feeds\LoadStarterFeeds;
+use App\Actions\Feeds\LoadCuratedFeeds;
 use App\Jobs\RefreshFeedJob;
 use App\Models\Feed;
 use Illuminate\Console\Attributes\Description;
@@ -16,9 +16,9 @@ class RefreshDueFeeds extends Command
     /**
      * Execute the console command.
      */
-    public function handle(LoadStarterFeeds $loadStarterFeeds): int
+    public function handle(LoadCuratedFeeds $loadCuratedFeeds): int
     {
-        $loadStarterFeeds->handle();
+        $loadCuratedFeeds->handle();
 
         $count = 0;
 

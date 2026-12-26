@@ -3,15 +3,47 @@ import { toast } from 'sonner';
 import { store as storeReadBatch } from '@/actions/App/Http/Controllers/ReadBatchController';
 import { read, unread } from '@/routes/items';
 import type {
+    DigestSection,
     FeedItem,
     ItemScope,
-    ItemsPageProps,
     ReaderPageProps,
     SidebarData,
     SidebarGroupData,
 } from '@/types';
 
-type PageProps = ItemsPageProps & { sidebar: SidebarData | null };
+/** The parts of a page that show read state. The items are in one list or, in the digest, in sections. */
+type PageProps = {
+    unreadCount?: number;
+    items?: { data: FeedItem[] };
+    sections?: DigestSection[];
+    sidebar: SidebarData | null;
+};
+
+function changeReadState(
+    props: PageProps,
+    isRead: (item: FeedItem) => boolean,
+): Pick<PageProps, 'items' | 'sections'> {
+    return {
+        ...(props.items && {
+            items: {
+                ...props.items,
+                data: props.items.data.map((item) => ({
+                    ...item,
+                    isRead: isRead(item),
+                })),
+            },
+        }),
+        ...(props.sections && {
+            sections: props.sections.map((section) => ({
+                ...section,
+                items: section.items.map((item) => ({
+                    ...item,
+                    isRead: isRead(item),
+                })),
+            })),
+        }),
+    };
+}
 
 function changeGroup<TGroup extends SidebarGroupData>(
     group: TGroup,
@@ -82,13 +114,10 @@ export function restoreList(): number | null {
             preserveState: true,
             props: (props) => ({
                 ...props,
-                items: {
-                    ...props.items,
-                    data: props.items.data.map((item) => ({
-                        ...item,
-                        isRead: changes.get(item.id) ?? item.isRead,
-                    })),
-                },
+                ...changeReadState(
+                    props,
+                    (item) => changes.get(item.id) ?? item.isRead,
+                ),
             }),
         });
         router.reload({ only: ['sidebar', 'unreadCount'] });
@@ -132,13 +161,12 @@ function showItemAs(item: FeedItem, isRead: boolean): void {
         preserveState: true,
         props: (props) => ({
             ...props,
-            unreadCount: props.unreadCount + change,
-            items: {
-                ...props.items,
-                data: props.items.data.map((other) =>
-                    other.id === item.id ? { ...other, isRead } : other,
-                ),
-            },
+            ...changeReadState(props, (other) =>
+                other.id === item.id ? isRead : other.isRead,
+            ),
+            ...(props.unreadCount !== undefined && {
+                unreadCount: props.unreadCount + change,
+            }),
             sidebar: props.sidebar && {
                 ...props.sidebar,
                 unreadCount: props.sidebar.unreadCount + change,
@@ -198,13 +226,7 @@ export function markAllAsRead(scope: ItemScope, latestItemId: number): void {
                     preserveState: true,
                     props: (props) => ({
                         ...props,
-                        items: {
-                            ...props.items,
-                            data: props.items.data.map((item) => ({
-                                ...item,
-                                isRead: true,
-                            })),
-                        },
+                        ...changeReadState(props, () => true),
                     }),
                 }),
         },

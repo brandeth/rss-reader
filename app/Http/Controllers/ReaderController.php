@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Feeds\BuildDigest;
 use App\Actions\Feeds\PrepareArticle;
+use App\Enums\DigestPeriod;
+use App\Models\Category;
 use App\Models\FeedItem;
 use App\Models\ItemRead;
 use App\Models\Subscription;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -17,7 +21,7 @@ class ReaderController extends Controller
     /**
      * Show an article, with links to the articles around it in the list it was opened from.
      */
-    public function show(Request $request, FeedItem $item, PrepareArticle $prepareArticle): Response
+    public function show(Request $request, FeedItem $item, PrepareArticle $prepareArticle, BuildDigest $buildDigest): Response
     {
         Gate::authorize('view', $item);
 
@@ -25,6 +29,7 @@ class ReaderController extends Controller
         $type = $request->string('list')->toString();
         $id = $request->integer('id');
         $isUnreadOnly = $request->query('filter') === 'unread';
+        $period = $type === 'digest' ? DigestPeriod::tryFrom($request->string('period')->toString()) ?? DigestPeriod::Day : null;
 
         // A list that does not exist or no longer has this item falls back to all items.
         if (! $user->subscriptions()->inList($type, $id)->where('feed_id', $item->feed_id)->exists()) {
@@ -51,14 +56,16 @@ class ReaderController extends Controller
                 ],
             ],
             'isRead' => fn (): bool => ItemRead::query()->where('user_id', $user->id)->where('feed_item_id', $item->id)->exists(),
-            'list' => fn (): array => $this->describeList($type, $id, $subscription, $isUnreadOnly),
+            'list' => fn (): array => $period === null
+                ? $this->describeList($type, $id, $subscription, $isUnreadOnly)
+                : $this->describeDigest($period),
             // Opening an article marks it as read, so the previous article is offered even in the unread list.
-            'previous' => fn (): ?array => $this->neighbour($items->clone(), $item, '>'),
-            'next' => fn (): ?array => $this->neighbour(
-                $items->clone()->when($isUnreadOnly, fn (Builder $query) => $query->unreadBy($user)),
-                $item,
-                '<',
-            ),
+            'previous' => fn (): ?array => $period === null
+                ? $this->neighbour($items->clone(), $item, '>')
+                : $this->digestNeighbour($buildDigest->handle($user, $period), $item, -1),
+            'next' => fn (): ?array => $period === null
+                ? $this->neighbour($items->clone()->when($isUnreadOnly, fn (Builder $query) => $query->unreadBy($user)), $item, '<')
+                : $this->digestNeighbour($buildDigest->handle($user, $period), $item, 1),
         ]);
     }
 
@@ -82,6 +89,36 @@ class ReaderController extends Controller
             ->first(['id', 'title']);
 
         return $neighbour === null ? null : ['id' => $neighbour->id, 'title' => $neighbour->title];
+    }
+
+    /**
+     * Get the item before (-1) or after (1) an item in the digest, which is not ordered by date.
+     *
+     * @param  Collection<int, array{category: Category|null, total: int, items: Collection<int, FeedItem>}>  $sections
+     * @return array{id: int, title: string}|null
+     */
+    private function digestNeighbour(Collection $sections, FeedItem $item, int $offset): ?array
+    {
+        $items = $sections->flatMap(fn (array $section): Collection => $section['items'])->values();
+        $index = $items->search(fn (FeedItem $other): bool => $other->id === $item->id);
+        $neighbour = $index === false ? null : $items->get($index + $offset);
+
+        return $neighbour === null ? null : ['id' => $neighbour->id, 'title' => $neighbour->title];
+    }
+
+    /**
+     * @return array{type: string, id: null, filter: string, period: string, title: string, url: string}
+     */
+    private function describeDigest(DigestPeriod $period): array
+    {
+        return [
+            'type' => 'digest',
+            'id' => null,
+            'filter' => 'all',
+            'period' => $period->value,
+            'title' => 'Digest',
+            'url' => route('digest', $period === DigestPeriod::Day ? [] : ['period' => $period->value], absolute: false),
+        ];
     }
 
     /**
