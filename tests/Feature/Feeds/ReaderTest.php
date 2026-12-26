@@ -127,3 +127,44 @@ test('the list tells which articles can be read in the app', function () {
         ->where('items.data.0.hasContent', true)
         ->where('items.data.1.hasContent', false));
 });
+
+test('next and previous follow the order and search of the saved list', function () {
+    $user = User::factory()->create();
+    $feed = Feed::factory()->has(Subscription::factory()->for($user))->create();
+    $first = FeedItem::factory()->for($feed)->savedBy($user, now())->create(['title' => 'Vue one', 'sort_at' => now()->subYear()]);
+    FeedItem::factory()->for($feed)->savedBy($user, now()->subHour())->create(['title' => 'React', 'summary' => null, 'sort_at' => now()->subMonth()]);
+    $last = FeedItem::factory()->for($feed)->savedBy($user, now()->subDay())->create(['title' => 'Vue two', 'sort_at' => now()]);
+    FeedItem::factory()->for($feed)->create(['title' => 'Vue, not saved', 'sort_at' => now()->subWeek()]);
+    $this->actingAs($user);
+
+    expect(followArticles($first, 'next', ['list' => 'saved']))->toBe(['Vue one', 'React', 'Vue two'])
+        ->and(followArticles($last, 'previous', ['list' => 'saved']))->toBe(['Vue two', 'React', 'Vue one'])
+        ->and(followArticles($last, 'next', ['list' => 'saved', 'sort' => 'published']))->toBe(['Vue two', 'React', 'Vue one'])
+        ->and(followArticles($first, 'next', ['list' => 'saved', 'search' => 'vue']))->toBe(['Vue one', 'Vue two']);
+});
+
+test('the way back to the saved list has the same address as the list', function (array $query) {
+    $user = User::factory()->create();
+    $feed = Feed::factory()->has(Subscription::factory()->for($user))->create();
+    $item = FeedItem::factory()->for($feed)->savedBy($user)->create();
+    $this->actingAs($user);
+
+    $url = $this->get(route('saved', $query))->inertiaPage()['url'];
+
+    $this->get(route('items.show', ['item' => $item, 'list' => 'saved', ...$query]))->assertInertia(fn (Assert $page) => $page
+        ->where('isSaved', true)
+        ->where('list.type', 'saved')
+        ->where('list.url', $url));
+})->with([
+    'default' => [[]],
+    'sort and search' => [['sort' => 'published', 'search' => 'two words & more']],
+]);
+
+test('an article that is not saved falls back from the saved list to all items', function () {
+    $user = User::factory()->create();
+    $feed = Feed::factory()->has(Subscription::factory()->for($user))->create();
+    $item = FeedItem::factory()->for($feed)->create();
+
+    $this->actingAs($user)->get(route('items.show', ['item' => $item, 'list' => 'saved']))
+        ->assertInertia(fn (Assert $page) => $page->where('isSaved', false)->where('list.type', 'all'));
+});

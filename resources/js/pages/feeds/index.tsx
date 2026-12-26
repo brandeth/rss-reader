@@ -73,13 +73,23 @@ function FeedRow({ feed, category }: { feed: FeedDetails; category: string }) {
                 <ConfirmDelete
                     label={`Unfollow ${feed.title}`}
                     title={`Unfollow “${feed.title}”?`}
-                    description="Its articles disappear from your lists, and which ones you read is forgotten."
+                    description={describeUnfollow(feed.savedCount)}
                     confirmLabel="Unfollow"
                     url={destroy.url(feed.id)}
                 />
             </div>
         </li>
     );
+}
+
+function describeUnfollow(savedCount: number): string {
+    if (savedCount === 0) {
+        return 'Its articles disappear from your lists, and which ones you read is forgotten.';
+    }
+
+    return savedCount === 1
+        ? 'Its articles disappear from your lists, including 1 you saved. Which ones you read is forgotten.'
+        : `Its articles disappear from your lists, including ${savedCount} you saved. Which ones you read is forgotten.`;
 }
 
 export default function ManageFeeds({

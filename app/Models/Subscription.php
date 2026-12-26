@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read int|null $unread_count Only set by the "withStats" scope.
+ * @property-read int|null $saved_count Only set where feeds are managed.
  * @property-read Carbon|null $latest_item_at Only set by the "withStats" scope.
  */
 #[Fillable(['feed_id', 'category_id', 'custom_title'])]

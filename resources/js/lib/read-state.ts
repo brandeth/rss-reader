@@ -11,17 +11,19 @@ import type {
     SidebarGroupData,
 } from '@/types';
 
-/** The parts of a page that show read state. The items are in one list or, in the digest, in sections. */
-type PageProps = {
+/** The parts of a page that show the state of items. The items are in one list or, in the digest, in sections. */
+export type PageProps = {
     unreadCount?: number;
     items?: { data: FeedItem[] };
     sections?: DigestSection[];
     sidebar: SidebarData | null;
 };
 
-function changeReadState(
+type ItemState = Partial<Pick<FeedItem, 'isRead' | 'isSaved'>>;
+
+export function changeItems(
     props: PageProps,
-    isRead: (item: FeedItem) => boolean,
+    change: (item: FeedItem) => ItemState,
 ): Pick<PageProps, 'items' | 'sections'> {
     return {
         ...(props.items && {
@@ -29,7 +31,7 @@ function changeReadState(
                 ...props.items,
                 data: props.items.data.map((item) => ({
                     ...item,
-                    isRead: isRead(item),
+                    ...change(item),
                 })),
             },
         }),
@@ -38,7 +40,7 @@ function changeReadState(
                 ...section,
                 items: section.items.map((item) => ({
                     ...item,
-                    isRead: isRead(item),
+                    ...change(item),
                 })),
             })),
         }),
@@ -66,7 +68,11 @@ function changeGroup<TGroup extends SidebarGroupData>(
 }
 
 /** What changed in the reader, which the list does not know about when someone goes back to it. */
-const changedInReader = new Map<number, boolean>();
+const changedInReader = new Map<number, ItemState>();
+
+export function rememberChange(id: number, state: ItemState): void {
+    changedInReader.set(id, { ...changedInReader.get(id), ...state });
+}
 
 let openedList: string | null = null;
 let openedItemId: number | null = null;
@@ -114,10 +120,7 @@ export function restoreList(): number | null {
             preserveState: true,
             props: (props) => ({
                 ...props,
-                ...changeReadState(
-                    props,
-                    (item) => changes.get(item.id) ?? item.isRead,
-                ),
+                ...changeItems(props, (item) => changes.get(item.id) ?? {}),
             }),
         });
         router.reload({ only: ['sidebar', 'unreadCount'] });
@@ -144,7 +147,7 @@ export function setArticleRead(id: number, isRead: boolean): void {
             preserveScroll: true,
             preserveState: true,
             only: ['sidebar', 'isRead'],
-            onSuccess: () => changedInReader.set(id, isRead),
+            onSuccess: () => rememberChange(id, { isRead }),
             onHttpException: fail,
             onNetworkError: fail,
         });
@@ -161,8 +164,8 @@ function showItemAs(item: FeedItem, isRead: boolean): void {
         preserveState: true,
         props: (props) => ({
             ...props,
-            ...changeReadState(props, (other) =>
-                other.id === item.id ? isRead : other.isRead,
+            ...changeItems(props, (other) =>
+                other.id === item.id ? { isRead } : {},
             ),
             ...(props.unreadCount !== undefined && {
                 unreadCount: props.unreadCount + change,
@@ -226,7 +229,7 @@ export function markAllAsRead(scope: ItemScope, latestItemId: number): void {
                     preserveState: true,
                     props: (props) => ({
                         ...props,
-                        ...changeReadState(props, () => true),
+                        ...changeItems(props, () => ({ isRead: true })),
                     }),
                 }),
         },

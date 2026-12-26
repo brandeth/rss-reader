@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Actions\Feeds\BuildDigest;
 use App\Actions\Feeds\PrepareArticle;
 use App\Enums\DigestPeriod;
+use App\Enums\SavedSort;
 use App\Models\Category;
 use App\Models\FeedItem;
 use App\Models\ItemRead;
 use App\Models\Subscription;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -36,8 +38,20 @@ class ReaderController extends Controller
             [$type, $id] = ['all', 0];
         }
 
+        $savedAt = $user->savedItems()->where('feed_item_id', $item->id)->value('saved_at');
+
+        if ($type === 'saved' && $savedAt === null) {
+            $type = 'all';
+        }
+
+        $sort = $type === 'saved' ? SavedSort::tryFrom($request->string('sort')->toString()) ?? SavedSort::Saved : SavedSort::Published;
+        $search = $request->string('search')->trim()->toString();
+        $position = $sort === SavedSort::Saved ? $savedAt : $item->sort_at;
+
         $subscription = $user->subscriptions()->with(['feed', 'category'])->where('feed_id', $item->feed_id)->sole();
-        $items = FeedItem::query()->whereIn('feed_id', $user->subscriptions()->inList($type, $id)->select('feed_id'));
+        $items = FeedItem::query()
+            ->whereIn('feed_id', $user->subscriptions()->inList($type, $id)->select('feed_id'))
+            ->when($type === 'saved', fn (Builder $query) => $query->savedBy($user)->matching($search));
 
         return Inertia::render('reader', [
             'article' => fn (): array => [
@@ -56,15 +70,18 @@ class ReaderController extends Controller
                 ],
             ],
             'isRead' => fn (): bool => ItemRead::query()->where('user_id', $user->id)->where('feed_item_id', $item->id)->exists(),
-            'list' => fn (): array => $period === null
-                ? $this->describeList($type, $id, $subscription, $isUnreadOnly)
-                : $this->describeDigest($period),
+            'isSaved' => $savedAt !== null,
+            'list' => fn (): array => match (true) {
+                $period !== null => $this->describeDigest($period),
+                $type === 'saved' => $this->describeSaved($sort, $search),
+                default => $this->describeList($type, $id, $subscription, $isUnreadOnly),
+            },
             // Opening an article marks it as read, so the previous article is offered even in the unread list.
             'previous' => fn (): ?array => $period === null
-                ? $this->neighbour($items->clone(), $item, '>')
+                ? $this->neighbour($items->clone(), $item, '>', $sort, $position)
                 : $this->digestNeighbour($buildDigest->handle($user, $period), $item, -1),
             'next' => fn (): ?array => $period === null
-                ? $this->neighbour($items->clone()->when($isUnreadOnly, fn (Builder $query) => $query->unreadBy($user)), $item, '<')
+                ? $this->neighbour($items->clone()->when($isUnreadOnly, fn (Builder $query) => $query->unreadBy($user)), $item, '<', $sort, $position)
                 : $this->digestNeighbour($buildDigest->handle($user, $period), $item, 1),
         ]);
     }
@@ -74,19 +91,20 @@ class ReaderController extends Controller
      *
      * @param  Builder<FeedItem>  $query
      * @param  '<'|'>'  $operator
+     * @param  CarbonInterface  $position  The date of the item in the column that the list is ordered by.
      * @return array{id: int, title: string}|null
      */
-    private function neighbour(Builder $query, FeedItem $item, string $operator): ?array
+    private function neighbour(Builder $query, FeedItem $item, string $operator, SavedSort $sort, CarbonInterface $position): ?array
     {
         $direction = $operator === '<' ? 'desc' : 'asc';
 
         $neighbour = $query
             ->where(fn (Builder $query) => $query
-                ->where('sort_at', $operator, $item->sort_at)
-                ->orWhere(fn (Builder $query) => $query->where('sort_at', $item->sort_at)->where('id', $operator, $item->id)))
-            ->orderBy('sort_at', $direction)
-            ->orderBy('id', $direction)
-            ->first(['id', 'title']);
+                ->where($sort->column(), $operator, $position)
+                ->orWhere(fn (Builder $query) => $query->where($sort->column(), $position)->where('feed_items.id', $operator, $item->id)))
+            ->orderBy($sort->column(), $direction)
+            ->orderBy('feed_items.id', $direction)
+            ->first(['feed_items.id', 'title']);
 
         return $neighbour === null ? null : ['id' => $neighbour->id, 'title' => $neighbour->title];
     }
@@ -118,6 +136,28 @@ class ReaderController extends Controller
             'period' => $period->value,
             'title' => 'Digest',
             'url' => route('digest', $period === DigestPeriod::Day ? [] : ['period' => $period->value], absolute: false),
+        ];
+    }
+
+    /**
+     * @return array{type: string, id: null, filter: string, sort: string, search: string, title: string, url: string}
+     */
+    private function describeSaved(SavedSort $sort, string $search): array
+    {
+        // The browser recognizes the list by its address, where parameters are in alphabetical order.
+        $query = array_filter([
+            'search' => $search,
+            'sort' => $sort === SavedSort::Saved ? '' : $sort->value,
+        ], fn (string $value): bool => $value !== '');
+
+        return [
+            'type' => 'saved',
+            'id' => null,
+            'filter' => 'all',
+            'sort' => $sort->value,
+            'search' => $search,
+            'title' => 'Saved',
+            'url' => route('saved', $query, absolute: false),
         ];
     }
 

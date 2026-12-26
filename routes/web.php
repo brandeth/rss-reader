@@ -13,6 +13,7 @@ use App\Http\Controllers\LayoutController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ReadBatchController;
 use App\Http\Controllers\ReaderController;
+use App\Http\Controllers\SavedItemController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,7 +25,7 @@ Route::post('guest', [GuestSessionController::class, 'store'])->middleware('thro
 Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subscription'])->group(function () {
     Route::get('dashboard', [ItemController::class, 'index'])->name('dashboard');
     Route::get('digest', DigestController::class)->name('digest');
-    Route::inertia('saved', 'saved')->name('saved');
+    Route::get('saved', [SavedItemController::class, 'index'])->name('saved');
     Route::get('discover', [DiscoverController::class, 'index'])->name('discover');
     Route::post('discover', [DiscoverController::class, 'store'])->middleware('throttle:60,1')->name('discover.store');
     Route::put('layout', [LayoutController::class, 'update'])->name('layout.update');
@@ -36,6 +37,8 @@ Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subsc
     Route::get('items/{item}', [ReaderController::class, 'show'])->name('items.show');
     Route::put('items/{item}/read', [ItemReadController::class, 'store'])->name('items.read');
     Route::delete('items/{item}/read', [ItemReadController::class, 'destroy'])->name('items.unread');
+    Route::put('items/{item}/saved', [SavedItemController::class, 'store'])->name('items.save');
+    Route::delete('items/{item}/saved', [SavedItemController::class, 'destroy'])->name('items.unsave');
     Route::post('read-batches', [ReadBatchController::class, 'store'])->name('read-batches.store');
     Route::delete('read-batches/{batch}', [ReadBatchController::class, 'destroy'])->name('read-batches.destroy');
 

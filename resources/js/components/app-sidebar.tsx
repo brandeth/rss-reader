@@ -51,6 +51,7 @@ export function AppSidebar() {
                     <NavMain
                         items={mainNavItems}
                         unreadCount={sidebar?.unreadCount}
+                        savedCount={sidebar?.savedCount}
                     />
                 </nav>
                 {sidebar && (

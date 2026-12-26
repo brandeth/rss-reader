@@ -7,6 +7,7 @@ import {
     ItemTitle,
     ReadHere,
     ReadToggle,
+    SaveToggle,
     UnreadDot,
 } from '@/components/feed-item-parts';
 import { Button } from '@/components/ui/button';
@@ -188,7 +189,10 @@ function CategorySection({
                                     }}
                                 />
                             </div>
-                            <ReadToggle item={item} />
+                            <div className="flex shrink-0 flex-col">
+                                <SaveToggle item={item} />
+                                <ReadToggle item={item} />
+                            </div>
                         </article>
                     </li>
                 ))}
