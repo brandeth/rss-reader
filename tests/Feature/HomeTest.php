@@ -1,6 +1,6 @@
 <?php
 
-use App\Actions\Feeds\LoadStarterFeeds;
+use App\Actions\Feeds\LoadCuratedFeeds;
 use App\Models\Feed;
 use App\Models\FeedItem;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -15,7 +15,7 @@ test('the home page works before any feed is loaded', function () {
 });
 
 test('the home page shows the newest article of each starter feed', function () {
-    $starters = app(LoadStarterFeeds::class)->handle();
+    $starters = app(LoadCuratedFeeds::class)->handle();
     $css = $starters['https://css-tricks.com/feed/'];
     FeedItem::factory()->for($css)->create(['title' => 'Older', 'sort_at' => now()->subDays(3)]);
     FeedItem::factory()->for($css)->create(['title' => 'Newer', 'sort_at' => now()->subDays(2)]);
@@ -31,7 +31,7 @@ test('the home page shows the newest article of each starter feed', function () 
 
 test('articles show up as soon as the first feed is loaded', function () {
     $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('articles', 0));
-    $feed = app(LoadStarterFeeds::class)->handle()['https://css-tricks.com/feed/'];
+    $feed = app(LoadCuratedFeeds::class)->handle()['https://css-tricks.com/feed/'];
     FeedItem::factory()->for($feed)->create();
 
     $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->has('articles', 1));

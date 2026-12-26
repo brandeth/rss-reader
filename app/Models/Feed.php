@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $url
- * @property string|null $starter_url The configured address, for feeds that new readers start with.
+ * @property string|null $starter_url The configured address of a curated feed.
  * @property string|null $title
  * @property string|null $description
  * @property string|null $site_url

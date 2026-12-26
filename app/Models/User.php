@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\ItemLayout;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -27,15 +28,24 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property bool $is_guest Whether this is a temporary account of a visitor who did not sign up.
  * @property Carbon|null $last_seen_at Only recorded for guests.
+ * @property ItemLayout $layout How the user likes to see lists of articles.
+ * @property Carbon|null $onboarded_at When the user finished or skipped choosing their first feeds.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'last_seen_at'])]
+#[Fillable(['name', 'email', 'password', 'layout'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'last_seen_at', 'onboarded_at'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'layout' => 'list',
+    ];
 
     /**
      * @return HasMany<Category, $this>
@@ -64,6 +74,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'is_guest' => 'boolean',
             'last_seen_at' => 'datetime',
+            'layout' => ItemLayout::class,
+            'onboarded_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];

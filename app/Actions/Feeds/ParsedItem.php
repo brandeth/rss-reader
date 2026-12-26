@@ -9,6 +9,7 @@ final readonly class ParsedItem
     /**
      * @param  string  $guid  Whatever identifies the item within its feed.
      * @param  string|null  $content  Untrusted HTML, only set when there is more to read than the summary.
+     * @param  string|null  $imageUrl  A picture that represents the item, on the website of the feed.
      */
     public function __construct(
         public string $guid,
@@ -18,5 +19,6 @@ final readonly class ParsedItem
         public ?string $summary,
         public ?string $content,
         public ?CarbonImmutable $publishedAt,
+        public ?string $imageUrl = null,
     ) {}
 }

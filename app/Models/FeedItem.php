@@ -21,12 +21,13 @@ use Illuminate\Support\Carbon;
  * @property string|null $author
  * @property string|null $summary Plain text.
  * @property string|null $content Untrusted HTML from the feed. Sanitize it before rendering.
+ * @property string|null $image_url A picture on the website of the feed.
  * @property Carbon|null $published_at The date the feed gave, if any.
  * @property Carbon $sort_at The date to order by, always set and never in the future.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['guid_hash', 'url', 'title', 'author', 'summary', 'content', 'published_at', 'sort_at'])]
+#[Fillable(['guid_hash', 'url', 'title', 'author', 'summary', 'content', 'image_url', 'published_at', 'sort_at'])]
 class FeedItem extends Model
 {
     /** @use HasFactory<FeedItemFactory> */

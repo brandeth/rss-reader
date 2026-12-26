@@ -141,6 +141,7 @@ class RefreshFeed
                 'author' => $item->author,
                 'summary' => $item->summary,
                 'content' => $item->content,
+                'image_url' => $item->imageUrl,
                 'published_at' => $item->publishedAt,
                 'sort_at' => $item->publishedAt === null
                     ? $now->subSeconds($position)
@@ -151,7 +152,7 @@ class RefreshFeed
             $feed->items()->upsert(
                 $chunk->all(),
                 ['feed_id', 'guid_hash'],
-                ['url', 'title', 'author', 'summary', 'content'],
+                ['url', 'title', 'author', 'summary', 'content', 'image_url'],
             );
         }
     }

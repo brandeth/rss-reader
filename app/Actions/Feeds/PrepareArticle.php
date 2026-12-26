@@ -35,7 +35,7 @@ class PrepareArticle
     /** An element that looks like clutter is kept when it holds more than this share of the text. */
     private const MAX_CLUTTER_SHARE = 0.3;
 
-    private const TRACKERS = '#^https?://(?:pixel\.|stats?\.|feeds\.feedburner\.com/~|medium\.com/_/stat)#i';
+    public const TRACKERS = '#^https?://(?:pixel\.|stats?\.|feeds\.feedburner\.com/~|medium\.com/_/stat)#i';
 
     /** @var array<string, list<string>> */
     private const ALLOWED_ELEMENTS = [

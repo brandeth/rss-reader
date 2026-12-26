@@ -1,3 +1,5 @@
+import type { ItemLayout } from '@/types/feeds';
+
 export type User = {
     id: number;
     name: string;
@@ -5,6 +7,7 @@ export type User = {
     email: string | null;
     avatar?: string;
     is_guest: boolean;
+    layout: ItemLayout;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;
