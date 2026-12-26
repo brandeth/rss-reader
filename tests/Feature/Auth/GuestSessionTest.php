@@ -5,6 +5,7 @@ use App\Jobs\RefreshFeedJob;
 use App\Models\Feed;
 use App\Models\FeedItem;
 use App\Models\ItemRead;
+use App\Models\SavedItem;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Support\Facades\Queue;
@@ -79,7 +80,7 @@ test('starting guest sessions is limited', function () {
 test('signing up keeps what a guest saved', function () {
     $this->post(route('guest.store'));
     $guest = User::sole();
-    $item = FeedItem::factory()->for($guest->subscriptions()->firstOrFail()->feed)->readBy($guest)->create();
+    $item = FeedItem::factory()->for($guest->subscriptions()->firstOrFail()->feed)->readBy($guest)->savedBy($guest)->create();
 
     $this->post(route('register.store'), [
         'name' => 'Ada', 'email' => 'ada@example.com', 'password' => 'password', 'password_confirmation' => 'password',
@@ -96,6 +97,7 @@ test('signing up keeps what a guest saved', function () {
         ->email_verified_at->toBeNull()
         ->and($user->subscriptions()->count())->toBe(19);
     $this->assertDatabaseHas(ItemRead::class, ['user_id' => $user->id, 'feed_item_id' => $item->id]);
+    $this->assertDatabaseHas(SavedItem::class, ['user_id' => $user->id, 'feed_item_id' => $item->id]);
 });
 
 test('a guest stays a guest when signing up fails', function () {

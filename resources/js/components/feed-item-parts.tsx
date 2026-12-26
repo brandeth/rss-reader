@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, Circle, CircleCheck } from 'lucide-react';
+import { Bookmark, BookOpen, Circle, CircleCheck } from 'lucide-react';
 import { useState } from 'react';
 import { FeedIcon } from '@/components/feed-icon';
 import { RelativeTime } from '@/components/relative-time';
@@ -10,6 +10,7 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { openInReader, setItemRead } from '@/lib/read-state';
+import { setItemSaved } from '@/lib/saved-state';
 import { cn } from '@/lib/utils';
 import { show } from '@/routes/items';
 import type { FeedItem, ListQuery } from '@/types';
@@ -214,6 +215,40 @@ export function ReadToggle({
                     ) : (
                         <CircleCheck aria-hidden="true" />
                     )}
+                </Button>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+        </Tooltip>
+    );
+}
+
+export function SaveToggle({
+    item,
+    className,
+}: {
+    item: FeedItem;
+    className?: string;
+}) {
+    const label = item.isSaved ? 'Remove from saved' : 'Save for later';
+
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`${label}: ${item.title}`}
+                    onClick={() => setItemSaved(item, !item.isSaved)}
+                    className={cn(
+                        'relative z-10 shrink-0',
+                        item.isSaved ? 'text-primary' : 'text-muted-foreground',
+                        className,
+                    )}
+                >
+                    <Bookmark
+                        aria-hidden="true"
+                        className={item.isSaved ? 'fill-current' : undefined}
+                    />
                 </Button>
             </TooltipTrigger>
             <TooltipContent>{label}</TooltipContent>

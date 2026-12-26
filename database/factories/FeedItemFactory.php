@@ -5,7 +5,9 @@ namespace Database\Factories;
 use App\Models\Feed;
 use App\Models\FeedItem;
 use App\Models\ItemRead;
+use App\Models\SavedItem;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -39,6 +41,16 @@ class FeedItemFactory extends Factory
     {
         return $this->afterCreating(function (FeedItem $item) use ($user): void {
             ItemRead::create(['user_id' => $user->id, 'feed_item_id' => $item->id]);
+        });
+    }
+
+    /**
+     * Indicate that a user saved the item for later.
+     */
+    public function savedBy(User $user, ?CarbonInterface $savedAt = null): static
+    {
+        return $this->afterCreating(function (FeedItem $item) use ($user, $savedAt): void {
+            SavedItem::create(['user_id' => $user->id, 'feed_item_id' => $item->id, 'saved_at' => $savedAt ?? now()]);
         });
     }
 }

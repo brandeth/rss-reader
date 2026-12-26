@@ -11,6 +11,7 @@ use App\Http\Resources\SubscriptionResource;
 use App\Models\Category;
 use App\Models\Subscription;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -25,14 +26,22 @@ class SubscriptionController extends Controller
      */
     public function index(Request $request): Response
     {
-        $subscriptions = $request->user()->subscriptions()->with('feed')->withStats($request->user())->get()
+        $user = $request->user();
+        $subscriptions = $user->subscriptions()
+            ->with('feed')
+            ->withStats($user)
+            ->withCount(['items as saved_count' => fn (Builder $query) => $query->whereHas(
+                'saves',
+                fn (Builder $query) => $query->where('user_id', $user->id),
+            )])
+            ->get()
             ->sortBy(fn (Subscription $subscription): string => $subscription->title(), SORT_NATURAL | SORT_FLAG_CASE)
             ->sortByDesc(fn (Subscription $subscription): bool => $subscription->health()->isProblem())
             ->values();
 
         return Inertia::render('feeds/index', [
             'feeds' => SubscriptionResource::collection($subscriptions)->resolve($request),
-            'categories' => $this->categories($request->user()),
+            'categories' => $this->categories($user),
         ]);
     }
 

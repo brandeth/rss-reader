@@ -16,7 +16,7 @@ import {
     SidebarMenuSubButton,
     SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
-import { UnreadCount } from '@/components/unread-count';
+import { NavCount } from '@/components/nav-count';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { show as showCategory, uncategorized } from '@/routes/categories';
 import { create, show as showFeed } from '@/routes/subscriptions';
@@ -61,7 +61,7 @@ function CategoryItem({
                             aria-current={isActive ? 'page' : undefined}
                         >
                             <span className="truncate font-medium">{name}</span>
-                            <UnreadCount count={group.unreadCount} />
+                            <NavCount count={group.unreadCount} />
                         </Link>
                     </SidebarMenuButton>
                 </div>
@@ -105,7 +105,7 @@ function CategoryItem({
                                                         </span>
                                                     </>
                                                 )}
-                                                <UnreadCount
+                                                <NavCount
                                                     count={feed.unreadCount}
                                                 />
                                             </Link>

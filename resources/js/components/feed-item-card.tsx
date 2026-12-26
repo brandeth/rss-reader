@@ -5,12 +5,13 @@ import {
     ItemTitle,
     ReadHere,
     ReadToggle,
+    SaveToggle,
     UnreadDot,
 } from '@/components/feed-item-parts';
 import { FeedIcon } from '@/components/feed-icon';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import type { FeedItem, ItemLayout, ItemScope, ListQuery } from '@/types';
+import type { FeedItem, ItemLayout, ListQuery } from '@/types';
 
 type LayoutProps = {
     item: FeedItem;
@@ -28,26 +29,16 @@ const layouts = {
 export function FeedItemCard({
     item,
     layout,
-    scope,
-    filter,
+    query,
 }: {
     item: FeedItem;
     layout: ItemLayout;
-    scope: ItemScope;
-    filter: 'all' | 'unread';
+    query: ListQuery;
 }) {
     const Layout = layouts[layout];
 
     return (
-        <Layout
-            item={item}
-            showSource={scope.type !== 'feed'}
-            query={{
-                list: scope.type,
-                id: scope.id ?? undefined,
-                filter: filter === 'unread' ? filter : undefined,
-            }}
-        />
+        <Layout item={item} query={query} showSource={query.list !== 'feed'} />
     );
 }
 
@@ -74,7 +65,10 @@ function ListItem({ item, query, showSource }: LayoutProps) {
                     </div>
                 )}
             </div>
-            <ReadToggle item={item} />
+            <div className="flex shrink-0 flex-col">
+                <SaveToggle item={item} />
+                <ReadToggle item={item} />
+            </div>
         </article>
     );
 }
@@ -110,7 +104,10 @@ function CardItem({ item, query, showSource }: LayoutProps) {
                 )}
                 <div className="mt-auto -mr-2 flex items-center gap-3">
                     <ReadHere item={item} query={query} />
-                    <ReadToggle item={item} className="ml-auto" />
+                    <div className="ml-auto flex">
+                        <SaveToggle item={item} />
+                        <ReadToggle item={item} />
+                    </div>
                 </div>
             </div>
         </article>
@@ -144,8 +141,9 @@ function CompactItem({ item, query, showSource }: LayoutProps) {
             <p className="hidden shrink-0 text-sm text-muted-foreground md:block">
                 <ItemTime item={item} />
             </p>
-            <div className="flex w-18 shrink-0 justify-end pointer-coarse:w-auto">
+            <div className="flex w-27 shrink-0 justify-end pointer-coarse:w-auto">
                 <ReadHere item={item} query={query} isIcon />
+                <SaveToggle item={item} />
                 <ReadToggle item={item} />
             </div>
         </article>

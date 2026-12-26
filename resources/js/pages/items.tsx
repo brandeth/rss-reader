@@ -186,8 +186,11 @@ export default function Items({
                     <FeedItemList
                         items={items.data}
                         layout={layout}
-                        scope={scope}
-                        filter={filter}
+                        query={{
+                            list: scope.type,
+                            id: scope.id ?? undefined,
+                            filter: filter === 'unread' ? filter : undefined,
+                        }}
                     />
                 )}
             </div>

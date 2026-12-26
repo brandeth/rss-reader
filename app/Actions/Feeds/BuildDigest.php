@@ -8,7 +8,6 @@ use App\Models\FeedItem;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -89,9 +88,7 @@ class BuildDigest
     private function items(User $user, Collection $ids): Collection
     {
         return FeedItem::query()
-            ->select(['id', 'feed_id', 'url', 'title', 'summary', 'image_url', 'published_at', 'sort_at'])
-            ->selectRaw('content is not null as has_content')
-            ->withExists(['reads as is_read' => fn (Builder $query) => $query->where('user_id', $user->id)])
+            ->forList($user)
             ->whereKey($ids)
             ->get()
             ->keyBy('id');

@@ -6,13 +6,19 @@ import { Spinner } from '@/components/ui/spinner';
 import { formatDay } from '@/lib/dates';
 import { useReturnToItem } from '@/hooks/use-return-to-item';
 import { cn } from '@/lib/utils';
-import type { FeedItem, ItemLayout, ItemScope } from '@/types';
+import type { FeedItem, ItemLayout, ListQuery } from '@/types';
 
-function groupByDay(items: FeedItem[]): [string, FeedItem[]][] {
+function groupByDay(
+    items: FeedItem[],
+    isBySavedDate: boolean,
+): [string, FeedItem[]][] {
     const days = new Map<string, FeedItem[]>();
 
     for (const item of items) {
-        const day = formatDay(item.date);
+        const day =
+            isBySavedDate && item.savedAt
+                ? `Saved ${formatDay(item.savedAt)}`
+                : formatDay(item.date);
         days.set(day, [...(days.get(day) ?? []), item]);
     }
 
@@ -22,15 +28,14 @@ function groupByDay(items: FeedItem[]): [string, FeedItem[]][] {
 export function FeedItemList({
     items,
     layout,
-    scope,
-    filter,
+    query,
 }: {
     items: FeedItem[];
     layout: ItemLayout;
-    scope: ItemScope;
-    filter: 'all' | 'unread';
+    query: ListQuery;
 }) {
     const list = useRef<HTMLDivElement>(null);
+    const isBySavedDate = query.list === 'saved' && query.sort !== 'published';
     const focusIndex = useRef<number | null>(null);
 
     // Continue from the first new article instead of leaving keyboard users below all of them.
@@ -79,7 +84,7 @@ export function FeedItemList({
                     )
                 }
             >
-                {groupByDay(items).map(([day, dayItems]) => (
+                {groupByDay(items, isBySavedDate).map(([day, dayItems]) => (
                     <section key={day} aria-label={day}>
                         <h2
                             className="border-b px-4 pt-6 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase md:px-6"
@@ -105,8 +110,7 @@ export function FeedItemList({
                                     <FeedItemCard
                                         item={item}
                                         layout={layout}
-                                        scope={scope}
-                                        filter={filter}
+                                        query={query}
                                     />
                                 </li>
                             ))}

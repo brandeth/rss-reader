@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
+    Bookmark,
     Circle,
     CircleCheck,
     ExternalLink,
@@ -12,6 +13,7 @@ import { FeedIcon } from '@/components/feed-icon';
 import { Button } from '@/components/ui/button';
 import { formatFullDate } from '@/lib/dates';
 import { isOpenedFromList, setArticleRead } from '@/lib/read-state';
+import { setArticleSaved } from '@/lib/saved-state';
 import { show } from '@/routes/items';
 import { show as showFeed } from '@/routes/subscriptions';
 import type { ListQuery, ReaderPageProps } from '@/types';
@@ -19,6 +21,7 @@ import type { ListQuery, ReaderPageProps } from '@/types';
 export default function Reader({
     article,
     isRead,
+    isSaved,
     list,
     previous,
     next,
@@ -48,6 +51,8 @@ export default function Reader({
         id: list.id ?? undefined,
         filter: list.filter === 'unread' ? 'unread' : undefined,
         period: list.period,
+        sort: list.sort === 'published' ? list.sort : undefined,
+        search: list.search || undefined,
     };
 
     return (
@@ -88,6 +93,25 @@ export default function Reader({
                                     Read original
                                 </OriginalLink>
                             )}
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() =>
+                                    setArticleSaved(article.id, !isSaved)
+                                }
+                            >
+                                <Bookmark
+                                    aria-hidden="true"
+                                    className={
+                                        isSaved
+                                            ? 'fill-current text-primary'
+                                            : undefined
+                                    }
+                                />
+                                {isSaved
+                                    ? 'Remove from saved'
+                                    : 'Save for later'}
+                            </Button>
                             <Button
                                 variant="outline"
                                 size="sm"

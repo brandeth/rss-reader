@@ -10,10 +10,11 @@ use Illuminate\Support\Collection;
 class BuildSidebar
 {
     /**
-     * List the user's categories and feeds with their unread counts.
+     * List the user's categories and feeds with their unread counts, and count the saved items.
      *
      * @return array{
      *     unreadCount: int,
+     *     savedCount: int,
      *     problemCount: int,
      *     categories: list<array{id: int, name: string, unreadCount: int, feeds: list<array<string, mixed>>}>,
      *     uncategorized: array{unreadCount: int, feeds: list<array<string, mixed>>},
@@ -28,6 +29,7 @@ class BuildSidebar
 
         return [
             'unreadCount' => (int) $subscriptions->sum('unread_count'),
+            'savedCount' => $user->savedItems()->count(),
             'problemCount' => $subscriptions
                 ->filter(fn (Subscription $subscription): bool => $subscription->health()->isProblem())
                 ->count(),

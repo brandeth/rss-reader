@@ -1,22 +1,24 @@
 import { Link } from '@inertiajs/react';
+import { NavCount } from '@/components/nav-count';
 import {
     SidebarGroup,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { UnreadCount } from '@/components/unread-count';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { toUrl } from '@/lib/utils';
-import { dashboard } from '@/routes';
+import { dashboard, saved } from '@/routes';
 import type { NavItem } from '@/types';
 
 export function NavMain({
     items,
     unreadCount = 0,
+    savedCount = 0,
 }: {
     items: NavItem[];
     unreadCount?: number;
+    savedCount?: number;
 }) {
     const { isCurrentUrl } = useCurrentUrl();
 
@@ -44,7 +46,13 @@ export function NavMain({
                                     )}
                                     <span>{item.title}</span>
                                     {toUrl(item.href) === dashboard.url() && (
-                                        <UnreadCount count={unreadCount} />
+                                        <NavCount count={unreadCount} />
+                                    )}
+                                    {toUrl(item.href) === saved.url() && (
+                                        <NavCount
+                                            count={savedCount}
+                                            label="saved"
+                                        />
                                     )}
                                 </Link>
                             </SidebarMenuButton>

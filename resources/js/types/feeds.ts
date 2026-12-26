@@ -20,6 +20,7 @@ export type SidebarCategory = SidebarGroupData & {
 
 export type SidebarData = {
     unreadCount: number;
+    savedCount: number;
     problemCount: number;
     categories: SidebarCategory[];
     uncategorized: SidebarGroupData;
@@ -44,6 +45,8 @@ export type FeedDetails = {
     problem: string | null;
     lastUpdatedAt: string | null;
     nextCheckAt: string | null;
+    /** How many of its articles the reader saved. */
+    savedCount: number;
     latestItemAt: string | null;
 };
 
@@ -59,6 +62,9 @@ export type FeedItem = {
     hasDate: boolean;
     hasContent: boolean;
     isRead: boolean;
+    isSaved: boolean;
+    /** Only set in the list of saved articles. */
+    savedAt?: string;
     source: { id: number; title: string; iconUrl: string };
     category: string | null;
 };
@@ -70,10 +76,12 @@ export type ItemScope = {
 
 /** Tells the reader which list an article was opened from. */
 export type ListQuery = {
-    list: ItemScope['type'] | 'digest';
+    list: ItemScope['type'] | 'digest' | 'saved';
     id?: number;
     filter?: 'unread';
     period?: DigestPeriod;
+    sort?: SavedSort;
+    search?: string;
 };
 
 export type ItemsPageProps = {
@@ -87,6 +95,16 @@ export type ItemsPageProps = {
     unreadCount: number;
     items: { data: FeedItem[] };
     feed?: FeedDetails;
+};
+
+export type SavedSort = 'saved' | 'published';
+
+export type SavedPageProps = {
+    sort: SavedSort;
+    search: string;
+    /** How many saved articles match the search. */
+    total: number;
+    items: { data: FeedItem[] };
 };
 
 export type Article = {
@@ -107,11 +125,14 @@ export type ArticleLink = { id: number; title: string };
 export type ReaderPageProps = {
     article: Article;
     isRead: boolean;
+    isSaved: boolean;
     list: {
         type: ListQuery['list'];
         id: number | null;
         filter: ItemsPageProps['filter'];
         period?: DigestPeriod;
+        sort?: SavedSort;
+        search?: string;
         title: string;
         url: string;
     };

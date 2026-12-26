@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Feed;
 use App\Models\FeedItem;
 use App\Models\ItemRead;
+use App\Models\SavedItem;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
@@ -108,18 +109,19 @@ test('a feed can be given another title and category', function () {
     expect($subscription->refresh())->custom_title->toBeNull()->category_id->toBeNull();
 });
 
-test('unfollowing removes the user\'s read items but keeps a shared feed', function () {
+test('unfollowing removes the user\'s read and saved items but keeps a shared feed', function () {
     [$user, $other] = User::factory()->count(2)->create();
     $feed = Feed::factory()->create();
     $subscription = Subscription::factory()->for($user)->for($feed)->create();
     Subscription::factory()->for($other)->for($feed)->create();
-    FeedItem::factory()->for($feed)->readBy($user)->readBy($other)->create();
+    FeedItem::factory()->for($feed)->readBy($user)->readBy($other)->savedBy($user)->savedBy($other)->create();
 
     $this->actingAs($user)->delete(route('subscriptions.destroy', $subscription))->assertRedirect(route('subscriptions.index'));
 
     $this->assertModelMissing($subscription);
     $this->assertModelExists($feed);
-    expect(ItemRead::sole()->user_id)->toBe($other->id);
+    expect(ItemRead::sole()->user_id)->toBe($other->id)
+        ->and(SavedItem::sole()->user_id)->toBe($other->id);
 });
 
 test('a feed is deleted when nobody follows it anymore', function () {
@@ -174,4 +176,14 @@ test('feeds with a problem are listed first with their next check', function () 
     $this->actingAs($user)->get(route('subscriptions.index'))->assertInertia(fn (Assert $page) => $page
         ->where('feeds', fn ($feeds): bool => $feeds->pluck('title')->all() === ['Beta', 'Omega', 'Alpha', 'Gamma'])
         ->where('feeds.0.nextCheckAt', '2024-01-01T10:00:00Z'));
+});
+
+test('the management page tells how many saved items each feed has', function () {
+    [$user, $other] = User::factory()->count(2)->create();
+    $feed = Feed::factory()->has(Subscription::factory()->for($user))->create();
+    FeedItem::factory()->for($feed)->savedBy($user)->create();
+    FeedItem::factory()->for($feed)->savedBy($other)->create();
+
+    $this->actingAs($user)->get(route('subscriptions.index'))
+        ->assertInertia(fn (Assert $page) => $page->where('feeds.0.savedCount', 1));
 });
