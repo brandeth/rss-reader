@@ -19,12 +19,12 @@ It is built as a [Frontend Mentor](https://www.frontendmentor.io) Product Challe
 
 ## Built with
 
-| Part | Tools |
-|---|---|
-| Server | PHP, Laravel 13 |
-| Pages | React 19, TypeScript, Inertia 3, Tailwind CSS 4 |
-| Database | PostgreSQL |
-| Tests | Pest, Vitest, PHPStan |
+| Part     | Tools                                           |
+| -------- | ----------------------------------------------- |
+| Server   | PHP, Laravel 13                                 |
+| Pages    | React 19, TypeScript, Inertia 3, Tailwind CSS 4 |
+| Database | PostgreSQL                                      |
+| Tests    | Pest, Vitest, PHPStan                           |
 
 ## Run it on your computer
 
