@@ -1,10 +1,11 @@
-import { Bookmark, Compass, Newspaper, Rows3 } from 'lucide-react';
-import { dashboard, digest, discover, saved } from '@/routes';
+import { Bookmark, Compass, Newspaper, Rows3, Search } from 'lucide-react';
+import { dashboard, digest, discover, saved, search } from '@/routes';
 import type { NavItem } from '@/types';
 
 export const mainNavItems: NavItem[] = [
     { title: 'All Items', href: dashboard(), icon: Rows3 },
     { title: 'Digest', href: digest(), icon: Newspaper },
     { title: 'Saved', href: saved(), icon: Bookmark },
+    { title: 'Search', href: search(), icon: Search },
     { title: 'Discover', href: discover(), icon: Compass },
 ];

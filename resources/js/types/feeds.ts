@@ -76,10 +76,12 @@ export type ItemScope = {
 
 /** Tells the reader which list an article was opened from. */
 export type ListQuery = {
-    list: ItemScope['type'] | 'digest' | 'saved';
+    list: ItemScope['type'] | 'digest' | 'saved' | 'search';
     id?: number;
+    /** What a search looks through, if not everything. The id belongs to this list. */
+    in?: ItemScope['type'];
     filter?: 'unread';
-    period?: DigestPeriod;
+    period?: DigestPeriod | SearchPeriod;
     sort?: SavedSort;
     search?: string;
 };
@@ -107,6 +109,17 @@ export type SavedPageProps = {
     items: { data: FeedItem[] };
 };
 
+export type SearchPeriod = 'day' | 'week' | 'month' | 'year';
+
+export type SearchPageProps = {
+    search: string;
+    scope: ItemScope;
+    period: SearchPeriod | null;
+    /** How many articles match the search. */
+    total: number;
+    items: { data: FeedItem[] };
+};
+
 export type Article = {
     id: number;
     url: string | null;
@@ -129,8 +142,9 @@ export type ReaderPageProps = {
     list: {
         type: ListQuery['list'];
         id: number | null;
+        in?: ItemScope['type'];
         filter: ItemsPageProps['filter'];
-        period?: DigestPeriod;
+        period?: DigestPeriod | SearchPeriod | null;
         sort?: SavedSort;
         search?: string;
         title: string;

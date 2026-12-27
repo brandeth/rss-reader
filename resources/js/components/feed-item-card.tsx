@@ -1,6 +1,7 @@
 import {
     ItemImage,
     ItemMeta,
+    ItemSummary,
     ItemTime,
     ItemTitle,
     ReadHere,
@@ -10,7 +11,6 @@ import {
 } from '@/components/feed-item-parts';
 import { FeedIcon } from '@/components/feed-icon';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
 import type { FeedItem, ItemLayout, ListQuery } from '@/types';
 
 type LayoutProps = {
@@ -50,11 +50,13 @@ function ListItem({ item, query, showSource }: LayoutProps) {
             <UnreadDot item={item} className="mt-1.5" />
             <div className="min-w-0 flex-1 space-y-1">
                 <ItemMeta item={item} showSource={showSource} />
-                <ItemTitle item={item} />
+                <ItemTitle item={item} search={query.search} />
                 {item.summary && (
-                    <p className="line-clamp-2 text-sm break-words text-muted-foreground">
-                        {item.summary}
-                    </p>
+                    <ItemSummary
+                        text={item.summary}
+                        search={query.search}
+                        className="line-clamp-2"
+                    />
                 )}
                 {(item.hasContent || category) && (
                     <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -91,16 +93,15 @@ function CardItem({ item, query, showSource }: LayoutProps) {
                     />
                     <UnreadDot item={item} />
                 </div>
-                <ItemTitle item={item} />
+                <ItemTitle item={item} search={query.search} />
                 {item.summary && (
-                    <p
-                        className={cn(
-                            'text-sm break-words text-muted-foreground',
-                            item.imageUrl ? 'line-clamp-3' : 'line-clamp-6',
-                        )}
-                    >
-                        {item.summary}
-                    </p>
+                    <ItemSummary
+                        text={item.summary}
+                        search={query.search}
+                        className={
+                            item.imageUrl ? 'line-clamp-3' : 'line-clamp-6'
+                        }
+                    />
                 )}
                 <div className="mt-auto -mr-2 flex items-center gap-3">
                     <ReadHere item={item} query={query} />
@@ -130,6 +131,7 @@ function CompactItem({ item, query, showSource }: LayoutProps) {
             <div className="min-w-0 flex-1">
                 <ItemTitle
                     item={item}
+                    search={query.search}
                     className="line-clamp-2 text-sm md:block md:truncate"
                 />
                 <ItemMeta

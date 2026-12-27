@@ -49,8 +49,9 @@ export default function Reader({
     const query: ListQuery = {
         list: list.type,
         id: list.id ?? undefined,
+        in: list.in === 'all' ? undefined : list.in,
         filter: list.filter === 'unread' ? 'unread' : undefined,
-        period: list.period,
+        period: list.period ?? undefined,
         sort: list.sort === 'published' ? list.sort : undefined,
         search: list.search || undefined,
     };
