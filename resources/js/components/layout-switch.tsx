@@ -1,50 +1,12 @@
-import { router, usePage } from '@inertiajs/react';
-import { AlignJustify, LayoutGrid, List } from 'lucide-react';
-import { toast } from 'sonner';
+import { usePage } from '@inertiajs/react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
     Tooltip,
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { update } from '@/routes/layout';
-import type { Auth, ItemLayout } from '@/types';
-
-const layouts = [
-    { value: 'list', label: 'List', icon: List },
-    { value: 'cards', label: 'Cards', icon: LayoutGrid },
-    { value: 'compact', label: 'Compact', icon: AlignJustify },
-] as const;
-
-/**
- * Show the new layout at once, and save it for every list and device.
- */
-function setLayout(layout: ItemLayout): void {
-    const fail = () => {
-        toast.error('The layout could not be saved. Try again.');
-
-        return false;
-    };
-
-    // Only the preference is requested, so that the list keeps the pages that were loaded.
-    router
-        .optimistic<{ auth: Auth }>(({ auth }) => ({
-            auth: { ...auth, user: { ...auth.user, layout } },
-        }))
-        .put(
-            update.url(),
-            { layout },
-            {
-                async: true,
-                showProgress: false,
-                preserveScroll: true,
-                preserveState: true,
-                only: ['auth'],
-                onHttpException: fail,
-                onNetworkError: fail,
-            },
-        );
-}
+import { layouts, setLayout } from '@/lib/item-layout';
+import type { ItemLayout } from '@/types';
 
 export function LayoutSwitch() {
     const { layout } = usePage().props.auth.user;

@@ -170,6 +170,7 @@ export function ReadHere({
     const link = (
         <Link
             href={show(item.id, { query })}
+            data-read-link={item.id}
             onClick={() => openInReader(item)}
         >
             <BookOpen aria-hidden="true" />

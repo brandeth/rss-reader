@@ -4,7 +4,9 @@ import { FeedItemCard } from '@/components/feed-item-card';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDay } from '@/lib/dates';
+import { useItemShortcuts } from '@/hooks/use-item-shortcuts';
 import { useReturnToItem } from '@/hooks/use-return-to-item';
+import { findRows, findSelectedRow, selectRow } from '@/lib/item-rows';
 import { cn } from '@/lib/utils';
 import type { FeedItem, ItemLayout, ListQuery } from '@/types';
 
@@ -45,13 +47,26 @@ export function FeedItemList({
 
         if (next) {
             focusIndex.current = null;
-            list.current
-                ?.querySelector<HTMLElement>(`[data-item="${next.id}"]`)
-                ?.focus({ preventScroll: true });
+            const row = findRows(list.current).find(
+                (other) => other.dataset.item === String(next.id),
+            );
+
+            // The button makes room for the new articles, but a selected article is above them.
+            if (row && findSelectedRow(list.current)) {
+                selectRow(row);
+            } else {
+                row?.focus({ preventScroll: true });
+            }
         }
     }, [items]);
 
+    // Every article gets another height, so the selected one can end up far away.
+    useEffect(() => {
+        findSelectedRow(list.current)?.scrollIntoView({ block: 'nearest' });
+    }, [layout]);
+
     useReturnToItem(list);
+    useItemShortcuts(list, items);
 
     return (
         <div ref={list}>
@@ -65,6 +80,7 @@ export function FeedItemList({
                         <div className="flex justify-center p-6">
                             <Button
                                 variant="outline"
+                                data-load-more
                                 aria-disabled={loading}
                                 onClick={() => {
                                     if (!loading) {
@@ -105,7 +121,12 @@ export function FeedItemList({
                                     key={item.id}
                                     data-item={item.id}
                                     tabIndex={-1}
-                                    className="outline-none"
+                                    className={cn(
+                                        'scroll-my-16',
+                                        layout === 'cards'
+                                            ? 'rounded-lg'
+                                            : '-outline-offset-2!',
+                                    )}
                                 >
                                     <FeedItemCard
                                         item={item}
