@@ -29,7 +29,7 @@ class SubscriptionController extends Controller
         $user = $request->user();
         $subscriptions = $user->subscriptions()
             ->with('feed')
-            ->withStats($user)
+            ->withLatestItemDate()
             ->withCount(['items as saved_count' => fn (Builder $query) => $query->whereHas(
                 'saves',
                 fn (Builder $query) => $query->where('user_id', $user->id),

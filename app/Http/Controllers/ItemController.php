@@ -68,7 +68,7 @@ class ItemController extends Controller
             Subscription::query()->whereKey($subscription->id),
             $subscription->id,
         )->with('feed', fn () => SubscriptionResource::make(
-            Subscription::query()->with('feed')->withStats($request->user())->findOrFail($subscription->id),
+            Subscription::query()->with('feed')->withLatestItemDate()->findOrFail($subscription->id),
         ));
     }
 

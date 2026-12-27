@@ -22,9 +22,8 @@ use Illuminate\Support\Carbon;
  * @property string|null $custom_title
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read int|null $unread_count Only set by the "withStats" scope.
  * @property-read int|null $saved_count Only set where feeds are managed.
- * @property-read Carbon|null $latest_item_at Only set by the "withStats" scope.
+ * @property-read Carbon|null $latest_item_at Only set by the "withLatestItemDate" scope.
  */
 #[Fillable(['feed_id', 'category_id', 'custom_title'])]
 class Subscription extends Model
@@ -117,18 +116,14 @@ class Subscription extends Model
     }
 
     /**
-     * Add the number of unread items and the date of the newest item.
+     * Add the date of the newest item, which the health of a feed depends on.
      *
      * @param  Builder<Subscription>  $query
      */
     #[Scope]
-    protected function withStats(Builder $query, User $user): void
+    protected function withLatestItemDate(Builder $query): void
     {
         $query
-            ->withCount(['items as unread_count' => fn (Builder $query) => $query->whereDoesntHave(
-                'reads',
-                fn (Builder $query) => $query->where('user_id', $user->id),
-            )])
             ->withMax('items as latest_item_at', 'sort_at')
             ->withCasts(['latest_item_at' => 'datetime']);
     }
