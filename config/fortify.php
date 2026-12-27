@@ -158,12 +158,18 @@ return [
     | by removing them from this array. You're free to only remove some of
     | these features, or you can even remove all of these if you need to.
     |
+    | Resetting passwords and verifying email addresses only work when the
+    | application can send email. Turn them off when it can't, because new
+    | users would otherwise wait for a verification email that never comes.
+    |
     */
 
     'features' => [
         Features::registration(),
-        Features::resetPasswords(),
-        Features::emailVerification(),
+        ...(env('AUTH_EMAILS_ENABLED', true) ? [
+            Features::resetPasswords(),
+            Features::emailVerification(),
+        ] : []),
         Features::twoFactorAuthentication([
             'confirm' => true,
             'confirmPassword' => true,
