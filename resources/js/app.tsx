@@ -3,6 +3,7 @@ import { RouteAnnouncer } from '@/components/route-announcer';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
+import { initializeDisplaySettings } from '@/hooks/use-display-settings';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
@@ -15,6 +16,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name === 'accessibility':
             case name === 'onboarding':
                 return null;
             case name.startsWith('auth/'):
@@ -42,5 +44,6 @@ void createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+initializeDisplaySettings();
 
 forgetOldScrollPosition();

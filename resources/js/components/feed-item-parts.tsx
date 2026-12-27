@@ -29,7 +29,9 @@ export function UnreadDot({
             aria-hidden="true"
             className={cn(
                 'size-2 shrink-0 rounded-full',
-                item.isRead ? 'bg-transparent' : 'bg-unread',
+                item.isRead
+                    ? 'bg-transparent'
+                    : 'bg-unread forced-color-adjust-none forced-colors:bg-[CanvasText]',
                 className,
             )}
         />
