@@ -16,6 +16,17 @@
                         document.documentElement.classList.add('dark');
                     }
                 }
+
+                // Text and contrast settings are only stored in the browser. The app validates them once it starts.
+                try {
+                    const settings = JSON.parse(localStorage.getItem('display-settings')) ?? {};
+
+                    if ((settings.contrast ?? 'device') === 'device' && window.matchMedia('(prefers-contrast: more)').matches) {
+                        settings.contrast = 'high';
+                    }
+
+                    Object.assign(document.documentElement.dataset, settings);
+                } catch {}
             })();
         </script>
 

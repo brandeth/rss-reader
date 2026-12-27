@@ -4,9 +4,10 @@ import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { FeedPreview } from '@/components/feed-preview';
 import { SkipLink } from '@/components/skip-link';
+import TextLink from '@/components/text-link';
 import { TryAsGuest } from '@/components/try-as-guest';
 import { Button } from '@/components/ui/button';
-import { dashboard, login, register } from '@/routes';
+import { accessibility, dashboard, login, register } from '@/routes';
 import type { PreviewArticle, StarterCategory } from '@/types';
 
 const features = [
@@ -241,10 +242,13 @@ export default function Welcome({
             </main>
 
             <footer className="border-t">
-                <p className="mx-auto max-w-page px-4 py-8 text-sm text-muted-foreground md:px-8">
-                    Articles belong to their publishers. {name} links to the
-                    original of each one.
-                </p>
+                <div className="mx-auto flex max-w-page flex-wrap justify-between gap-x-8 gap-y-3 px-4 py-8 text-sm text-muted-foreground md:px-8">
+                    <p>
+                        Articles belong to their publishers. {name} links to the
+                        original of each one.
+                    </p>
+                    <TextLink href={accessibility()}>Accessibility</TextLink>
+                </div>
             </footer>
         </>
     );
