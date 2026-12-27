@@ -66,6 +66,9 @@ export type ListedFeed = Omit<InvalidFeed, 'problem'> & {
     isFollowed: boolean;
 };
 
+/** Minutes between automatic checks. Without any, feeds are only checked on request. */
+export type RefreshInterval = 15 | 30 | 60 | 0;
+
 export type ItemLayout = 'list' | 'cards' | 'compact';
 
 export type FeedItem = {
@@ -108,6 +111,8 @@ export type ItemsPageProps = {
     filter: 'all' | 'unread';
     followsFeeds: boolean;
     isFetching: boolean;
+    /** When one of the feeds was last checked with success. */
+    lastUpdatedAt: string | null;
     latestItemId: number;
     newItemCount?: number;
     unreadCount: number;

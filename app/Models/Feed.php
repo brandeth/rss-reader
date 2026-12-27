@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\FeedError;
 use App\Enums\FeedStatus;
+use App\Enums\RefreshInterval;
 use Database\Factories\FeedFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -30,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $last_modified
  * @property Carbon|null $last_attempted_at
  * @property Carbon|null $last_succeeded_at
- * @property Carbon|null $next_fetch_at
+ * @property Carbon|null $next_fetch_at The earliest time to fetch again, after a problem or because the website asks for it.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -44,6 +45,11 @@ class Feed extends Model
     use HasFactory;
 
     public const MAX_URL_LENGTH = 768;
+
+    /**
+     * Fetches start a little after the scheduler runs. Without this, every feed would wait for one more run.
+     */
+    private const SCHEDULE_SLACK_MINUTES = 1;
 
     /**
      * @var array<string, mixed>
@@ -78,7 +84,10 @@ class Feed extends Model
     }
 
     /**
-     * Limit the query to feeds that are ready for another fetch and that someone reads or may start with.
+     * Limit the query to feeds that are ready for another fetch and that someone wants to have checked by now.
+     *
+     * A feed is shared, so the shortest interval of the people who follow it counts. Every feed is
+     * fetched once, even when they only want to check it themselves.
      *
      * @param  Builder<Feed>  $query
      */
@@ -86,10 +95,36 @@ class Feed extends Model
     protected function due(Builder $query): void
     {
         $query
-            ->where(fn (Builder $query) => $query->whereHas('subscriptions')->orWhere->starter())
             ->where(fn (Builder $query) => $query
                 ->whereNull('next_fetch_at')
-                ->orWhere('next_fetch_at', '<=', now()));
+                ->orWhere('next_fetch_at', '<=', now()))
+            ->where(function (Builder $query): void {
+                $query
+                    ->where(fn (Builder $query) => $query->whereNull('last_attempted_at')->whereHas('subscriptions'))
+                    ->orWhere(fn (Builder $query) => $query->starter()->notCheckedFor(config()->integer('feeds.refresh_interval')));
+
+                foreach (RefreshInterval::automatic() as $interval) {
+                    $query->orWhere(fn (Builder $query) => $query
+                        ->notCheckedFor($interval->value)
+                        ->whereHas('subscriptions.user', fn (Builder $query) => $query->where('refresh_interval', $interval)));
+                }
+            });
+    }
+
+    /**
+     * Limit the query to feeds whose last check is a number of minutes ago.
+     *
+     * When to retry a feed with a problem only depends on "next_fetch_at".
+     *
+     * @param  Builder<Feed>  $query
+     */
+    #[Scope]
+    protected function notCheckedFor(Builder $query, int $minutes): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereNull('last_attempted_at')
+            ->orWhereIn('status', [FeedStatus::Error, FeedStatus::Dead])
+            ->orWhere('last_attempted_at', '<=', now()->subMinutes($minutes - self::SCHEDULE_SLACK_MINUTES)));
     }
 
     /**

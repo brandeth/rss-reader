@@ -92,6 +92,9 @@ class ItemController extends Controller
             'isFetching' => $subscriptions->contains(
                 fn (Subscription $subscription): bool => $subscription->feed->status === FeedStatus::Pending,
             ),
+            'lastUpdatedAt' => $subscriptions->max(
+                fn (Subscription $subscription): ?string => $subscription->feed->last_succeeded_at?->toIso8601ZuluString(),
+            ),
             'latestItemId' => fn () => (int) $items->clone()->max('id'),
             'newItemCount' => Inertia::optional(fn () => $items->clone()->where('id', '>', $request->integer('after'))->count()),
             'unreadCount' => fn () => $items->clone()->unreadBy($user)->count(),

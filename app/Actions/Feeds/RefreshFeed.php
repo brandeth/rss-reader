@@ -24,7 +24,7 @@ class RefreshFeed
     public function __construct(private DownloadFeed $download, private ParseFeed $parse) {}
 
     /**
-     * Fetch a feed, store its items and schedule the next fetch.
+     * Fetch a feed, store its items and record when it may be fetched again.
      *
      * Problems with the feed itself are recorded on the feed instead of being thrown.
      */
@@ -81,15 +81,13 @@ class RefreshFeed
             $feed->url = $download->movedTo;
         }
 
-        $wait = max(config()->integer('feeds.refresh_interval') * 60, $download->maxAge ?? 0);
-
         $feed->fill([
             'status' => FeedStatus::Active,
             'last_error' => null,
             'failure_count' => 0,
             'last_attempted_at' => now(),
             'last_succeeded_at' => now(),
-            'next_fetch_at' => now()->addSeconds(min($wait, self::MAX_WAIT_MINUTES * 60)),
+            'next_fetch_at' => now()->addSeconds(min($download->maxAge ?? 0, self::MAX_WAIT_MINUTES * 60)),
         ])->save();
     }
 

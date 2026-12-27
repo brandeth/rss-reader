@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/empty-state';
 import { FeedItemList } from '@/components/feed-item-list';
 import { FeedSummary } from '@/components/feed-summary';
 import { LayoutSwitch } from '@/components/layout-switch';
+import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
 import { useNewItems } from '@/hooks/use-new-items';
 import { markAllAsRead } from '@/lib/read-state';
@@ -26,6 +27,7 @@ export default function Items({
     filter,
     followsFeeds,
     isFetching,
+    lastUpdatedAt,
     latestItemId,
     newItemCount = 0,
     unreadCount,
@@ -115,6 +117,13 @@ export default function Items({
                         >
                             {unreadCount.toLocaleString('en')} unread
                         </p>
+                        {/* The summary of a single feed already shows this. */}
+                        {scope.type !== 'feed' && lastUpdatedAt && (
+                            <p className="text-sm text-muted-foreground">
+                                Last updated{' '}
+                                <RelativeTime date={lastUpdatedAt} />
+                            </p>
+                        )}
                         <div className="ml-auto flex flex-wrap gap-2">
                             <LayoutSwitch />
                             {scope.type !== 'feed' && (

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Settings\FeedSettingsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Middleware\EnsureUserIsRegistered;
@@ -23,6 +24,11 @@ Route::middleware(['auth', 'verified', EnsureUserIsRegistered::class])->group(fu
     Route::put('settings/password', [SecurityController::class, 'update'])
         ->middleware('throttle:6,1')
         ->name('user-password.update');
+});
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('settings/feeds', [FeedSettingsController::class, 'edit'])->name('feed-settings.edit');
+    Route::put('settings/feeds', [FeedSettingsController::class, 'update'])->name('feed-settings.update');
 });
 
 Route::inertia('settings/appearance', 'settings/appearance')

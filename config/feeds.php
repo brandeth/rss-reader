@@ -20,8 +20,9 @@ return [
     | Refresh Interval
     |--------------------------------------------------------------------------
     |
-    | The number of minutes to wait before a healthy feed is fetched again. A
-    | website can ask for a longer wait through its caching headers.
+    | The number of minutes to wait before a healthy starter feed is fetched
+    | again. Users choose the interval for the feeds they follow. A website
+    | can ask for a longer wait through its caching headers.
     |
     */
 

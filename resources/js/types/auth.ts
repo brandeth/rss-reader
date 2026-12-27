@@ -1,4 +1,4 @@
-import type { ItemLayout } from '@/types/feeds';
+import type { ItemLayout, RefreshInterval } from '@/types/feeds';
 
 export type User = {
     id: number;
@@ -8,6 +8,7 @@ export type User = {
     avatar?: string;
     is_guest: boolean;
     layout: ItemLayout;
+    refresh_interval: RefreshInterval;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;
