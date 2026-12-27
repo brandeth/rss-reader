@@ -32,6 +32,8 @@ class Subscription extends Model
     /** @use HasFactory<SubscriptionFactory> */
     use HasFactory;
 
+    public const MAX_PER_USER = 500;
+
     private const QUIET_AFTER_DAYS = 30;
 
     /**
@@ -64,6 +66,14 @@ class Subscription extends Model
     public function items(): HasMany
     {
         return $this->hasMany(FeedItem::class, 'feed_id', 'feed_id');
+    }
+
+    /**
+     * Get how many more feeds a user can follow.
+     */
+    public static function roomFor(User $user): int
+    {
+        return max(0, self::MAX_PER_USER - $user->subscriptions()->count());
     }
 
     /**

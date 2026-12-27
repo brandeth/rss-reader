@@ -3,10 +3,12 @@ import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import InputError from '@/components/input-error';
 import { SkipLink } from '@/components/skip-link';
+import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
+import { create as importFeeds } from '@/routes/feed-import';
 import { skip, store } from '@/routes/onboarding';
 import { create } from '@/routes/subscriptions';
 import type { Topic } from '@/types';
@@ -46,6 +48,10 @@ export default function Onboarding({ topics }: { topics: Topic[] }) {
                 <p className="max-w-content pt-3 text-base text-muted-foreground">
                     Pick a topic to follow good sites about it. You can leave
                     out the ones you don’t want, and change everything later.
+                </p>
+                <p className="max-w-content pt-3 text-base text-muted-foreground">
+                    Coming from another reader?{' '}
+                    <TextLink href={importFeeds()}>Import your feeds</TextLink>
                 </p>
                 <form
                     onSubmit={(event) => {

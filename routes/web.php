@@ -4,6 +4,8 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CategoryOrderController;
 use App\Http\Controllers\DigestController;
 use App\Http\Controllers\DiscoverController;
+use App\Http\Controllers\FeedExportController;
+use App\Http\Controllers\FeedImportController;
 use App\Http\Controllers\FeedRefreshController;
 use App\Http\Controllers\GuestSessionController;
 use App\Http\Controllers\HomeController;
@@ -56,6 +58,12 @@ Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subsc
         ->names('subscriptions');
     Route::post('feeds/refresh', [FeedRefreshController::class, 'all'])->middleware('throttle:20,1')->name('subscriptions.refresh-all');
     Route::post('feeds/{subscription}/refresh', [FeedRefreshController::class, 'one'])->middleware('throttle:20,1')->name('subscriptions.refresh');
+    Route::get('feeds/import', [FeedImportController::class, 'create'])->name('feed-import.create');
+    Route::post('feeds/import', [FeedImportController::class, 'upload'])->middleware('throttle:20,1')->name('feed-import.upload');
+    Route::get('feeds/import/preview', [FeedImportController::class, 'preview'])->name('feed-import.preview');
+    Route::post('feeds/import/preview', [FeedImportController::class, 'store'])->middleware('throttle:feed-imports')->name('feed-import.store');
+    Route::get('feeds/import/result', [FeedImportController::class, 'result'])->name('feed-import.result');
+    Route::get('feeds/export', FeedExportController::class)->middleware('throttle:20,1')->name('feed-export');
     Route::get('feeds/{subscription}', [ItemController::class, 'subscription'])->name('subscriptions.show');
 });
 

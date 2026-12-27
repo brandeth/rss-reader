@@ -6,6 +6,8 @@ use App\Jobs\RefreshFeedJob;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -62,5 +64,12 @@ class AppServiceProvider extends ServiceProvider
     {
         RateLimiter::for('feed-hosts', fn (RefreshFeedJob $job): Limit => Limit::perMinute(10)
             ->by((string) parse_url($job->feed->url, PHP_URL_HOST)));
+
+        // Guests can start over with a new account, so they are recognized by their address.
+        RateLimiter::for('feed-imports', fn (Request $request): Limit => Limit::perHour(5)
+            ->by($request->user()?->is_guest ? "guest:{$request->ip()}" : "user:{$request->user()?->id}")
+            ->response(fn (): RedirectResponse => back()->withErrors([
+                'import' => __('You can import 5 times per hour. Try again later.'),
+            ])));
     }
 }
