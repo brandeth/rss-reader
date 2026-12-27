@@ -7,8 +7,6 @@ use App\Exceptions\FeedException;
 use App\Models\Feed;
 use App\Models\Subscription;
 use App\Models\User;
-use GuzzleHttp\Psr7\Exception\MalformedUriException;
-use GuzzleHttp\Psr7\Uri;
 
 class SubscribeToFeed
 {
@@ -17,6 +15,7 @@ class SubscribeToFeed
         private ParseFeed $parse,
         private FindFeedUrl $findFeedUrl,
         private RefreshFeed $refresh,
+        private NormalizeFeedUrl $normalizeUrl,
     ) {}
 
     /**
@@ -28,7 +27,7 @@ class SubscribeToFeed
      */
     public function handle(User $user, string $url, ?int $categoryId = null): Subscription
     {
-        $url = $this->normalize($url);
+        $url = $this->normalizeUrl->handle($url);
         $feed = Feed::where('url', $url)->whereNotNull('last_succeeded_at')->first() ?? $this->read($url);
 
         return $user->subscriptions()->firstOrCreate(['feed_id' => $feed->id], ['category_id' => $categoryId]);
@@ -50,7 +49,7 @@ class SubscribeToFeed
                 throw $exception;
             }
 
-            $url = $this->normalize($feedUrl);
+            $url = $this->normalizeUrl->handle($feedUrl);
             $download = $this->download->handle($url);
             $parsed = $this->parse->handle((string) $download->body, $download->contentType, $download->url);
         }
@@ -59,27 +58,5 @@ class SubscribeToFeed
         $this->refresh->store($feed, $download, $parsed);
 
         return $feed;
-    }
-
-    /**
-     * Complete an address such as "example.com" and write it the same way every time.
-     *
-     * @throws FeedException
-     */
-    private function normalize(string $url): string
-    {
-        $url = trim($url);
-
-        if (! preg_match('#^[a-z][a-z0-9+.-]*:#i', $url)) {
-            $url = 'https://'.ltrim($url, '/');
-        }
-
-        try {
-            $url = (string) (new Uri($url))->withFragment('');
-        } catch (MalformedUriException $exception) {
-            throw new FeedException(FeedError::InvalidUrl, previous: $exception);
-        }
-
-        return strlen($url) <= Feed::MAX_URL_LENGTH ? $url : throw new FeedException(FeedError::InvalidUrl);
     }
 }

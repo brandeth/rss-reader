@@ -33,22 +33,10 @@ class CheckPublicUrl
      */
     public function handle(string $url): PublicUrl
     {
-        $uri = $this->parse($url);
+        $uri = $this->withoutLookup($url);
         $host = $uri->getHost();
         $port = self::PORTS[$uri->getScheme()];
-
-        if ($uri->getPort() !== null || $uri->getUserInfo() !== '') {
-            throw new FeedException(FeedError::BlockedAddress);
-        }
-
-        $literal = trim($host, '[]');
-        $isAddress = filter_var($literal, FILTER_VALIDATE_IP) !== false;
-
-        if (! $isAddress && preg_match('/(^|\.)(\d+|0x[0-9a-f]*)$/i', $host)) {
-            throw new FeedException(FeedError::BlockedAddress);
-        }
-
-        $addresses = $isAddress ? [$literal] : $this->resolver->resolve($host);
+        $addresses = $this->literalAddress($host) ?? $this->resolver->resolve($host);
 
         if ($addresses === []) {
             throw new FeedException(FeedError::Unreachable);
@@ -61,6 +49,47 @@ class CheckPublicUrl
         }
 
         return new PublicUrl((string) $uri, $host, $port, $addresses);
+    }
+
+    /**
+     * Check everything about a URL that does not depend on where its host is now.
+     *
+     * This is not enough to make a request, but it finds most addresses that can never be used.
+     *
+     * @throws FeedException
+     */
+    public function withoutLookup(string $url): Uri
+    {
+        $uri = $this->parse($url);
+        $host = $uri->getHost();
+
+        if ($uri->getPort() !== null || $uri->getUserInfo() !== '') {
+            throw new FeedException(FeedError::BlockedAddress);
+        }
+
+        $literal = $this->literalAddress($host);
+
+        if ($literal === null && preg_match('/(^|\.)(\d+|0x[0-9a-f]*)$/i', $host)) {
+            throw new FeedException(FeedError::BlockedAddress);
+        }
+
+        if ($literal !== null && ! $this->isPublic($literal[0])) {
+            throw new FeedException(FeedError::BlockedAddress);
+        }
+
+        return $uri;
+    }
+
+    /**
+     * Get the IP address that is written instead of a host name, if any.
+     *
+     * @return array{string}|null
+     */
+    private function literalAddress(string $host): ?array
+    {
+        $literal = trim($host, '[]');
+
+        return filter_var($literal, FILTER_VALIDATE_IP) !== false ? [$literal] : null;
     }
 
     /**

@@ -41,7 +41,7 @@ test('only starter feeds that were never loaded are fetched for a new guest', fu
 
 test('guests can open every page of the app', function (string $route) {
     $this->actingAs(User::factory()->guest()->create())->get(route($route))->assertOk();
-})->with(['dashboard', 'digest', 'saved', 'discover', 'subscriptions.index', 'subscriptions.create', 'appearance.edit']);
+})->with(['dashboard', 'digest', 'saved', 'discover', 'subscriptions.index', 'subscriptions.create', 'feed-import.create', 'appearance.edit']);
 
 test('guests see how long their session lasts and users do not', function () {
     config(['session.lifetime' => 120]);

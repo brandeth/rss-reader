@@ -50,6 +50,22 @@ export type FeedDetails = {
     latestItemAt: string | null;
 };
 
+/** A feed in an imported file that cannot be used. */
+export type InvalidFeed = {
+    url: string;
+    title: string | null;
+    problem: string;
+};
+
+/** A feed in a file that is about to be imported. */
+export type ListedFeed = Omit<InvalidFeed, 'problem'> & {
+    problem: string | null;
+    category: string | null;
+    /** How often the feed is in the file. */
+    copies: number;
+    isFollowed: boolean;
+};
+
 export type ItemLayout = 'list' | 'cards' | 'compact';
 
 export type FeedItem = {

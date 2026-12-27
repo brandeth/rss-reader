@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Pencil, Plus, RefreshCw, Rss } from 'lucide-react';
+import { Download, Pencil, Plus, RefreshCw, Rss, Upload } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDelete } from '@/components/confirm-delete';
 import { EmptyState } from '@/components/empty-state';
@@ -10,6 +10,8 @@ import { FeedProblem } from '@/components/feed-problem';
 import { ManageCategories } from '@/components/manage-categories';
 import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
+import { feedExport } from '@/routes';
+import { create as importFeeds } from '@/routes/feed-import';
 import { create, destroy, edit, refresh, show } from '@/routes/subscriptions';
 import type { CategoryOption, FeedDetails } from '@/types';
 
@@ -108,7 +110,7 @@ export default function ManageFeeds({
             <Head title="Manage feeds" />
             <div className="mx-auto w-full max-w-feed space-y-10 p-4 md:p-6">
                 <section aria-labelledby="feeds-heading" className="space-y-4">
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                         <h2
                             id="feeds-heading"
                             className="text-lg font-semibold"
@@ -118,12 +120,28 @@ export default function ManageFeeds({
                                 ({feeds.length})
                             </span>
                         </h2>
-                        <Button asChild>
-                            <Link href={create()}>
-                                <Plus aria-hidden="true" />
-                                Add feed
-                            </Link>
-                        </Button>
+                        <div className="flex flex-wrap gap-2">
+                            {feeds.length > 0 && (
+                                <Button variant="ghost" asChild>
+                                    <a href={feedExport.url()} download>
+                                        <Download aria-hidden="true" />
+                                        Export
+                                    </a>
+                                </Button>
+                            )}
+                            <Button variant="outline" asChild>
+                                <Link href={importFeeds()}>
+                                    <Upload aria-hidden="true" />
+                                    Import
+                                </Link>
+                            </Button>
+                            <Button asChild>
+                                <Link href={create()}>
+                                    <Plus aria-hidden="true" />
+                                    Add feed
+                                </Link>
+                            </Button>
+                        </div>
                     </div>
                     {feeds.length > 0 && <FeedHealthSummary feeds={feeds} />}
                     {feeds.length > 0 ? (

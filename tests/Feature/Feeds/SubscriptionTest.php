@@ -68,6 +68,17 @@ test('a feed can only be followed once', function () {
     expect($user->subscriptions()->count())->toBe(1);
 });
 
+test('a feed cannot be added once the user follows the maximum', function () {
+    $user = User::factory()->create();
+    Subscription::factory()->count(Subscription::MAX_PER_USER)->for($user)->create();
+    Feed::factory()->create(['url' => 'https://example.com/feed', 'last_succeeded_at' => now()]);
+
+    $this->actingAs($user)->post(route('subscriptions.store'), ['url' => 'https://example.com/feed'])
+        ->assertSessionHasErrors(['url' => 'You can follow up to 500 feeds. Unfollow one to add another.']);
+
+    expect($user->subscriptions()->count())->toBe(Subscription::MAX_PER_USER);
+});
+
 test('addresses without a readable feed are explained and nothing is saved', function (string $url, mixed $response, FeedError $error) {
     Http::fake(['https://example.com/*' => $response]);
 
