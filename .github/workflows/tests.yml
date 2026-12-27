@@ -53,3 +53,6 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+        env:
+          # The JavaScript tests load the Vite config, which the Laravel plugin mistakes for starting a dev server.
+          LARAVEL_BYPASS_ENV_CHECK: 1
