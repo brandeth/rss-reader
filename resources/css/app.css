@@ -190,6 +190,135 @@
     --shadow-ambient: rgb(0 0 0 / 0.3);
 }
 
+/*
+ * Text has a contrast of at least 7:1 (WCAG AAA) with every background it is used on.
+ */
+[data-contrast='high'] {
+    --background: #ffffff;
+    --foreground: #000000;
+    --card: #ffffff;
+    --card-foreground: #000000;
+    --popover: #ffffff;
+    --popover-foreground: #000000;
+    --primary: #0a3a9e;
+    --primary-foreground: #ffffff;
+    --secondary: #e9ecef;
+    --secondary-foreground: #000000;
+    --muted: #e9ecef;
+    --muted-foreground: #2b3137;
+    --accent: #e9ecef;
+    --accent-foreground: #000000;
+    --destructive: #8f1111;
+    --destructive-foreground: #8f1111;
+    --border: #4b535c;
+    --input: #2b3137;
+    --ring: #0a3a9e;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #000000;
+    --sidebar-primary: #0a3a9e;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e9ecef;
+    --sidebar-accent-foreground: #000000;
+    --sidebar-border: #4b535c;
+    --sidebar-ring: #0a3a9e;
+    --primary-hover: #062a78;
+    --destructive-hover: #6b0b0b;
+    --subtle-foreground: #2b3137;
+    --selected: #dbe7ff;
+    --selected-foreground: #062a78;
+    --success: #0b5120;
+    --warning: #5f3700;
+    --unread: #0a3a9e;
+}
+
+.dark[data-contrast='high'] {
+    --background: #000000;
+    --foreground: #ffffff;
+    --card: #0a0d11;
+    --card-foreground: #ffffff;
+    --popover: #0a0d11;
+    --popover-foreground: #ffffff;
+    --primary: #9ecbff;
+    --primary-foreground: #000000;
+    --secondary: #22272e;
+    --secondary-foreground: #ffffff;
+    --muted: #22272e;
+    --muted-foreground: #dbe1e8;
+    --accent: #22272e;
+    --accent-foreground: #ffffff;
+    --destructive: #a01414;
+    --destructive-foreground: #ffb3ad;
+    --border: #aab4bf;
+    --input: #dbe1e8;
+    --ring: #9ecbff;
+    --sidebar: #000000;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: #9ecbff;
+    --sidebar-primary-foreground: #000000;
+    --sidebar-accent: #22272e;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #aab4bf;
+    --sidebar-ring: #9ecbff;
+    --primary-hover: #cfe5ff;
+    --destructive-hover: #7d0f0f;
+    --subtle-foreground: #dbe1e8;
+    --selected: #10305c;
+    --selected-foreground: #cfe5ff;
+    --success: #7ee38c;
+    --warning: #f5c451;
+    --unread: #9ecbff;
+}
+
+/*
+ * How articles look, which readers can change.
+ */
+:root {
+    --article-font: var(--font-serif);
+    --article-size: 1.25rem;
+    --article-leading: 1.625;
+    --article-gap: 1.25rem;
+    --article-width: var(--container-content);
+}
+
+[data-font='sans'] {
+    --article-font: var(--font-sans);
+}
+
+[data-font='lexend'] {
+    --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --article-font: var(--font-sans);
+}
+
+[data-text-size='small'] {
+    --article-size: 1.0625rem;
+}
+
+[data-text-size='large'] {
+    --article-size: 1.5rem;
+}
+
+[data-text-size='larger'] {
+    --article-size: 1.875rem;
+}
+
+[data-line-spacing='wide'] {
+    --article-leading: 2;
+    --article-gap: 1.75rem;
+}
+
+[data-line-spacing='wider'] {
+    --article-leading: 2.4;
+    --article-gap: 2.25rem;
+}
+
+[data-line-width='narrow'] {
+    --article-width: 36rem;
+}
+
+[data-line-width='wide'] {
+    --article-width: 60rem;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
@@ -205,11 +334,15 @@
  */
 @layer components {
     .article-content {
-        @apply font-serif text-lg leading-relaxed break-words;
+        @apply break-words;
+
+        font-family: var(--article-font);
+        font-size: var(--article-size);
+        line-height: var(--article-leading);
 
         > * + *,
         div > * + * {
-            @apply mt-5;
+            margin-top: var(--article-gap);
         }
 
         h2,
@@ -221,17 +354,23 @@
         }
 
         h2 {
-            @apply mt-10 text-xl;
+            @apply mt-10 leading-[1.3];
+
+            font-size: calc(var(--article-size) * 1.25);
         }
 
         h3 {
-            @apply mt-8 text-lg;
+            @apply mt-8 leading-[1.4];
+
+            font-size: var(--article-size);
         }
 
         h4,
         h5,
         h6 {
-            @apply mt-6 text-base;
+            @apply mt-6 leading-[1.55];
+
+            font-size: calc(var(--article-size) * 0.8);
         }
 
         a {
@@ -270,7 +409,9 @@
 
         figcaption,
         caption {
-            @apply mt-2 font-sans text-sm text-muted-foreground;
+            @apply mt-2 font-sans text-muted-foreground;
+
+            font-size: max(var(--text-sm), calc(var(--article-size) * 0.65));
         }
 
         code,
@@ -280,7 +421,9 @@
         }
 
         pre {
-            @apply overflow-x-auto rounded-lg border bg-muted p-4 font-mono text-sm break-normal;
+            @apply overflow-x-auto rounded-lg border bg-muted p-4 font-mono break-normal;
+
+            font-size: max(var(--text-sm), calc(var(--article-size) * 0.65));
 
             code {
                 @apply bg-transparent p-0 text-[1em];
@@ -288,7 +431,9 @@
         }
 
         .article-table {
-            @apply overflow-x-auto font-sans text-sm break-normal;
+            @apply overflow-x-auto font-sans break-normal;
+
+            font-size: max(var(--text-sm), calc(var(--article-size) * 0.65));
         }
 
         table {
@@ -323,6 +468,28 @@
     --tw-ring-shadow: 0 0 #0000;
     outline: 2px solid var(--ring);
     outline-offset: 2px;
+}
+
+/*
+ * The current page and the chosen option also have a line, so that they do not depend on color.
+ */
+a[aria-current='page'],
+[role='option'][aria-selected='true'] {
+    box-shadow: inset 3px 0 0 currentColor;
+}
+
+a[aria-current='true'],
+[role='radio'][aria-checked='true'],
+[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 1px currentColor;
+}
+
+[data-contrast='high'] a.text-primary {
+    text-decoration-line: underline;
+}
+
+[data-contrast='high'] [aria-invalid='true'] {
+    border-color: var(--destructive-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {

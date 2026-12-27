@@ -5,12 +5,19 @@ import {
     Bookmark,
     Circle,
     CircleCheck,
+    ALargeSmall,
     ExternalLink,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { ReadingControls } from '@/components/display-controls';
 import { FeedIcon } from '@/components/feed-icon';
 import { Button } from '@/components/ui/button';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import { useShortcuts } from '@/hooks/use-shortcuts';
 import { formatFullDate } from '@/lib/dates';
 import {
@@ -90,7 +97,7 @@ export default function Reader({
     return (
         <>
             <Head title={article.title} />
-            <div className="mx-auto w-full max-w-content px-4 py-8 md:px-6 md:py-12">
+            <div className="mx-auto w-full max-w-(--article-width) px-4 py-8 md:px-6 md:py-12">
                 <article dir="auto">
                     <header className="space-y-4 border-b pb-6">
                         <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -119,7 +126,7 @@ export default function Reader({
                                 {formatFullDate(article.date)}
                             </time>
                         </p>
-                        <div className="flex flex-wrap gap-2">
+                        <Collapsible className="flex flex-wrap gap-2">
                             {article.url && (
                                 <OriginalLink url={article.url}>
                                     Read original
@@ -158,7 +165,20 @@ export default function Reader({
                                 )}
                                 {isRead ? 'Mark as unread' : 'Mark as read'}
                             </Button>
-                        </div>
+                            <CollapsibleTrigger asChild>
+                                <Button variant="outline" size="sm">
+                                    <ALargeSmall aria-hidden="true" />
+                                    Text settings
+                                </Button>
+                            </CollapsibleTrigger>
+                            <CollapsibleContent
+                                role="group"
+                                aria-label="Text settings"
+                                className="mt-2 w-full rounded-lg border p-4"
+                            >
+                                <ReadingControls />
+                            </CollapsibleContent>
+                        </Collapsible>
                     </header>
 
                     {article.content ? (
@@ -177,7 +197,7 @@ export default function Reader({
                     ) : (
                         <div className="space-y-4 pt-8">
                             {article.summary && (
-                                <p className="font-serif text-lg">
+                                <p className="article-content">
                                     {article.summary}
                                 </p>
                             )}

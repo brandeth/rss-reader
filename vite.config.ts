@@ -19,6 +19,10 @@ export default defineConfig({
                 google('Inter', {
                     weights: [400, 500, 600, 700],
                 }),
+                google('Lexend', {
+                    weights: [400, 500, 600, 700],
+                    preload: false,
+                }),
             ],
         }),
         inertia(),

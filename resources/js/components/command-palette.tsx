@@ -1,5 +1,6 @@
 import { router, usePage } from '@inertiajs/react';
 import {
+    Accessibility,
     Folder,
     Keyboard,
     Plus,
@@ -21,7 +22,7 @@ import type { Command } from '@/lib/commands';
 import { layouts, setLayout } from '@/lib/item-layout';
 import { mainNavItems } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
-import { search as searchRoute } from '@/routes';
+import { accessibility, search as searchRoute } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { show as showCategory, uncategorized } from '@/routes/categories';
 import { edit as editProfile } from '@/routes/profile';
@@ -59,6 +60,7 @@ function useCommands(sidebar: SidebarData, onShowHelp: () => void): Command[] {
             user.is_guest ? editAppearance() : editProfile(),
             <Settings />,
         ),
+        goTo('Page', 'Accessibility', accessibility(), <Accessibility />),
         {
             id: 'help',
             kind: 'Help',

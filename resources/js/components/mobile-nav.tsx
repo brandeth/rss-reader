@@ -19,7 +19,7 @@ export function MobileNav() {
                             aria-current={
                                 isCurrentUrl(item.href) ? 'page' : undefined
                             }
-                            className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground -outline-offset-2! aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-foreground"
+                            className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs text-muted-foreground -outline-offset-2! aria-[current=page]:bg-selected aria-[current=page]:font-medium aria-[current=page]:text-selected-foreground aria-[current=page]:shadow-[inset_0_3px_0_0_currentColor]!"
                         >
                             {item.icon && (
                                 <item.icon

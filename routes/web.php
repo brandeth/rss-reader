@@ -21,6 +21,7 @@ use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::inertia('accessibility', 'accessibility')->name('accessibility');
 
 Route::get('guest', [GuestSessionController::class, 'create'])->name('guest.create');
 Route::post('guest', [GuestSessionController::class, 'store'])->middleware('throttle:10,1')->name('guest.store');

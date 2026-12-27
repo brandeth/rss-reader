@@ -47,6 +47,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     return (
         <div className="px-4 py-6">
             <Heading
+                level="h1"
                 title="Settings"
                 description={
                     isGuest

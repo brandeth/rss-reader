@@ -20,8 +20,6 @@ export default function FeedSettings() {
         <>
             <Head title="Feed settings" />
 
-            <h1 className="sr-only">Feed settings</h1>
-
             <div className="space-y-6">
                 <Heading
                     variant="small"
