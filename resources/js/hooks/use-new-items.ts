@@ -14,7 +14,12 @@ export function useNewItems(latestItemId: number, isExpectingItems: boolean) {
                 }
 
                 router.reload({
-                    only: ['newItemCount', 'isFetching', 'sidebar'],
+                    only: [
+                        'newItemCount',
+                        'isFetching',
+                        'lastUpdatedAt',
+                        'sidebar',
+                    ],
                     data: { after: latestItemId },
                     preserveUrl: true,
                     showProgress: false,

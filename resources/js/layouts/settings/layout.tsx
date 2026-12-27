@@ -6,9 +6,13 @@ import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
+import { edit as editFeeds } from '@/routes/feed-settings';
 import { edit } from '@/routes/profile';
 import { edit as editSecurity } from '@/routes/security';
 import type { NavItem } from '@/types';
+
+/** The settings that do not need an account. */
+const guestItems = ['Feeds', 'Appearance'];
 
 const sidebarNavItems: NavItem[] = [
     {
@@ -22,6 +26,11 @@ const sidebarNavItems: NavItem[] = [
         icon: null,
     },
     {
+        title: 'Feeds',
+        href: editFeeds(),
+        icon: null,
+    },
+    {
         title: 'Appearance',
         href: editAppearance(),
         icon: null,
@@ -32,7 +41,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const isGuest = usePage().props.auth.guestLifetime !== null;
     const navItems = isGuest
-        ? sidebarNavItems.filter((item) => item.title === 'Appearance')
+        ? sidebarNavItems.filter((item) => guestItems.includes(item.title))
         : sidebarNavItems;
 
     return (
@@ -41,7 +50,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 title="Settings"
                 description={
                     isGuest
-                        ? 'Choose how the app looks'
+                        ? 'Choose how the app looks and updates your feeds'
                         : 'Manage your profile and account settings'
                 }
             />

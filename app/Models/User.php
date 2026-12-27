@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ItemLayout;
+use App\Enums\RefreshInterval;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -29,11 +30,12 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $is_guest Whether this is a temporary account of a visitor who did not sign up.
  * @property Carbon|null $last_seen_at Only recorded for guests.
  * @property ItemLayout $layout How the user likes to see lists of articles.
+ * @property RefreshInterval $refresh_interval How often the user's feeds are checked for new articles.
  * @property Carbon|null $onboarded_at When the user finished or skipped choosing their first feeds.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'layout'])]
+#[Fillable(['name', 'email', 'password', 'layout', 'refresh_interval'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'last_seen_at', 'onboarded_at'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -45,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'layout' => 'list',
+        'refresh_interval' => 30,
     ];
 
     /**
@@ -85,6 +88,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'layout' => ItemLayout::class,
             'onboarded_at' => 'datetime',
             'password' => 'hashed',
+            'refresh_interval' => RefreshInterval::class,
             'two_factor_confirmed_at' => 'datetime',
         ];
     }

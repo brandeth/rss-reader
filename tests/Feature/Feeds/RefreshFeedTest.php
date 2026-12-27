@@ -24,7 +24,7 @@ function rssFeed(string ...$items): string
         .'</channel></rss>';
 }
 
-test('a successful refresh stores the items and schedules the next one', function () {
+test('a successful refresh stores the items and can be repeated when someone wants it', function () {
     $feed = Feed::factory()->create([
         'url' => 'https://example.com/feed', 'status' => FeedStatus::Error, 'last_error' => FeedError::Timeout, 'failure_count' => 3,
     ]);
@@ -43,7 +43,7 @@ test('a successful refresh stores the items and schedules the next one', functio
         ->failure_count->toBe(0)
         ->etag->toBe('"v1"')
         ->and($feed->last_succeeded_at?->toDateTimeString())->toBe('2024-03-01 12:00:00')
-        ->and($feed->next_fetch_at?->toDateTimeString())->toBe('2024-03-01 12:30:00');
+        ->and($feed->next_fetch_at?->toDateTimeString())->toBe('2024-03-01 12:00:00');
     expect($feed->items()->sole())
         ->title->toBe('Hello')
         ->and($feed->items()->sole()->sort_at->toDateTimeString())->toBe('2024-01-15 10:30:00');
@@ -103,8 +103,7 @@ test('a website can ask for a longer wait between fetches', function (int $maxAg
 
     expect($feed->refresh()->next_fetch_at?->toDateTimeString())->toBe($expected);
 })->with([
-    'shorter than the interval' => [60, '2024-03-01 12:30:00'],
-    'longer than the interval' => [7200, '2024-03-01 14:00:00'],
+    'two hours' => [7200, '2024-03-01 14:00:00'],
     'longer than a day' => [604800, '2024-03-02 12:00:00'],
 ]);
 

@@ -92,6 +92,22 @@ test('the number of items that arrived after the page was opened can be requeste
         ->reloadOnly('newItemCount', fn (Assert $page) => $page->where('newItemCount', 2)));
 });
 
+test('a list tells when one of its feeds was last updated', function () {
+    $user = User::factory()->create();
+    $category = Category::factory()->for($user)->create();
+    $follow = fn (?string $lastSucceededAt, ?Category $category) => Subscription::factory()->for($user)
+        ->for(Feed::factory()->state(['last_succeeded_at' => $lastSucceededAt]))->create(['category_id' => $category?->id]);
+    $follow('2024-01-01 10:00:00', $category);
+    $follow('2024-01-01 09:00:00', $category);
+    $follow('2024-01-02 10:00:00', null);
+    $follow(null, null);
+    Feed::factory()->has(Subscription::factory())->create(['last_succeeded_at' => '2024-01-03 10:00:00']);
+    $this->actingAs($user);
+
+    $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page->where('lastUpdatedAt', '2024-01-02T10:00:00Z'));
+    $this->get(route('categories.show', $category))->assertInertia(fn (Assert $page) => $page->where('lastUpdatedAt', '2024-01-01T10:00:00Z'));
+});
+
 test('long lists are split without skipping items that share a date', function () {
     $user = User::factory()->create();
     $feed = Feed::factory()->has(Subscription::factory()->for($user))->create();
