@@ -2,7 +2,9 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\ReadVisitorAddress;
 use App\Http\Middleware\RecordGuestActivity;
+use App\Http\Middleware\RecordVisit;
 use App\Http\Middleware\RedirectIfRegistered;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,10 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // The proxies themselves are listed in config/trustedproxy.php.
         $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+        $middleware->prepend(ReadVisitorAddress::class);
 
         $middleware->alias(['guest' => RedirectIfRegistered::class]);
 
         $middleware->web(append: [
+            RecordVisit::class,
             RecordGuestActivity::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,

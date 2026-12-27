@@ -6,6 +6,10 @@ import laravel from 'laravel-vite-plugin';
 import { google } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+// The login and profile pages import these routes, so they have to exist while
+// building, even when the app is built for a host that can't send email.
+process.env.AUTH_EMAILS_ENABLED = 'true';
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({

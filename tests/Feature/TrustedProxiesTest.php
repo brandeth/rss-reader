@@ -20,6 +20,18 @@ test('visitors behind a trusted proxy do not share a login limit', function () {
     attemptLogin($user, '203.0.113.2')->assertRedirect();
 });
 
+test('the address in X-Real-IP is used instead of one a visitor claims to have', function () {
+    config(['trustedproxy.proxies' => '*']);
+    $user = User::factory()->create();
+    $this->withHeader('X-Real-IP', '203.0.113.1');
+
+    foreach (range(1, 5) as $attempt) {
+        attemptLogin($user, "198.51.100.{$attempt}")->assertRedirect();
+    }
+
+    attemptLogin($user, '198.51.100.6')->assertTooManyRequests();
+});
+
 test('visitors can not choose their own address without a trusted proxy', function () {
     $user = User::factory()->create();
 
