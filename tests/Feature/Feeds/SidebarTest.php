@@ -27,6 +27,23 @@ test('the sidebar lists categories in order with unread counts', function () {
         ->where('sidebar.uncategorized.feeds.0.title', 'Loose'));
 });
 
+test('unread counts leave out what the user read and feeds they do not follow', function () {
+    $user = User::factory()->create();
+    $otherUser = User::factory()->create();
+    $subscription = Subscription::factory()->for($user)->create(['custom_title' => 'Followed']);
+    $finished = Subscription::factory()->for($user)->create(['custom_title' => 'Finished']);
+    FeedItem::factory()->readBy($otherUser)->create(['feed_id' => $subscription->feed_id]);
+    FeedItem::factory()->readBy($user)->create(['feed_id' => $finished->feed_id]);
+    FeedItem::factory()->create(['feed_id' => Subscription::factory()->for($otherUser)->create()->feed_id]);
+
+    $this->actingAs($user)->get(route('digest'))->assertInertia(fn (Assert $page) => $page
+        ->where('sidebar.unreadCount', 1)
+        ->where('sidebar.uncategorized.unreadCount', 1)
+        ->where('sidebar.uncategorized.feeds.0.title', 'Finished')
+        ->where('sidebar.uncategorized.feeds.0.unreadCount', 0)
+        ->where('sidebar.uncategorized.feeds.1.unreadCount', 1));
+});
+
 test('feed health is reported', function (FeedStatus $status, int $daysSinceLatest, string $health, int $problems) {
     $user = User::factory()->create();
     $feed = Feed::factory()->has(Subscription::factory()->for($user))->create(['status' => $status]);
