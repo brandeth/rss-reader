@@ -14,6 +14,7 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ReadBatchController;
 use App\Http\Controllers\ReaderController;
 use App\Http\Controllers\SavedItemController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,7 @@ Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subsc
     Route::get('dashboard', [ItemController::class, 'index'])->name('dashboard');
     Route::get('digest', DigestController::class)->name('digest');
     Route::get('saved', [SavedItemController::class, 'index'])->name('saved');
+    Route::get('search', SearchController::class)->name('search');
     Route::get('discover', [DiscoverController::class, 'index'])->name('discover');
     Route::post('discover', [DiscoverController::class, 'store'])->middleware('throttle:60,1')->name('discover.store');
     Route::put('layout', [LayoutController::class, 'update'])->name('layout.update');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Feeds\BuildDigest;
+use App\Actions\Feeds\ItemSearch;
 use App\Actions\Feeds\PrepareArticle;
 use App\Enums\DigestPeriod;
 use App\Enums\SavedSort;
@@ -33,9 +34,12 @@ class ReaderController extends Controller
         $isUnreadOnly = $request->query('filter') === 'unread';
         $period = $type === 'digest' ? DigestPeriod::tryFrom($request->string('period')->toString()) ?? DigestPeriod::Day : null;
 
+        $itemSearch = $type === 'search' ? ItemSearch::fromRequest($request, $user) : null;
+        $subscriptions = $itemSearch?->subscriptions() ?? $user->subscriptions()->inList($type, $id);
+
         // A list that does not exist or no longer has this item falls back to all items.
-        if (! $user->subscriptions()->inList($type, $id)->where('feed_id', $item->feed_id)->exists()) {
-            [$type, $id] = ['all', 0];
+        if ($itemSearch?->text === '' || ! $subscriptions->where('feed_id', $item->feed_id)->exists()) {
+            [$type, $id, $itemSearch] = ['all', 0, null];
         }
 
         $savedAt = $user->savedItems()->where('feed_item_id', $item->id)->value('saved_at');
@@ -49,7 +53,7 @@ class ReaderController extends Controller
         $position = $sort === SavedSort::Saved ? $savedAt : $item->sort_at;
 
         $subscription = $user->subscriptions()->with(['feed', 'category'])->where('feed_id', $item->feed_id)->sole();
-        $items = FeedItem::query()
+        $items = $itemSearch?->items() ?? FeedItem::query()
             ->whereIn('feed_id', $user->subscriptions()->inList($type, $id)->select('feed_id'))
             ->when($type === 'saved', fn (Builder $query) => $query->savedBy($user)->matching($search));
 
@@ -73,6 +77,7 @@ class ReaderController extends Controller
             'isSaved' => $savedAt !== null,
             'list' => fn (): array => match (true) {
                 $period !== null => $this->describeDigest($period),
+                $itemSearch !== null => $this->describeSearch($itemSearch),
                 $type === 'saved' => $this->describeSaved($sort, $search),
                 default => $this->describeList($type, $id, $subscription, $isUnreadOnly),
             },
@@ -158,6 +163,23 @@ class ReaderController extends Controller
             'search' => $search,
             'title' => 'Saved',
             'url' => route('saved', $query, absolute: false),
+        ];
+    }
+
+    /**
+     * @return array{type: string, id: int|null, in: string, filter: string, period: string|null, search: string, title: string, url: string}
+     */
+    private function describeSearch(ItemSearch $search): array
+    {
+        return [
+            'type' => 'search',
+            'id' => $search->id,
+            'in' => $search->type,
+            'filter' => 'all',
+            'period' => $search->period?->value,
+            'search' => $search->text,
+            'title' => 'Search',
+            'url' => route('search', $search->toQuery(), absolute: false),
         ];
     }
 

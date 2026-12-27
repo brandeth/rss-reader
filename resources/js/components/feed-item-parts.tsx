@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { Bookmark, BookOpen, Circle, CircleCheck } from 'lucide-react';
 import { useState } from 'react';
 import { FeedIcon } from '@/components/feed-icon';
+import { Highlight } from '@/components/highlight';
 import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
 import {
@@ -9,6 +10,7 @@ import {
     TooltipContent,
     TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { startNearMatch } from '@/lib/highlight';
 import { openInReader, setItemRead } from '@/lib/read-state';
 import { setItemSaved } from '@/lib/saved-state';
 import { cn } from '@/lib/utils';
@@ -90,9 +92,12 @@ export function ItemMeta({
  */
 export function ItemTitle({
     item,
+    search,
     className,
 }: {
     item: FeedItem;
+    /** The words to highlight. */
+    search?: string;
     className?: string;
 }) {
     const markAsRead = () => setItemRead(item, true);
@@ -118,13 +123,34 @@ export function ItemTitle({
                     data-item-link={item.id}
                     className="group-hover:underline after:absolute after:inset-0"
                 >
-                    {item.title}
+                    <Highlight text={item.title} search={search} />
                     <span className="sr-only"> (opens in new tab)</span>
                 </a>
             ) : (
-                item.title
+                <Highlight text={item.title} search={search} />
             )}
         </h3>
+    );
+}
+
+export function ItemSummary({
+    text,
+    search = '',
+    className,
+}: {
+    text: string;
+    search?: string;
+    className?: string;
+}) {
+    return (
+        <p
+            className={cn(
+                'text-sm break-words text-muted-foreground',
+                className,
+            )}
+        >
+            <Highlight text={startNearMatch(text, search)} search={search} />
+        </p>
     );
 }
 

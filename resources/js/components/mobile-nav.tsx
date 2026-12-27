@@ -10,7 +10,7 @@ export function MobileNav() {
             aria-label="Main"
             className="fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar md:hidden"
         >
-            <ul className="grid grid-cols-4">
+            <ul className="grid grid-cols-5">
                 {mainNavItems.map((item) => (
                     <li key={item.title}>
                         <Link

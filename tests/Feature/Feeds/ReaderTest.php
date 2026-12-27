@@ -168,3 +168,50 @@ test('an article that is not saved falls back from the saved list to all items',
     $this->actingAs($user)->get(route('items.show', ['item' => $item, 'list' => 'saved']))
         ->assertInertia(fn (Assert $page) => $page->where('isSaved', false)->where('list.type', 'all'));
 });
+
+test('next and previous stay within the results of a search', function () {
+    $user = User::factory()->create();
+    $category = Category::factory()->for($user)->create();
+    $inCategory = Subscription::factory()->for($user)->for($category)->create();
+    $other = Subscription::factory()->for($user)->create(['category_id' => null]);
+    $first = FeedItem::factory()->create(['feed_id' => $inCategory->feed_id, 'title' => 'Vue one', 'sort_at' => now()]);
+    FeedItem::factory()->create(['feed_id' => $inCategory->feed_id, 'title' => 'React', 'summary' => null, 'sort_at' => now()->subHour()]);
+    FeedItem::factory()->create(['feed_id' => $other->feed_id, 'title' => 'Vue two', 'sort_at' => now()->subHours(2)]);
+    $last = FeedItem::factory()->create(['feed_id' => $inCategory->feed_id, 'title' => 'Vue three', 'sort_at' => now()->subDays(2)]);
+    $this->actingAs($user);
+
+    expect(followArticles($first, 'next', ['list' => 'search', 'search' => 'vue']))->toBe(['Vue one', 'Vue two', 'Vue three'])
+        ->and(followArticles($last, 'previous', ['list' => 'search', 'search' => 'vue']))->toBe(['Vue three', 'Vue two', 'Vue one'])
+        ->and(followArticles($first, 'next', ['list' => 'search', 'search' => 'vue', 'in' => 'category', 'id' => $category->id]))->toBe(['Vue one', 'Vue three'])
+        ->and(followArticles($first, 'next', ['list' => 'search', 'search' => 'vue', 'period' => 'day']))->toBe(['Vue one', 'Vue two']);
+});
+
+test('the way back to a search has the same address as the search', function (array $query) {
+    $user = User::factory()->create();
+    $subscription = Subscription::factory()->for($user)->for(Category::factory()->for($user))->create();
+    $item = FeedItem::factory()->create(['feed_id' => $subscription->feed_id]);
+    $query = ['search' => 'two words & more', ...$query, ...(($query['in'] ?? null) === 'category' ? ['id' => $subscription->category_id] : [])];
+    $this->actingAs($user);
+
+    $url = $this->get(route('search', $query))->inertiaPage()['url'];
+
+    $this->get(route('items.show', ['item' => $item, 'list' => 'search', ...$query]))->assertInertia(fn (Assert $page) => $page
+        ->where('list.type', 'search')
+        ->where('list.url', $url));
+})->with([
+    'only text' => [[]],
+    'category and period' => [['in' => 'category', 'period' => 'week']],
+]);
+
+test('an article falls back to all items without a search or outside its feeds', function (string $search, string $in) {
+    $user = User::factory()->create();
+    [$subscription, $other] = Subscription::factory()->count(2)->for($user)->create();
+    $item = FeedItem::factory()->create(['feed_id' => $subscription->feed_id]);
+    $id = $in === 'feed' ? $other->id : null;
+
+    $this->actingAs($user)->get(route('items.show', ['item' => $item, 'list' => 'search', 'search' => $search, 'in' => $in, 'id' => $id]))
+        ->assertInertia(fn (Assert $page) => $page->where('list.type', 'all')->where('list.url', '/dashboard'));
+})->with([
+    'empty search' => ['', 'all'],
+    'another feed' => ['vue', 'feed'],
+]);
