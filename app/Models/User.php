@@ -14,6 +14,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\Features;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
@@ -72,6 +73,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function savedItems(): HasMany
     {
         return $this->hasMany(SavedItem::class);
+    }
+
+    /**
+     * Everybody counts as verified when the application does not send verification emails.
+     */
+    public function hasVerifiedEmail(): bool
+    {
+        return ! Features::enabled(Features::emailVerification()) || $this->email_verified_at !== null;
     }
 
     /**
