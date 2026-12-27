@@ -11,6 +11,7 @@ import {
     UnreadDot,
 } from '@/components/feed-item-parts';
 import { Button } from '@/components/ui/button';
+import { useItemShortcuts } from '@/hooks/use-item-shortcuts';
 import { useReturnToItem } from '@/hooks/use-return-to-item';
 import { dashboard, digest, discover } from '@/routes';
 import { show, uncategorized } from '@/routes/categories';
@@ -100,6 +101,7 @@ function Selection({
     const { description } = periods.find(({ value }) => value === period)!;
 
     useReturnToItem(list);
+    useItemShortcuts(list, items);
 
     return (
         <div ref={list}>
@@ -166,7 +168,7 @@ function CategorySection({
                         key={item.id}
                         data-item={item.id}
                         tabIndex={-1}
-                        className="outline-none"
+                        className="scroll-my-16 -outline-offset-2!"
                     >
                         <article className="group relative flex gap-3 py-4 pr-2 pl-4 hover:bg-accent/50 md:pl-6">
                             <UnreadDot item={item} className="mt-1.5" />

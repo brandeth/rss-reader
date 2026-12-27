@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { LogIn, LogOut, Settings, UserPlus } from 'lucide-react';
+import { Keyboard, LogIn, LogOut, Settings, UserPlus } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
+import { runShortcut } from '@/lib/shortcuts';
 import { login, logout, register } from '@/routes';
 import { edit as editAppearance } from '@/routes/appearance';
 import { edit } from '@/routes/profile';
@@ -68,6 +69,13 @@ export function UserMenuContent({ user }: Props) {
                         <Settings className="mr-2" />
                         {user.is_guest ? 'Appearance' : 'Settings'}
                     </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                    className="cursor-pointer pointer-coarse:hidden"
+                    onSelect={() => runShortcut('?')}
+                >
+                    <Keyboard className="mr-2" />
+                    Keyboard shortcuts
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

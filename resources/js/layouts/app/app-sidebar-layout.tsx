@@ -1,8 +1,10 @@
+import { usePage } from '@inertiajs/react';
 import { AppContent } from '@/components/app-content';
 import { AppShell } from '@/components/app-shell';
 import { AppSidebar } from '@/components/app-sidebar';
 import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { GuestBanner } from '@/components/guest-banner';
+import { KeyboardShortcuts } from '@/components/keyboard-shortcuts';
 import { MobileNav } from '@/components/mobile-nav';
 import { SkipLink } from '@/components/skip-link';
 import type { AppLayoutProps } from '@/types';
@@ -13,6 +15,8 @@ export default function AppSidebarLayout({
     title,
     backTo,
 }: AppLayoutProps) {
+    const { sidebar } = usePage().props;
+
     return (
         <AppShell variant="sidebar">
             <SkipLink />
@@ -32,6 +36,7 @@ export default function AppSidebarLayout({
                 {children}
             </AppContent>
             <MobileNav />
+            {sidebar && <KeyboardShortcuts sidebar={sidebar} />}
         </AppShell>
     );
 }

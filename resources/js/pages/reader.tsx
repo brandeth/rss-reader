@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import {
     ArrowLeft,
     ArrowRight,
@@ -11,8 +11,13 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { FeedIcon } from '@/components/feed-icon';
 import { Button } from '@/components/ui/button';
+import { useShortcuts } from '@/hooks/use-shortcuts';
 import { formatFullDate } from '@/lib/dates';
-import { isOpenedFromList, setArticleRead } from '@/lib/read-state';
+import {
+    isOpenedFromList,
+    returnToList,
+    setArticleRead,
+} from '@/lib/read-state';
 import { setArticleSaved } from '@/lib/saved-state';
 import { show } from '@/routes/items';
 import { show as showFeed } from '@/routes/subscriptions';
@@ -55,6 +60,32 @@ export default function Reader({
         sort: list.sort === 'published' ? list.sort : undefined,
         search: list.search || undefined,
     };
+
+    const openNeighbour = (neighbour: ReaderPageProps['next']) => {
+        if (neighbour) {
+            router.visit(show(neighbour.id, { query }), {
+                replace: true,
+                preserveState: true,
+            });
+        }
+    };
+
+    useShortcuts({
+        j: () => openNeighbour(next),
+        k: () => openNeighbour(previous),
+        v: () => {
+            if (article.url) {
+                window.open(article.url, '_blank', 'noopener,noreferrer');
+            }
+        },
+        s: () => setArticleSaved(article.id, !isSaved),
+        m: () => setArticleRead(article.id, !isRead),
+        u: () => {
+            if (!returnToList(list.url)) {
+                router.visit(list.url);
+            }
+        },
+    });
 
     return (
         <>
