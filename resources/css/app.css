@@ -462,6 +462,99 @@
 }
 
 /*
+ * Light sweeps over the lines of a heading once, when the page opens. By day it comes from the sun on the left, by night from the lighthouse on the right.
+ * This needs no script, so the heading never stays hidden. High contrast shows it right away.
+ */
+@utility sweep {
+    --sweep-angle: 90deg;
+    --sweep-from: 100%;
+    --sweep-to: 0%;
+    --sweep-glow-from: -55%;
+    --sweep-glow-to: 55%;
+    --sweep-light: #ffb347;
+    --sweep-glow: #ffb34780;
+    position: relative;
+    isolation: isolate;
+
+    .dark & {
+        --sweep-angle: 270deg;
+        --sweep-from: 0%;
+        --sweep-to: 100%;
+        --sweep-glow-from: 55%;
+        --sweep-glow-to: -55%;
+        --sweep-light: #fff3c4;
+        --sweep-glow: #ffe9a866;
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+        :root:not([data-contrast='high']) & {
+            &::before {
+                content: '';
+                position: absolute;
+                inset: 50% 0 auto;
+                z-index: -1;
+                height: 3em;
+                margin-top: -1.5em;
+                background: radial-gradient(
+                    1.1em 1.5em,
+                    var(--sweep-glow),
+                    transparent
+                );
+                opacity: 0;
+                animation: sweep-glow 1.43s cubic-bezier(0.45, 0.05, 0.4, 1);
+            }
+
+            & > span {
+                animation: sweep 1.3s cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+            }
+
+            & > span + span {
+                animation-delay: 0.13s;
+            }
+        }
+    }
+}
+
+/* The gradient ends in the color of the text, so nothing changes when the animation is over. */
+@keyframes sweep {
+    from,
+    to {
+        background-image: linear-gradient(
+            var(--sweep-angle),
+            currentColor 42%,
+            var(--sweep-light) 47% 50%,
+            transparent 57%
+        );
+        background-size: 240% 100%;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    from {
+        background-position: var(--sweep-from) 0;
+    }
+
+    to {
+        background-position: var(--sweep-to) 0;
+    }
+}
+
+@keyframes sweep-glow {
+    from {
+        translate: var(--sweep-glow-from);
+    }
+
+    20%,
+    75% {
+        opacity: 1;
+    }
+
+    to {
+        translate: var(--sweep-glow-to);
+    }
+}
+
+/*
  * How articles look, which readers can change.
  */
 :root {

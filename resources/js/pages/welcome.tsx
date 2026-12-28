@@ -244,8 +244,10 @@ export default function Welcome({
                         {/* On large screens the text is in the sky, so the sky grows when the picture is too small for it. When the picture is too tall for the screen, it moves up behind the header. */}
                         <div className="relative overflow-hidden lg:-mt-(--lift) lg:h-[min(var(--full),max(100svh-5.25rem+var(--lift),36rem))] lg:[--full:calc(var(--sky)+54.6cqw)] lg:[--lift:clamp(0rem,var(--full)-100svh+5.25rem,4rem)] lg:[--sky:max(0rem,6rem-4.5cqw)]">
                             <div className="relative z-10 px-4 pt-6 text-center md:pt-10 lg:absolute lg:top-[calc(var(--lift)/2)] lg:left-[44.5%] lg:flex lg:h-[calc(var(--sky)+19.7cqw)] lg:w-[46cqw] lg:-translate-x-1/2 lg:flex-col lg:justify-center-safe lg:p-0">
-                                <h1 className="poster-[min(14.6cqw,6.5rem)] lg:poster-[7.3cqw]">
-                                    The web you follow{' '}
+                                <h1 className="sweep poster-[min(14.6cqw,6.5rem)] lg:poster-[7.3cqw]">
+                                    <span className="block">
+                                        The web you follow{' '}
+                                    </span>
                                     <span className="block text-signal">
                                         on one front page
                                     </span>
