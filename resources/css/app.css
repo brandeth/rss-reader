@@ -13,6 +13,8 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
     --font-serif: 'Georgia', 'Charter', serif;
+    --font-poster: 'League Gothic', 'Haettenschweiler', 'Impact', sans-serif;
+    --font-park: 'National Park', var(--font-sans);
     --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
 
     --text-xs: 0.75rem;
@@ -78,6 +80,7 @@
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-unread: var(--unread);
+    --color-signal: var(--signal);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -97,6 +100,135 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/*
+ * The browser can only move from one color to another when it knows that they are colors.
+ */
+@property --background {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --card {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --card-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --primary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --primary-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --secondary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --secondary-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --muted {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --muted-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --primary-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --accent {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --accent-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ring {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --border {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --sidebar {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --sidebar-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --selected {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --selected-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --signal {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --unread {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
 }
 
 :root {
@@ -141,6 +273,7 @@
     --success: #15803d;
     --warning: #854d0e;
     --unread: #2563eb;
+    --signal: #c2410c;
     --shadow-key: rgb(0 0 0 / 0.07);
     --shadow-ambient: rgb(0 0 0 / 0.05);
 }
@@ -186,6 +319,7 @@
     --success: #3fb950;
     --warning: #d29922;
     --unread: #58a6ff;
+    --signal: #ff9a62;
     --shadow-key: rgb(0 0 0 / 0.4);
     --shadow-ambient: rgb(0 0 0 / 0.3);
 }
@@ -229,6 +363,7 @@
     --success: #0b5120;
     --warning: #5f3700;
     --unread: #0a3a9e;
+    --signal: #7c2d12;
 }
 
 .dark[data-contrast='high'] {
@@ -267,6 +402,63 @@
     --success: #7ee38c;
     --warning: #f5c451;
     --unread: #9ecbff;
+    --signal: #ffc09a;
+}
+
+/*
+ * The landing page is a travel poster, in the colors of its scene by day and by night. High contrast keeps its own colors.
+ */
+:root:has(.landing):not(.dark, [data-contrast='high']) {
+    --background: #fdf8ef;
+    --foreground: #07463f;
+    --popover: #fdf8ef;
+    --primary: #07463f;
+    --primary-foreground: #fff8ec;
+    --primary-hover: #0c5f55;
+    --secondary: #f3ead9;
+    --muted: #f3ead9;
+    --muted-foreground: #3f5a56;
+    --accent: #f3ead9;
+    --accent-foreground: #07463f;
+    --border: #e6dac3;
+    --input: #857c6d;
+    --sidebar: #fbf5ea;
+    --sidebar-accent: #f3ead9;
+    --sidebar-border: #e6dac3;
+    --subtle-foreground: #5f6670;
+    --ring: #07463f;
+    --signal: #cb3d0b;
+    background-color: var(--background);
+}
+
+.dark:has(.landing):not([data-contrast='high']) {
+    --foreground: #f4eed9;
+    --primary: #f4eed9;
+    --primary-foreground: #12303f;
+    --primary-hover: #ffffff;
+    --muted-foreground: #b9c3cf;
+    --accent-foreground: #f4eed9;
+    --ring: #f4eed9;
+    --signal: #ff8a55;
+}
+
+/*
+ * Links to a section and the keyboard focus stop below the header, which comes back when scrolling up.
+ */
+.landing main :is(h2, a, button, summary) {
+    scroll-margin-top: 7.25rem;
+}
+
+/*
+ * Large, narrow capitals. Wider fonts that readers choose need a smaller size to fit in the same place.
+ */
+@utility poster-* {
+    font-family: var(--font-poster);
+    font-size: calc(--value([length]) * var(--poster-scale, 1));
+    font-weight: var(--poster-weight, 400);
+    line-height: 0.95;
+    letter-spacing: 0.012em;
+    text-transform: uppercase;
 }
 
 /*
@@ -286,6 +478,10 @@
 
 [data-font='lexend'] {
     --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --font-poster: var(--font-sans);
+    --font-park: var(--font-sans);
+    --poster-scale: 0.45;
+    --poster-weight: 700;
     --article-font: var(--font-sans);
 }
 
@@ -317,6 +513,43 @@
 
 [data-line-width='wide'] {
     --article-width: 60rem;
+}
+
+/*
+ * The picture on the landing page. Every movement starts from the still picture.
+ */
+@keyframes scene-drift {
+    to {
+        translate: var(--drift-x) var(--drift-y);
+        rotate: var(--drift-turn);
+    }
+}
+
+@keyframes scene-bend {
+    to {
+        transform: skewX(var(--bend));
+    }
+}
+
+@keyframes scene-twinkle {
+    50% {
+        opacity: 0.15;
+    }
+}
+
+@keyframes scene-dim {
+    50% {
+        opacity: 0.5;
+    }
+}
+
+[data-scene-changing] .landing :is(a, button) {
+    transition: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.3s;
 }
 
 @layer base {
@@ -498,7 +731,8 @@ a[aria-current='true'],
     ::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
         scroll-behavior: auto !important;
     }
 }

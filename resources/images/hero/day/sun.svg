@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="134" height="134" viewBox="0 0 134 134">
+<defs><linearGradient id="cv-sun" x2="0.24" y2="1"><stop offset="0%" stop-color="#ff993d"></stop><stop offset="50%" stop-color="#ffa859"></stop><stop offset="100%" stop-color="#ffbb70"></stop></linearGradient></defs>
+<g transform="translate(-870 -174)">
+<g id="scene-sun">
+<circle cx="937" cy="241" r="64" fill="url(#cv-sun)"></circle>
+</g>
+</g>
+</svg>

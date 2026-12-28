@@ -23,6 +23,14 @@ export default defineConfig({
                     weights: [400, 500, 600, 700],
                     preload: false,
                 }),
+                google('League Gothic', {
+                    weights: [400],
+                    preload: false,
+                }),
+                google('National Park', {
+                    weights: [500, 600, 700],
+                    preload: false,
+                }),
             ],
         }),
         inertia(),
