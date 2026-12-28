@@ -360,6 +360,12 @@
     }
 }
 
+@keyframes scene-dim {
+    50% {
+        opacity: 0.5;
+    }
+}
+
 @keyframes scene-glow {
     50% {
         opacity: 0.8;

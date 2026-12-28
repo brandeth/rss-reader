@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="166" height="166" viewBox="752 3 166 166">
+<defs><radialGradient id="lamp"><stop stop-color="#fff3c4" stop-opacity=".9"/><stop offset=".35" stop-color="#ffd980" stop-opacity=".45"/><stop offset="1" stop-color="#ffbb57" stop-opacity="0"/></radialGradient></defs>
+<circle cx="835" cy="86" r="83" fill="url(#lamp)"/>
+</svg>

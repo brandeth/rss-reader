@@ -237,7 +237,7 @@ export default function Welcome({
                                 </p>
                             </Actions>
                         </div>
-                        <HeroScene className="lg:-mr-6 min-[90rem]:-mr-24 dark:mr-0!" />
+                        <HeroScene className="lg:-mr-6 min-[90rem]:-mr-24" />
                     </div>
 
                     <section

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="111" height="133" viewBox="0 0 111 133">
+<g transform="translate(-816 -486)">
+<g id="scene-sailboat">
+<path fill="#10415d" d="M838 587L905 586L898 595Q873 598 848 595Z"></path>
+<path fill="#87775c" d="M845 593L899 592L898 595L849 596Z"></path>
+<path fill="none" stroke="#123f58" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" d="M874 508V587M842 586H902"></path>
+<path fill="#93b3d4" d="M872 512L870 580L842 581Z M878 516L901 580L878 580Z"></path>
+<path fill="#8da1ae" d="M872 512L870 580L864 580Z M878 516L885 580H878Z"></path>
+<path fill="none" stroke="#8eadc7" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M875 509L904 584M874 510L838 585"></path>
+</g>
+</g>
+</svg>
