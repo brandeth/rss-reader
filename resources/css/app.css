@@ -525,6 +525,12 @@
     }
 }
 
+@keyframes scene-bend {
+    to {
+        transform: skewX(var(--bend));
+    }
+}
+
 @keyframes scene-twinkle {
     50% {
         opacity: 0.15;

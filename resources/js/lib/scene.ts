@@ -46,6 +46,15 @@ function sway(seconds: number, turn: string) {
     return { ...drift(seconds, '0%', '0%', turn), transformOrigin: '50% 95%' };
 }
 
+/** Bend in the wind. The tips move, while the roots stay almost in place. */
+function bend(seconds: number, lean: string, roots: string) {
+    return {
+        '--bend': lean,
+        transformOrigin: `50% ${roots}`,
+        animation: `scene-bend ${seconds}s ease-in-out infinite alternate`,
+    } as CSSProperties;
+}
+
 function fade(name: string, seconds: number, delay = 0): CSSProperties {
     return { animation: `${name} ${seconds}s ease-in-out ${delay}s infinite` };
 }
@@ -113,7 +122,40 @@ function boatAndPines(folder: 'day' | 'night') {
 }
 
 function land(folder: 'day' | 'night') {
-    return [layer(`${folder}/land`, [270, 0, 920, 620])];
+    return [
+        layer(`${folder}/land`, [270, 0, 920, 620]),
+        // Rows of grass from back to front, each at its own pace. The blades that touch the rocks are part of the land.
+        layer(
+            `${folder}/grass-1`,
+            [747, 327, 394, 34],
+            bend(3.1, '-9deg', '75%'),
+        ),
+        layer(
+            `${folder}/grass-2`,
+            [667, 350, 477, 29],
+            bend(3.7, '-9deg', '71%'),
+        ),
+        layer(
+            `${folder}/grass-3`,
+            [613, 362, 532, 33],
+            bend(2.8, '-8deg', '72%'),
+        ),
+        layer(
+            `${folder}/grass-4`,
+            [552, 377, 610, 37],
+            bend(3.4, '-9deg', '76%'),
+        ),
+        layer(
+            `${folder}/grass-5`,
+            [543, 399, 586, 30],
+            bend(4, '-8deg', '63%'),
+        ),
+        layer(
+            `${folder}/grass-6`,
+            [573, 410, 319, 40],
+            bend(3, '-8deg', '69%'),
+        ),
+    ];
 }
 
 /**
