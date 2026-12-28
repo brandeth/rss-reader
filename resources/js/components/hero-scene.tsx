@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
 import { canMoveQuery, useSceneChange } from '@/hooks/use-scene-change';
-import { changingLayers, loadImages, scenes, signals, view } from '@/lib/scene';
+import { changingLayers, loadImages, scenes, view } from '@/lib/scene';
 import { cn } from '@/lib/utils';
 
 function subscribe(listener: () => void) {
@@ -27,6 +27,8 @@ export function HeroScene({ className }: { className?: string }) {
         () => false,
     );
     const isLayered = change !== null || (canMove && loadedTheme === theme);
+    const isFading =
+        change?.phase === 'settling' || change?.phase === 'leaving';
     const movingTheme = change?.phase === 'settling' ? change.from : theme;
 
     useEffect(() => {
@@ -34,7 +36,7 @@ export function HeroScene({ className }: { className?: string }) {
 
         if (canMove) {
             // Without all of its parts, the scene stays a still picture.
-            void loadImages([...scenes[theme].layers, ...signals]).then(
+            void loadImages(scenes[theme].layers).then(
                 () => isCurrent && setLoadedTheme(theme),
                 () => {},
             );
@@ -50,7 +52,7 @@ export function HeroScene({ className }: { className?: string }) {
         <div
             ref={container}
             className={cn(
-                'relative text-black scheme-light **:border-transparent',
+                'relative isolate text-black scheme-light **:border-transparent',
                 className,
             )}
         >
@@ -70,25 +72,38 @@ export function HeroScene({ className }: { className?: string }) {
                     className={cn('h-auto w-full', isLayered && 'invisible')}
                 />
             </picture>
-            {isLayered &&
-                change?.phase !== 'playing' &&
-                scenes[movingTheme].layers.map(({ name, src, style }) => (
-                    <img
-                        key={name}
-                        data-moving
-                        src={src}
-                        alt=""
-                        className="absolute max-w-none"
-                        style={style}
-                    />
-                ))}
-            {(change || (isPrepared && isLayered)) && (
-                // Nearly invisible instead of hidden, so that the browser has drawn it before it is needed.
+            {isLayered && change?.phase !== 'playing' && (
                 <div
                     className={cn(
                         'absolute inset-0',
-                        (!change || change.phase === 'settling') &&
+                        (change?.phase === 'settling' ||
+                            change?.phase === 'finishing') &&
                             'opacity-[0.001]',
+                        isFading &&
+                            'transition-opacity duration-150 ease-linear',
+                    )}
+                >
+                    {scenes[movingTheme].layers.map(({ name, src, style }) => (
+                        <img
+                            key={name}
+                            data-moving
+                            src={src}
+                            alt=""
+                            className="absolute max-w-none"
+                            style={style}
+                        />
+                    ))}
+                </div>
+            )}
+            {(change || (isPrepared && isLayered)) && (
+                // Nearly invisible instead of hidden, so that the browser has drawn it before it is needed. It trades places with the moving parts in a short fade, because they never line up with it exactly. Adding the two together keeps the brightness the same on the way.
+                <div
+                    className={cn(
+                        'absolute inset-0',
+                        (!change || change.phase === 'leaving') &&
+                            'opacity-[0.001]',
+                        isFading &&
+                            'mix-blend-plus-lighter transition-opacity duration-150 ease-linear starting:opacity-[0.001]',
                     )}
                 >
                     <div
@@ -107,16 +122,6 @@ export function HeroScene({ className }: { className?: string }) {
                     ))}
                 </div>
             )}
-            {isLayered &&
-                signals.map(({ name, src, style }) => (
-                    <img
-                        key={name}
-                        src={src}
-                        alt=""
-                        className="absolute max-w-none"
-                        style={style}
-                    />
-                ))}
         </div>
     );
 }

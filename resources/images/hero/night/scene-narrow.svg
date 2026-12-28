@@ -1165,25 +1165,4 @@
 <defs><radialGradient id="lamp-lamp"><stop stop-color="#fff3c4" stop-opacity=".9"/><stop offset=".35" stop-color="#ffd980" stop-opacity=".45"/><stop offset="1" stop-color="#ffbb57" stop-opacity="0"/></radialGradient></defs>
 <circle cx="835" cy="86" r="83" fill="url(#lamp-lamp)"/>
 </svg>
-<svg x="871" y="31" width="53" height="69" viewBox="0 0 53 69">
-<g transform="translate(-1526 -171)">
-<g id="signal-1-scene-signal-1">
-<path fill="none" stroke="#fa5516" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" d="M1544 189C1559 192 1566 210 1555 222"></path>
-</g>
-</g>
-</svg>
-<svg x="885" y="15" width="63" height="94" viewBox="0 0 63 94">
-<g transform="translate(-1540 -155)">
-<g id="signal-2-scene-signal-2">
-<path fill="none" stroke="#fa5516" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" d="M1558 173C1585 182 1594 209 1574 231"></path>
-</g>
-</g>
-</svg>
-<svg x="902" y="0" width="72" height="116" viewBox="0 0 72 116">
-<g transform="translate(-1557 -140)">
-<g id="signal-3-scene-signal-3">
-<path fill="none" stroke="#fa5516" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" d="M1575 156C1610 167 1625 212 1593 238"></path>
-</g>
-</g>
-</svg>
 </svg>

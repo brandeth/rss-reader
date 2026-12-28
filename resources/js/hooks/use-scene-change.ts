@@ -16,8 +16,8 @@ const longestWait = 400;
 
 export type SceneChange = {
     from: ResolvedAppearance;
-    /** First the parts of the old scene come to rest, then the change plays, then the parts of the new scene take over. */
-    phase: 'settling' | 'playing' | 'finishing';
+    /** First the parts of the old scene come to rest, then the change plays, then the parts of the new scene appear behind it and it leaves. */
+    phase: 'settling' | 'playing' | 'finishing' | 'leaving';
 };
 
 function loadForChange(to: ResolvedAppearance): Promise<unknown> {
@@ -60,10 +60,15 @@ function isReady(loading: Promise<unknown>): Promise<boolean> {
             () => true,
             () => false,
         ),
-        new Promise<boolean>((resolve) =>
-            setTimeout(() => resolve(false), longestWait),
-        ),
+        wait(longestWait).then(() => false),
     ]);
+}
+
+/** A little longer than the change takes to fade out. */
+const leavingTime = 200;
+
+function wait(milliseconds: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 function nextFrames(): Promise<void> {
@@ -139,12 +144,22 @@ export function useSceneChange(scene: RefObject<HTMLElement | null>): {
             await nextFrames();
 
             // Someone may have turned the change around in the meantime.
-            if (isMounted && turns === turnsBefore) {
+            const isOver = () => isMounted && turns === turnsBefore;
+
+            if (isOver()) {
+                flushSync(() => setChange({ from, phase: 'leaving' }));
+                await wait(leavingTime);
+            }
+
+            if (isOver()) {
+                flushSync(() => {
+                    setChange(null);
+                    // The pointer is probably still on the switch.
+                    keepPrepared();
+                });
+                // Only now, because the parts of both scenes show without it.
                 timeline?.cancel();
                 timeline = null;
-                setChange(null);
-                // The pointer is probably still on the switch.
-                keepPrepared();
             }
         };
 

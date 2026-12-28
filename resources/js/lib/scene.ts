@@ -84,15 +84,9 @@ function fade(name: string, seconds: number, delay = 0): CSSProperties {
     return { animation: `${name} ${seconds}s ease-in-out ${delay}s infinite` };
 }
 
-export const signals = [
-    layer('signal-1', [871, 31, 53, 69], fade('scene-signal', 4)),
-    layer('signal-2', [885, 15, 63, 94], fade('scene-signal', 4, 0.4)),
-    layer('signal-3', [902, 0, 72, 116], fade('scene-signal', 4, 0.8)),
-];
-
 const sky: Box = [0, 0, 1190, 310];
 
-/** The layers of each scene go from back to front. They leave the sky between the sun and the lighthouse free for text. The signals are in front of both. */
+/** The layers of each scene go from back to front. They leave the sky between the sun and the lighthouse free for text. */
 export const scenes = {
     light: {
         wide: images['../../images/hero/day/scene-wide.svg'],
@@ -122,8 +116,8 @@ export const scenes = {
         narrow: images['../../images/hero/night/scene-narrow.svg'],
         layers: [
             layer('night/stars', sky),
-            layer('night/stars-slow', sky, fade('scene-signal', 7)),
-            layer('night/stars-fast', sky, fade('scene-signal', 5, 1.5)),
+            layer('night/stars-slow', sky, fade('scene-twinkle', 7)),
+            layer('night/stars-fast', sky, fade('scene-twinkle', 5, 1.5)),
             layer('night/moon', [89, 3, 196, 196]),
             ...clouds('night'),
             layer('night/beam', [820, 20, 370, 160], fade('scene-dim', 6)),

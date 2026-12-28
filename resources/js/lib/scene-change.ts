@@ -27,11 +27,16 @@ export const partKeyframes = {
             offset: 0,
             easing: 'cubic-bezier(0.5, 0, 0.8, 0.6)',
         },
-        { translate: sunBelowHills, scale: 1.18, offset: 0.48 },
+        { translate: sunBelowHills, scale: 1.18, offset: 0.52 },
         { translate: sunBelowHills, scale: 1.18, offset: 1 },
     ],
     gulls: [
-        { translate: '0 0', opacity: 1, offset: 0, easing: 'ease-in' },
+        {
+            translate: '0 0',
+            opacity: 1,
+            offset: 0,
+            easing: 'cubic-bezier(0.42, 0, 1, 1)',
+        },
         { translate: '-90% -70%', opacity: 0, offset: 0.42 },
         { translate: '-90% -70%', opacity: 0, offset: 1 },
     ],
@@ -46,6 +51,7 @@ export const partKeyframes = {
             offset: 0.44,
             easing: 'cubic-bezier(0.15, 0.6, 0.3, 1)',
         },
+        { translate: '0 0', offset: 0.94 },
         { translate: '0 0', offset: 1 },
     ],
     stars: fade(0, 1, 0.58, 0.88),
@@ -57,7 +63,7 @@ export const partKeyframes = {
         { opacity: 1, offset: 0.88 },
         { opacity: 1, offset: 1 },
     ],
-    beam: fade(0, 1, 0.77, 1),
+    beam: fade(0, 1, 0.77, 0.96),
 } satisfies Record<string, Keyframe[]>;
 
 function fade(from: number, to: number, start: number, end: number) {
@@ -80,12 +86,12 @@ const colorsBetween: Record<string, [color: string, offset: number][]> = {
         ['#3b2f55', 0.58],
     ],
     '--foreground': [
-        ['#5b2a3c', 0.36],
-        ['#f4eed9', 0.48],
+        ['#5b2a3c', 0.39],
+        ['#f4eed9', 0.46],
     ],
     '--signal': [
-        ['#8f2410', 0.34],
-        ['#ffb08a', 0.5],
+        ['#8f2410', 0.38],
+        ['#ffb08a', 0.47],
     ],
 };
 
@@ -97,10 +103,14 @@ const colorNames = [
     '--card-foreground',
     '--primary',
     '--primary-foreground',
+    '--primary-hover',
     '--secondary',
     '--secondary-foreground',
     '--muted',
     '--muted-foreground',
+    '--accent',
+    '--accent-foreground',
+    '--ring',
     '--border',
     '--sidebar',
     '--sidebar-foreground',
@@ -132,11 +142,39 @@ function colorKeyframes(day: string[], night: string[]): Keyframe[][] {
               ]
             : [
                   { [name]: day[index], offset: 0 },
-                  { [name]: day[index], offset: 0.32 },
-                  { [name]: night[index], offset: 0.6 },
+                  { [name]: day[index], offset: 0.36 },
+                  { [name]: night[index], offset: 0.54 },
                   { [name]: night[index], offset: 1 },
               ];
     });
+}
+
+/** The same movement in the other direction, so that speeding up becomes slowing down. */
+export function reverseKeyframes(keyframes: Keyframe[]): Keyframe[] {
+    return keyframes
+        .map((keyframe, index) => {
+            const { easing = 'linear' } = keyframes[index - 1] ?? {};
+
+            return {
+                ...keyframe,
+                offset: 1 - (keyframe.offset ?? 0),
+                easing: reverseEasing(easing),
+            };
+        })
+        .reverse();
+}
+
+function reverseEasing(easing: string): string {
+    const points = easing.match(/^cubic-bezier\((.+)\)$/)?.[1].split(',');
+
+    if (!points) {
+        // The other ones in use, linear and ease-in-out, are the same both ways.
+        return easing;
+    }
+
+    const [x1, y1, x2, y2] = points.map(Number);
+
+    return `cubic-bezier(${[1 - x2, 1 - y2, 1 - x1, 1 - y1].join(', ')})`;
 }
 
 export type SceneTimeline = {
@@ -149,49 +187,65 @@ export type SceneTimeline = {
  * Prepare the change in its first frame. It does not move until goTo is called.
  */
 export function createTimeline(
-    parts: Iterable<HTMLElement>,
+    parts: HTMLElement[],
     colors: Record<ResolvedAppearance, string[]>,
     startsAt: ResolvedAppearance,
     onFinish: () => void,
 ): SceneTimeline {
-    const timing: KeyframeAnimationOptions = {
-        duration: changeTime,
-        fill: 'both',
-    };
-    const animations = [
-        ...colorKeyframes(colors.light, colors.dark).map((keyframes) =>
-            document.documentElement.animate(keyframes, timing),
+    const root = document.documentElement;
+    const movements: [HTMLElement, Keyframe[]][] = [
+        ...colorKeyframes(colors.light, colors.dark).map(
+            (keyframes): [HTMLElement, Keyframe[]] => [root, keyframes],
         ),
-        ...[...parts].map((element) =>
-            element.animate(
-                partKeyframes[
-                    element.dataset.part as keyof typeof partKeyframes
-                ],
-                timing,
-            ),
-        ),
+        ...parts.map((part): [HTMLElement, Keyframe[]] => [
+            part,
+            partKeyframes[part.dataset.part as keyof typeof partKeyframes],
+        ]),
     ];
 
-    animations.forEach((animation) => {
-        animation.pause();
-        animation.currentTime = startsAt === 'light' ? 0 : changeTime;
-    });
-    animations[0].onfinish = onFinish;
+    // Browsers show wrong frames when these play backwards, so each direction has its own keyframes.
+    const prepare = (to: ResolvedAppearance, startTime: number) => {
+        const animations = movements.map(([element, keyframes]) => {
+            const animation = element.animate(
+                to === 'dark' ? keyframes : reverseKeyframes(keyframes),
+                { duration: changeTime, fill: 'both' },
+            );
+            animation.pause();
+            animation.currentTime = startTime;
+
+            return animation;
+        });
+        animations[0].onfinish = onFinish;
+
+        return animations;
+    };
+
+    // The colors already move, so buttons must not follow them with a transition of their own.
+    root.dataset.sceneChanging = '';
+
+    let direction: ResolvedAppearance = startsAt === 'light' ? 'dark' : 'light';
+    let animations = prepare(direction, 0);
+    const cancel = () => animations.forEach((animation) => animation.cancel());
 
     return {
-        goTo: (theme) =>
-            animations.forEach((animation) => {
-                animation.playbackRate = theme === 'dark' ? 1 : -1;
+        goTo: (theme) => {
+            if (theme !== direction) {
+                const elapsed = Number(animations[0].currentTime);
+                const turned = prepare(theme, changeTime - elapsed);
+                cancel();
+                animations = turned;
+                direction = theme;
+            }
 
-                // Playing a finished animation would start it again from the other end.
-                if (
-                    animation.currentTime !==
-                    (theme === 'dark' ? changeTime : 0)
-                ) {
-                    animation.play();
-                }
-            }),
-        cancel: () => animations.forEach((animation) => animation.cancel()),
+            // Playing a finished animation would start it again.
+            animations
+                .filter(({ playState }) => playState !== 'finished')
+                .forEach((animation) => animation.play());
+        },
+        cancel: () => {
+            cancel();
+            delete root.dataset.sceneChanging;
+        },
     };
 }
 
