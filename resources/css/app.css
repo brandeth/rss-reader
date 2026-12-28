@@ -102,6 +102,111 @@
     --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/*
+ * The browser can only move from one color to another when it knows that they are colors.
+ */
+@property --background {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --card {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --card-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --primary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --primary-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --secondary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --secondary-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --muted {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --muted-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --border {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --sidebar {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --sidebar-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --selected {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --selected-foreground {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --signal {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --unread {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
 :root {
     --background: #ffffff;
     --foreground: #1a1d21;
@@ -414,6 +519,11 @@
     }
 }
 
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.3s;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
@@ -593,7 +703,8 @@ a[aria-current='true'],
     ::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
         scroll-behavior: auto !important;
     }
 }

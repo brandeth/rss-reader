@@ -9,8 +9,19 @@ export type UseAppearanceReturn = {
     readonly updateAppearance: (mode: Appearance) => void;
 };
 
+export type AppearanceChange = {
+    /** The theme that is on its way. */
+    to: ResolvedAppearance;
+    /** Whether someone chose the theme here, instead of on their device. */
+    isChoice: boolean;
+    /** Show the theme. */
+    apply: () => void;
+};
+
 const listeners = new Set<() => void>();
 let currentAppearance: Appearance = 'system';
+let shownAppearance: ResolvedAppearance | null = null;
+let runChange: ((change: AppearanceChange) => void) | null = null;
 
 const prefersDark = (): boolean => {
     if (typeof window === 'undefined') {
@@ -41,12 +52,16 @@ const isDarkMode = (appearance: Appearance): boolean => {
     return appearance === 'dark' || (appearance === 'system' && prefersDark());
 };
 
+const resolve = (appearance: Appearance): ResolvedAppearance =>
+    isDarkMode(appearance) ? 'dark' : 'light';
+
 const applyTheme = (appearance: Appearance): void => {
     if (typeof document === 'undefined') {
         return;
     }
 
-    const isDark = isDarkMode(appearance);
+    shownAppearance = resolve(appearance);
+    const isDark = shownAppearance === 'dark';
 
     document.documentElement.classList.toggle('dark', isDark);
     document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
@@ -68,10 +83,38 @@ const mediaQuery = (): MediaQueryList | null => {
     return window.matchMedia('(prefers-color-scheme: dark)');
 };
 
-const handleSystemThemeChange = (): void => {
-    applyTheme(currentAppearance);
-    notify();
+const changeTheme = (isChoice: boolean): void => {
+    const to = resolve(currentAppearance);
+    const apply = () => {
+        applyTheme(currentAppearance);
+        notify();
+    };
+
+    if (runChange && to !== shownAppearance) {
+        // The choice itself is already made, only its colors can come later.
+        notify();
+        runChange({ to, isChoice, apply });
+    } else {
+        apply();
+    }
 };
+
+const handleSystemThemeChange = (): void => changeTheme(false);
+
+/**
+ * Let a page decide how it changes from one theme to the other. Returns a function that ends this.
+ */
+export function onAppearanceChange(
+    run: (change: AppearanceChange) => void,
+): () => void {
+    runChange = run;
+
+    return () => {
+        runChange = null;
+        applyTheme(currentAppearance);
+        notify();
+    };
+}
 
 export function initializeTheme(): void {
     if (typeof window === 'undefined') {
@@ -99,7 +142,7 @@ export function useAppearance(): UseAppearanceReturn {
 
     const resolvedAppearance: ResolvedAppearance = useSyncExternalStore(
         subscribe,
-        () => (isDarkMode(currentAppearance) ? 'dark' : 'light'),
+        () => shownAppearance ?? resolve(currentAppearance),
         () => 'light',
     );
 
@@ -112,8 +155,7 @@ export function useAppearance(): UseAppearanceReturn {
         // Store in cookie for SSR...
         setCookie('appearance', mode);
 
-        applyTheme(mode);
-        notify();
+        changeTheme(true);
     };
 
     return { appearance, resolvedAppearance, updateAppearance } as const;

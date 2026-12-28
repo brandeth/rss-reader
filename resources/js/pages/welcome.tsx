@@ -9,6 +9,7 @@ import {
 import AppLogoIcon from '@/components/app-logo-icon';
 import { FeedPreview } from '@/components/feed-preview';
 import { HeroScene } from '@/components/hero-scene';
+import { prepareSceneChange } from '@/hooks/use-scene-change';
 import { SkipLink } from '@/components/skip-link';
 import TextLink from '@/components/text-link';
 import { ThemeSwitch } from '@/components/theme-switch';
@@ -194,7 +195,11 @@ export default function Welcome({
                             aria-label="Account"
                             className="flex shrink-0 items-center gap-0.5 max-lg:ml-auto sm:gap-2 lg:ml-6"
                         >
-                            <ThemeSwitch className="max-sm:w-9" />
+                            <ThemeSwitch
+                                className="max-sm:w-9"
+                                onPointerEnter={prepareSceneChange}
+                                onFocus={prepareSceneChange}
+                            />
                             {(!auth.user || auth.guestLifetime) && (
                                 <>
                                     <Button
