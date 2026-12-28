@@ -3,7 +3,8 @@ import { Bookmark, SearchX } from 'lucide-react';
 import { useRef } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { FeedItemList } from '@/components/feed-item-list';
-import { LayoutSwitch } from '@/components/layout-switch';
+import { ListActions } from '@/components/list-actions';
+import { PageBar, PageTabs } from '@/components/page-bar';
 import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
 import { useSearchText } from '@/hooks/use-search-text';
@@ -61,8 +62,19 @@ export default function Saved({ sort, search, total, items }: SavedPageProps) {
     return (
         <>
             <Head title="Saved" />
+            <PageBar title="Saved">
+                <PageTabs
+                    label="Sort by"
+                    tabs={sorts.map(({ value, label }) => ({
+                        label,
+                        href: listLink(value, search),
+                        isCurrent: sort === value,
+                    }))}
+                />
+                <ListActions />
+            </PageBar>
             <div className="flex w-full max-w-page flex-1 flex-col">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-3 px-4 pt-4 sm:gap-x-4 md:px-6">
+                <div className="px-4 pt-4 md:px-6">
                     <SearchField
                         ref={input}
                         label="Search saved articles"
@@ -71,30 +83,6 @@ export default function Saved({ sort, search, total, items }: SavedPageProps) {
                         onSubmit={submitText}
                         className="sm:w-64"
                     />
-                    <nav aria-label="Sort by" className="flex gap-1">
-                        {sorts.map(({ value, label }) => (
-                            <Button
-                                key={value}
-                                variant="ghost"
-                                size="sm"
-                                asChild
-                                className="aria-[current=true]:bg-selected aria-[current=true]:text-selected-foreground max-sm:px-2"
-                            >
-                                <Link
-                                    href={listLink(value, search)}
-                                    preserveScroll
-                                    aria-current={
-                                        sort === value ? 'true' : undefined
-                                    }
-                                >
-                                    {label}
-                                </Link>
-                            </Button>
-                        ))}
-                    </nav>
-                    <div className="ml-auto">
-                        <LayoutSwitch />
-                    </div>
                 </div>
                 <p
                     role="status"
@@ -139,4 +127,6 @@ export default function Saved({ sort, search, total, items }: SavedPageProps) {
 
 Saved.layout = {
     title: 'Saved',
+    hasBanner: true,
+    summary: 'Articles you keep for later',
 };

@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { FeedItemList } from '@/components/feed-item-list';
 import { FeedSummary } from '@/components/feed-summary';
-import { LayoutSwitch } from '@/components/layout-switch';
+import { ListActions } from '@/components/list-actions';
+import { PageBar, PageTabs } from '@/components/page-bar';
 import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
 import { useNewItems } from '@/hooks/use-new-items';
@@ -12,11 +13,6 @@ import { markAllAsRead } from '@/lib/read-state';
 import { discover } from '@/routes';
 import { create, refreshAll } from '@/routes/subscriptions';
 import type { ItemsPageProps } from '@/types';
-
-const filters = [
-    { value: 'all', label: 'All' },
-    { value: 'unread', label: 'Unread' },
-] as const;
 
 const EXPECT_ITEMS_FOR_MS = 45_000;
 
@@ -26,7 +22,6 @@ export default function Items({
     filter,
     followsFeeds,
     isFetching,
-    lastUpdatedAt,
     latestItemId,
     newItemCount = 0,
     unreadCount,
@@ -70,99 +65,49 @@ export default function Items({
             },
         });
 
+    const refresh = () =>
+        router.post(
+            refreshAll.url(),
+            {},
+            {
+                preserveScroll: true,
+                only: ['isFetching'],
+                onSuccess: () => setIsRefreshing(true),
+            },
+        );
+
     return (
         <>
             <Head title={title} />
+            {feed && <FeedSummary key={feed.id} feed={feed} />}
+            {followsFeeds && (
+                <PageBar key={path} title={title} count={unreadCount}>
+                    <PageTabs
+                        label="Filter"
+                        tabs={[
+                            {
+                                label: 'All',
+                                href: path,
+                                isCurrent: filter === 'all',
+                            },
+                            {
+                                label: 'Unread',
+                                href: `${path}?filter=unread`,
+                                isCurrent: filter === 'unread',
+                            },
+                        ]}
+                    />
+                    <ListActions
+                        onRefresh={scope.type === 'feed' ? undefined : refresh}
+                        onMarkAllRead={() => markAllAsRead(scope, latestItemId)}
+                        hasUnread={unreadCount > 0}
+                    />
+                </PageBar>
+            )}
             <div className="flex w-full max-w-page flex-1 flex-col">
-                {feed && <FeedSummary key={feed.id} feed={feed} />}
-
-                {followsFeeds && (
-                    <div className="flex flex-wrap items-center gap-2 px-4 pt-4 md:px-6">
-                        <nav aria-label="Filter" className="flex gap-1">
-                            {filters.map(({ value, label }) => (
-                                <Button
-                                    key={value}
-                                    variant="ghost"
-                                    size="sm"
-                                    asChild
-                                    className="aria-[current=true]:bg-selected aria-[current=true]:text-selected-foreground"
-                                >
-                                    <Link
-                                        href={
-                                            value === 'unread'
-                                                ? `${path}?filter=unread`
-                                                : path
-                                        }
-                                        preserveScroll
-                                        aria-current={
-                                            filter === value
-                                                ? 'true'
-                                                : undefined
-                                        }
-                                    >
-                                        {label}
-                                    </Link>
-                                </Button>
-                            ))}
-                        </nav>
-                        <p
-                            role="status"
-                            className="text-sm text-muted-foreground"
-                        >
-                            {unreadCount.toLocaleString('en')} unread
-                        </p>
-                        {/* The summary of a single feed already shows this. */}
-                        {scope.type !== 'feed' && lastUpdatedAt && (
-                            <p className="text-sm text-muted-foreground">
-                                Last updated{' '}
-                                <RelativeTime date={lastUpdatedAt} />
-                            </p>
-                        )}
-                        <div className="ml-auto flex flex-wrap gap-2">
-                            <LayoutSwitch />
-                            {scope.type !== 'feed' && (
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() =>
-                                        router.post(
-                                            refreshAll.url(),
-                                            {},
-                                            {
-                                                preserveScroll: true,
-                                                only: ['isFetching'],
-                                                onSuccess: () =>
-                                                    setIsRefreshing(true),
-                                            },
-                                        )
-                                    }
-                                >
-                                    <RefreshCw aria-hidden="true" />
-                                    <span className="max-sm:sr-only">
-                                        Refresh
-                                    </span>
-                                </Button>
-                            )}
-                            <Button
-                                variant="outline"
-                                size="sm"
-                                aria-disabled={unreadCount === 0}
-                                onClick={() =>
-                                    unreadCount > 0 &&
-                                    markAllAsRead(scope, latestItemId)
-                                }
-                                className="aria-disabled:opacity-50"
-                            >
-                                <CheckCheck aria-hidden="true" />
-                                Mark all read
-                            </Button>
-                        </div>
-                    </div>
-                )}
-
                 <div
                     role="status"
-                    className="sticky top-2 z-20 flex justify-center"
+                    className="sticky top-18 z-10 flex justify-center"
                 >
                     {newItemCount > 0 && !isEmpty && (
                         <Button
@@ -261,4 +206,29 @@ function ItemsEmptyState({
     );
 }
 
-Items.layout = (props: ItemsPageProps) => ({ title: props.title });
+function UnreadSummary({
+    scope,
+    unreadCount,
+    lastUpdatedAt,
+}: Pick<ItemsPageProps, 'scope' | 'unreadCount' | 'lastUpdatedAt'>) {
+    return (
+        <div className="flex flex-wrap gap-x-2">
+            <p role="status">{unreadCount.toLocaleString('en')} unread</p>
+            {/* The summary of a single feed already shows this. */}
+            {scope.type !== 'feed' && lastUpdatedAt && (
+                <>
+                    <span aria-hidden="true">·</span>
+                    <p>
+                        Updated <RelativeTime date={lastUpdatedAt} />
+                    </p>
+                </>
+            )}
+        </div>
+    );
+}
+
+Items.layout = (props: ItemsPageProps) => ({
+    title: props.title,
+    hasBanner: props.scope.type === 'all',
+    summary: props.followsFeeds && <UnreadSummary {...props} />,
+});

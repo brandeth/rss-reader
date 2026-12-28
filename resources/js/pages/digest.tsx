@@ -3,6 +3,7 @@ import { Coffee, Compass, Newspaper } from 'lucide-react';
 import { useRef } from 'react';
 import { EmptyState } from '@/components/empty-state';
 import { ArticleRow } from '@/components/feed-item-card';
+import { PageBar, PageTabs } from '@/components/page-bar';
 import { Button } from '@/components/ui/button';
 import { useItemShortcuts } from '@/hooks/use-item-shortcuts';
 import { useReturnToItem } from '@/hooks/use-return-to-item';
@@ -48,31 +49,18 @@ export default function Digest({
     return (
         <>
             <Head title="Digest" />
+            <PageBar title="Digest">
+                <PageTabs
+                    label="Period"
+                    prefetch
+                    tabs={periods.map(({ value, label }) => ({
+                        label,
+                        href: periodLink(value),
+                        isCurrent: period === value,
+                    }))}
+                />
+            </PageBar>
             <div className="flex w-full max-w-page flex-1 flex-col pb-8">
-                <nav
-                    aria-label="Period"
-                    className="flex gap-1 px-4 pt-4 md:px-6"
-                >
-                    {periods.map(({ value, label }) => (
-                        <Button
-                            key={value}
-                            variant="ghost"
-                            size="sm"
-                            asChild
-                            className="aria-[current=true]:bg-selected aria-[current=true]:text-selected-foreground"
-                        >
-                            <Link
-                                href={periodLink(value)}
-                                prefetch
-                                aria-current={
-                                    period === value ? 'true' : undefined
-                                }
-                            >
-                                {label}
-                            </Link>
-                        </Button>
-                    ))}
-                </nav>
                 {sections.length > 0 ? (
                     <Selection period={period} sections={sections} />
                 ) : (
@@ -161,7 +149,7 @@ function CategorySection({
                         key={item.id}
                         data-item={item.id}
                         tabIndex={-1}
-                        className="scroll-my-16 -outline-offset-2!"
+                        className="scroll-mt-2 scroll-mb-16 -outline-offset-2!"
                     >
                         <ArticleRow
                             item={item}
@@ -208,4 +196,6 @@ function NothingNew({ period }: { period: DigestPeriod }) {
 
 Digest.layout = {
     title: 'Digest',
+    hasBanner: true,
+    summary: 'A short selection from your feeds',
 };

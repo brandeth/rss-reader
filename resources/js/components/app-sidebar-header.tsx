@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { BackToList } from '@/components/back-to-list';
 import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -6,10 +7,12 @@ import type { BackLink, BreadcrumbItem as BreadcrumbItemType } from '@/types';
 export function AppSidebarHeader({
     breadcrumbs = [],
     title,
+    summary,
     backTo,
 }: {
     breadcrumbs?: BreadcrumbItemType[];
     title?: string;
+    summary?: ReactNode;
     backTo?: BackLink;
 }) {
     return (
@@ -18,7 +21,12 @@ export function AppSidebarHeader({
             {backTo ? (
                 <BackToList {...backTo} />
             ) : title ? (
-                <h1 className="font-display text-xl">{title}</h1>
+                <div className="flex min-w-0 flex-wrap items-baseline gap-x-4">
+                    <h1 className="font-display text-xl">{title}</h1>
+                    <div className="text-sm text-muted-foreground empty:hidden">
+                        {summary}
+                    </div>
+                </div>
             ) : (
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             )}

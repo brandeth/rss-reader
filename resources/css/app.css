@@ -454,6 +454,13 @@
 }
 
 /*
+ * What gets the keyboard focus stops below the bar that stays at the top of a list.
+ */
+html:has([data-page-bar]) {
+    scroll-padding-top: 4.5rem;
+}
+
+/*
  * Large, narrow capitals. Wider fonts that readers choose need a smaller size to fit in the same place.
  */
 @utility poster-* {

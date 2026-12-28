@@ -122,7 +122,7 @@ export function FeedItemList({
                                     data-item={item.id}
                                     tabIndex={-1}
                                     className={cn(
-                                        'scroll-my-16',
+                                        'scroll-mt-2 scroll-mb-16',
                                         layout === 'cards'
                                             ? 'rounded-lg'
                                             : '-outline-offset-2!',
