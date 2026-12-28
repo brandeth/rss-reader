@@ -1,7 +1,5 @@
-import { Pause, Play } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Button } from '@/components/ui/button';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
 import { cn } from '@/lib/utils';
@@ -173,14 +171,12 @@ export function HeroScene({ className }: { className?: string }) {
     const { resolvedAppearance: theme } = useAppearance();
     const { still, layers } = scenes[theme];
     const [loadedTheme, setLoadedTheme] = useState<ResolvedAppearance>();
-    const [isPaused, setIsPaused] = useState(false);
     const canMove = useSyncExternalStore(
         subscribe,
         () => window.matchMedia(canMoveQuery).matches,
         () => false,
     );
     const isLayered = canMove && loadedTheme === theme;
-    const Icon = isPaused ? Play : Pause;
 
     useEffect(() => {
         let isCurrent = true;
@@ -216,24 +212,10 @@ export function HeroScene({ className }: { className?: string }) {
                         key={name}
                         src={src}
                         alt=""
-                        className={cn(
-                            'absolute max-w-none',
-                            isPaused && '[animation-play-state:paused]!',
-                        )}
+                        className="absolute max-w-none"
                         style={style}
                     />
                 ))}
-            {isLayered && (
-                <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsPaused(!isPaused)}
-                    className="absolute right-4 -bottom-6"
-                >
-                    <Icon aria-hidden="true" />
-                    {isPaused ? 'Play animation' : 'Pause animation'}
-                </Button>
-            )}
         </div>
     );
 }
