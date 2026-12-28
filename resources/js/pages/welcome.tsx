@@ -13,7 +13,6 @@ import { SkipLink } from '@/components/skip-link';
 import TextLink from '@/components/text-link';
 import { TryAsGuest } from '@/components/try-as-guest';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { accessibility, dashboard, login, register } from '@/routes';
 import type { PreviewArticle, StarterCategory } from '@/types';
 
@@ -104,7 +103,7 @@ function SectionLinks({ className }: { className?: string }) {
     );
 }
 
-function Actions({ className }: { className?: string }) {
+function Actions() {
     const { auth } = usePage().props;
     const buttonClass = 'h-13 px-7 text-lg font-bold pointer-coarse:h-13';
     const linkClass =
@@ -112,7 +111,7 @@ function Actions({ className }: { className?: string }) {
 
     if (auth.user) {
         return (
-            <div className={cn('flex flex-wrap gap-3', className)}>
+            <div className="flex flex-wrap gap-3">
                 <Button size="lg" className={buttonClass} asChild>
                     <Link href={dashboard()} prefetch>
                         Open your feeds
@@ -133,7 +132,7 @@ function Actions({ className }: { className?: string }) {
     }
 
     return (
-        <div className={cn('flex flex-wrap gap-3', className)}>
+        <div className="flex flex-wrap gap-3">
             <TryAsGuest size="lg" className={buttonClass} />
             <Button size="lg" variant="link" className={linkClass} asChild>
                 <Link href={register()}>Sign up</Link>
@@ -171,32 +170,29 @@ export default function Welcome({
                         <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                             <AppLogoIcon className="size-5 fill-current" />
                         </span>
-                        {name}
+                        <span className="max-[22.5rem]:sr-only">{name}</span>
                     </p>
                     <nav
                         aria-label="Page sections"
-                        className="ml-auto max-md:hidden"
+                        className="ml-auto max-lg:hidden"
                     >
                         <SectionLinks className="flex gap-8 font-bold" />
                     </nav>
                     <nav
                         aria-label="Account"
-                        className="flex items-center gap-2 max-md:ml-auto md:ml-6"
+                        className="flex items-center gap-1 max-lg:ml-auto sm:gap-2 lg:ml-6"
                     >
-                        {auth.user && !auth.guestLifetime ? (
-                            <Button className="text-base font-bold" asChild>
-                                <Link href={dashboard()}>Your feeds</Link>
-                            </Button>
-                        ) : (
+                        {(!auth.user || auth.guestLifetime) && (
                             <>
                                 <Button
                                     variant="ghost"
-                                    className="text-base font-bold"
+                                    className="font-bold max-sm:px-2 sm:text-base"
                                     asChild
                                 >
                                     <Link href={login()}>Log in</Link>
                                 </Button>
                                 <Button
+                                    variant="ghost"
                                     className="text-base font-bold max-sm:hidden"
                                     asChild
                                 >
@@ -204,13 +200,25 @@ export default function Welcome({
                                 </Button>
                             </>
                         )}
+                        {auth.user ? (
+                            <Button
+                                className="font-bold max-sm:px-3 sm:text-base"
+                                asChild
+                            >
+                                <Link href={dashboard()} prefetch>
+                                    Your feeds
+                                </Link>
+                            </Button>
+                        ) : (
+                            <TryAsGuest className="font-bold max-sm:px-3 sm:text-base" />
+                        )}
                     </nav>
                 </header>
 
                 <main id="main-content" tabIndex={-1} className="outline-none">
                     <div className="@container">
                         {/* On large screens the text is in the sky, so the sky grows when the picture is too small for it. */}
-                        <div className="relative overflow-hidden lg:h-[min(var(--sky)+54.6cqw,max(100svh-5.25rem,43rem))] lg:[--sky:max(0rem,8rem-5.2cqw)]">
+                        <div className="relative overflow-hidden lg:h-[min(var(--sky)+54.6cqw,max(100svh-5.25rem,43rem))] lg:[--sky:max(0rem,6rem-4.5cqw)]">
                             <div className="relative z-10 px-4 pt-6 text-center md:pt-10 lg:absolute lg:top-0 lg:left-[44.5%] lg:flex lg:h-[calc(var(--sky)+19.7cqw)] lg:w-[46cqw] lg:-translate-x-1/2 lg:flex-col lg:justify-center-safe lg:p-0">
                                 <h1 className="poster-[min(14.6cqw,6.5rem)] lg:poster-[7.3cqw]">
                                     The web you follow{' '}
@@ -218,7 +226,6 @@ export default function Welcome({
                                         on one front page
                                     </span>
                                 </h1>
-                                <Actions className="mt-5 justify-center" />
                             </div>
                             <HeroScene className="max-lg:mt-10 lg:absolute lg:inset-x-0 lg:top-(--sky)" />
                         </div>
@@ -395,7 +402,7 @@ export default function Welcome({
                             aria-label="Footer"
                             className="flex flex-wrap items-center gap-x-6"
                         >
-                            <SectionLinks className="flex gap-x-6 md:hidden" />
+                            <SectionLinks className="flex gap-x-6 lg:hidden" />
                             <TextLink href={accessibility()}>
                                 Accessibility
                             </TextLink>
