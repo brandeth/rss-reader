@@ -1,13 +1,14 @@
+/** At the top, the header is part of the page and scrolls away with it. */
 export type HeaderVisibility = 'top' | 'shown' | 'hidden';
 
 /** Small movements, such as a finger that rests on the screen, do not count as scrolling. */
 const smallestMovement = 6;
 
-/** The header stays in view until the page has moved this far, about its own height. */
-const hideAfter = 96;
+/** The header is out of view when the page has moved this far, a little more than its own height. */
+const topHeight = 96;
 
 /**
- * Hide the header while scrolling down and show it again while scrolling up.
+ * Leave the header behind while scrolling down and show it again while scrolling up.
  * Returns null when the page did not move enough to decide.
  */
 export function headerVisibility(
@@ -22,5 +23,9 @@ export function headerVisibility(
         return null;
     }
 
-    return current < previous || current < hideAfter ? 'shown' : 'hidden';
+    if (current < previous) {
+        return 'shown';
+    }
+
+    return current < topHeight ? 'top' : 'hidden';
 }

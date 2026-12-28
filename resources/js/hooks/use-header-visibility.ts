@@ -1,9 +1,19 @@
+import type { FocusEventHandler } from 'react';
 import { useEffect, useState } from 'react';
 import type { HeaderVisibility } from '@/lib/header-visibility';
 import { headerVisibility } from '@/lib/header-visibility';
 
-export function useHeaderVisibility(): HeaderVisibility {
+/** The focus brings the header back without scrolling, and scrolling down still hides it. */
+export function useHeaderVisibility(): {
+    visibility: HeaderVisibility;
+    hasFocus: boolean;
+    focusHandlers: {
+        onFocus: FocusEventHandler;
+        onBlur: FocusEventHandler;
+    };
+} {
     const [visibility, setVisibility] = useState<HeaderVisibility>('top');
+    const [hasFocus, setHasFocus] = useState(false);
 
     useEffect(() => {
         let previous = window.scrollY;
@@ -26,5 +36,16 @@ export function useHeaderVisibility(): HeaderVisibility {
         return () => window.removeEventListener('scroll', update);
     }, []);
 
-    return visibility;
+    const onFocus: FocusEventHandler = ({ target }) => {
+        setHasFocus(true);
+
+        if (window.scrollY > 0 && target.matches(':focus-visible')) {
+            setVisibility('shown');
+        }
+    };
+
+    const onBlur: FocusEventHandler = ({ currentTarget, relatedTarget }) =>
+        setHasFocus(currentTarget.contains(relatedTarget));
+
+    return { visibility, hasFocus, focusHandlers: { onFocus, onBlur } };
 }

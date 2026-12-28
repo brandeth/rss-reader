@@ -153,7 +153,7 @@ export default function Welcome({
     categories: StarterCategory[];
 }) {
     const { auth, name } = usePage().props;
-    const headerVisibility = useHeaderVisibility();
+    const header = useHeaderVisibility();
     const feedCount = categories.reduce(
         (count, category) => count + category.feeds.length,
         0,
@@ -170,13 +170,17 @@ export default function Welcome({
             </Head>
             <SkipLink />
             <div className="landing overflow-x-clip bg-background font-park">
+                {/* It sticks out of view, just above the screen, so it scrolls away with the page and slides in from there. */}
                 <header
                     className={cn(
-                        'sticky top-0 z-40 -mb-px border-b border-transparent transition-[translate,border-color] duration-300 has-focus-visible:translate-y-0',
-                        headerVisibility !== 'top' && 'bg-background',
-                        headerVisibility === 'shown' && 'border-border',
-                        headerVisibility === 'hidden' && '-translate-y-full',
+                        'sticky -top-24 z-40 -mb-px border-b border-transparent transition-[top,border-color] duration-300',
+                        header.visibility !== 'top' && 'bg-background',
+                        header.visibility === 'shown' && 'top-0 border-border',
+                        // In place before the browser looks for the focus, which would move the page otherwise.
+                        !header.hasFocus &&
+                            'has-focus-visible:top-0 has-focus-visible:transition-none',
                     )}
+                    {...header.focusHandlers}
                 >
                     <div className="mx-auto flex w-full max-w-page items-center gap-2 px-4 py-4 sm:gap-4 md:px-8 md:py-6">
                         {/* The name wraps out of view when there is no room for it. */}
