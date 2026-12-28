@@ -85,7 +85,7 @@ const sections = [
 ];
 
 const headingClass =
-    'max-w-2xl scroll-mt-8 font-display text-2xl tracking-tight text-balance md:text-3xl';
+    'max-w-3xl scroll-mt-8 poster-[2.75rem] text-balance md:poster-[3.75rem]';
 
 function SectionLinks({ className }: { className?: string }) {
     return (
@@ -106,7 +106,9 @@ function SectionLinks({ className }: { className?: string }) {
 
 function Actions({ className }: { className?: string }) {
     const { auth } = usePage().props;
-    const buttonClass = 'h-12 px-6 text-base pointer-coarse:h-12';
+    const buttonClass = 'h-13 px-7 text-lg font-bold pointer-coarse:h-13';
+    const linkClass =
+        'h-13 px-2 text-lg font-bold text-foreground underline decoration-2 underline-offset-[6px] hover:decoration-4 pointer-coarse:h-13';
 
     if (auth.user) {
         return (
@@ -119,8 +121,8 @@ function Actions({ className }: { className?: string }) {
                 {auth.guestLifetime && (
                     <Button
                         size="lg"
-                        variant="outline"
-                        className={buttonClass}
+                        variant="link"
+                        className={linkClass}
                         asChild
                     >
                         <Link href={register()}>Sign up</Link>
@@ -133,7 +135,7 @@ function Actions({ className }: { className?: string }) {
     return (
         <div className={cn('flex flex-wrap gap-3', className)}>
             <TryAsGuest size="lg" className={buttonClass} />
-            <Button size="lg" variant="outline" className={buttonClass} asChild>
+            <Button size="lg" variant="link" className={linkClass} asChild>
                 <Link href={register()}>Sign up</Link>
             </Button>
         </div>
@@ -163,10 +165,10 @@ export default function Welcome({
                 />
             </Head>
             <SkipLink />
-            <div className="landing overflow-x-clip bg-background">
+            <div className="landing overflow-x-clip bg-background font-park">
                 <header className="mx-auto flex w-full max-w-page items-center gap-4 px-4 py-4 md:px-8 md:py-6">
-                    <p className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-                        <span className="flex size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+                    <p className="flex items-center gap-2 text-lg font-bold">
+                        <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                             <AppLogoIcon className="size-5 fill-current" />
                         </span>
                         {name}
@@ -175,27 +177,27 @@ export default function Welcome({
                         aria-label="Page sections"
                         className="ml-auto max-md:hidden"
                     >
-                        <SectionLinks className="flex gap-8 font-medium" />
+                        <SectionLinks className="flex gap-8 font-bold" />
                     </nav>
                     <nav
                         aria-label="Account"
                         className="flex items-center gap-2 max-md:ml-auto md:ml-6"
                     >
                         {auth.user && !auth.guestLifetime ? (
-                            <Button asChild>
+                            <Button className="text-base font-bold" asChild>
                                 <Link href={dashboard()}>Your feeds</Link>
                             </Button>
                         ) : (
                             <>
                                 <Button
                                     variant="ghost"
-                                    className="text-base"
+                                    className="text-base font-bold"
                                     asChild
                                 >
                                     <Link href={login()}>Log in</Link>
                                 </Button>
                                 <Button
-                                    className="text-base max-sm:hidden"
+                                    className="text-base font-bold max-sm:hidden"
                                     asChild
                                 >
                                     <Link href={register()}>Sign up</Link>
@@ -208,24 +210,15 @@ export default function Welcome({
                 <main id="main-content" tabIndex={-1} className="outline-none">
                     <div className="@container">
                         {/* On large screens the text is in the sky, so the sky grows when the picture is too small for it. */}
-                        <div className="relative overflow-hidden lg:h-[min(var(--sky)+54.6cqw,max(100svh-5.25rem,43rem))] lg:[--sky:max(0rem,20.5rem-19.7cqw)]">
-                            <div className="relative z-10 px-4 pt-6 text-center md:pt-10 lg:absolute lg:top-0 lg:left-[45%] lg:flex lg:h-[calc(var(--sky)+19.7cqw)] lg:w-[44cqw] lg:-translate-x-1/2 lg:flex-col lg:justify-center-safe lg:p-0">
-                                <p className="text-sm font-semibold tracking-widest text-signal uppercase">
-                                    Personal feed reader
-                                </p>
-                                <h1 className="mt-3 font-display text-[clamp(2.25rem,1.5rem+3.2vw,3.25rem)] leading-[1.08] tracking-tight text-balance lg:text-[clamp(2.5rem,4cqw,6rem)]">
-                                    The web you follow.{' '}
-                                    <em className="block text-primary">
-                                        On one front page.
-                                    </em>
+                        <div className="relative overflow-hidden lg:h-[min(var(--sky)+54.6cqw,max(100svh-5.25rem,43rem))] lg:[--sky:max(0rem,8rem-5.2cqw)]">
+                            <div className="relative z-10 px-4 pt-6 text-center md:pt-10 lg:absolute lg:top-0 lg:left-[44.5%] lg:flex lg:h-[calc(var(--sky)+19.7cqw)] lg:w-[46cqw] lg:-translate-x-1/2 lg:flex-col lg:justify-center-safe lg:p-0">
+                                <h1 className="poster-[min(14.6cqw,6.5rem)] lg:poster-[7.3cqw]">
+                                    The web you follow{' '}
+                                    <span className="block text-signal">
+                                        on one front page
+                                    </span>
                                 </h1>
-                                <p className="mx-auto mt-4 mb-6 max-w-lg text-base text-balance text-muted-foreground xl:text-[1.125rem]">
-                                    Follow the blogs, newsletters and changelogs
-                                    you care about in one calm list.
-                                    {!auth.user &&
-                                        ' No account needed to try it.'}
-                                </p>
-                                <Actions className="justify-center" />
+                                <Actions className="mt-5 justify-center" />
                             </div>
                             <HeroScene className="max-lg:mt-10 lg:absolute lg:inset-x-0 lg:top-(--sky)" />
                         </div>
@@ -239,7 +232,7 @@ export default function Welcome({
                             <h2 id="preview" className={headingClass}>
                                 Today’s articles, already waiting
                             </h2>
-                            <p className="mt-3 mb-10 max-w-2xl text-muted-foreground">
+                            <p className="mt-4 mb-10 max-w-2xl text-muted-foreground">
                                 This is what Frontpage looks like, with recent
                                 articles from the starter feeds.
                             </p>
@@ -269,7 +262,7 @@ export default function Welcome({
                                             className="mt-0.5 size-6 shrink-0 text-primary"
                                         />
                                         <div>
-                                            <h3 className="font-semibold">
+                                            <h3 className="text-lg font-bold">
                                                 {feature.title}
                                             </h3>
                                             <p className="mt-1 max-w-md text-muted-foreground">
@@ -298,11 +291,11 @@ export default function Welcome({
                                     <li key={step.title}>
                                         <span
                                             aria-hidden="true"
-                                            className="font-display text-3xl text-signal"
+                                            className="poster-[4rem] text-signal"
                                         >
                                             {index + 1}
                                         </span>
-                                        <h3 className="mt-3 font-semibold">
+                                        <h3 className="mt-3 text-lg font-bold">
                                             {step.title}
                                         </h3>
                                         <p className="mt-1 text-muted-foreground">
@@ -322,7 +315,7 @@ export default function Welcome({
                             <h2 id="starter-feeds" className={headingClass}>
                                 {feedCount} feeds to explore as a guest
                             </h2>
-                            <p className="mt-2 max-w-2xl text-muted-foreground">
+                            <p className="mt-4 max-w-2xl text-muted-foreground">
                                 Keep the ones you like, remove the rest and add
                                 your own.
                             </p>
@@ -332,7 +325,7 @@ export default function Welcome({
                                         key={category.name}
                                         className="border-t-2 border-foreground pt-3"
                                     >
-                                        <dt className="font-semibold">
+                                        <dt className="text-lg font-bold">
                                             {category.name}
                                         </dt>
                                         {category.feeds.map((feed) => (
@@ -360,7 +353,7 @@ export default function Welcome({
                             <div className="divide-y border-y">
                                 {questions.map(({ question, answer }) => (
                                     <details key={question} className="group">
-                                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
                                             {question}
                                             <ChevronDown
                                                 aria-hidden="true"
@@ -379,9 +372,9 @@ export default function Welcome({
                     <section aria-labelledby="start" className="border-t">
                         <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20">
                             <h2 id="start" className={headingClass}>
-                                Look around first, sign up when it’s useful
+                                Look around first, sign&nbsp;up when it’s useful
                             </h2>
-                            <p className="mt-2 mb-8 max-w-2xl text-muted-foreground">
+                            <p className="mt-4 mb-8 max-w-2xl text-muted-foreground">
                                 Guests can use everything. An account keeps your
                                 feeds, categories and reading progress, on every
                                 device. Sign up during a guest session and it

@@ -75,6 +75,14 @@ const themes = {
         text: 4.5,
     },
     dark: { selectors: [':root', '.dark'], text: 4.5 },
+    'dark landing page': {
+        selectors: [
+            ':root',
+            '.dark',
+            ".dark:has(.landing):not([data-contrast='high'])",
+        ],
+        text: 4.5,
+    },
     'light, high contrast': {
         selectors: [':root', "[data-contrast='high']"],
         text: 7,

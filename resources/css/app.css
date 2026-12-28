@@ -13,7 +13,8 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
     --font-serif: 'Georgia', 'Charter', serif;
-    --font-display: var(--font-serif);
+    --font-poster: 'League Gothic', 'Haettenschweiler', 'Impact', sans-serif;
+    --font-park: 'National Park', var(--font-sans);
     --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
 
     --text-xs: 0.75rem;
@@ -276,21 +277,52 @@
 }
 
 /*
- * The landing page is printed on warm paper. The dark and high contrast themes keep their own colors.
+ * The landing page is a travel poster, in the colors of its scene by day and by night. High contrast keeps its own colors.
  */
 :root:has(.landing):not(.dark, [data-contrast='high']) {
     --background: #fdf8ef;
+    --foreground: #07463f;
     --popover: #fdf8ef;
+    --primary: #07463f;
+    --primary-foreground: #fff8ec;
+    --primary-hover: #0c5f55;
     --secondary: #f3ead9;
     --muted: #f3ead9;
+    --muted-foreground: #3f5a56;
     --accent: #f3ead9;
+    --accent-foreground: #07463f;
     --border: #e6dac3;
     --input: #857c6d;
     --sidebar: #fbf5ea;
     --sidebar-accent: #f3ead9;
     --sidebar-border: #e6dac3;
     --subtle-foreground: #5f6670;
+    --ring: #07463f;
+    --signal: #cb3d0b;
     background-color: var(--background);
+}
+
+.dark:has(.landing):not([data-contrast='high']) {
+    --foreground: #f4eed9;
+    --primary: #f4eed9;
+    --primary-foreground: #12303f;
+    --primary-hover: #ffffff;
+    --muted-foreground: #b9c3cf;
+    --accent-foreground: #f4eed9;
+    --ring: #f4eed9;
+    --signal: #ff8a55;
+}
+
+/*
+ * Large, narrow capitals. Wider fonts that readers choose need a smaller size to fit in the same place.
+ */
+@utility poster-* {
+    font-family: var(--font-poster);
+    font-size: calc(--value([length]) * var(--poster-scale, 1));
+    font-weight: var(--poster-weight, 400);
+    line-height: 0.95;
+    letter-spacing: 0.012em;
+    text-transform: uppercase;
 }
 
 /*
@@ -310,7 +342,10 @@
 
 [data-font='lexend'] {
     --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
-    --font-display: var(--font-sans);
+    --font-poster: var(--font-sans);
+    --font-park: var(--font-sans);
+    --poster-scale: 0.45;
+    --poster-weight: 700;
     --article-font: var(--font-sans);
 }
 
