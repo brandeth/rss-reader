@@ -6,7 +6,7 @@ import {
     ListOrdered,
     Plus,
 } from 'lucide-react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import { FeedPreview } from '@/components/feed-preview';
 import { HeroScene } from '@/components/hero-scene';
 import { prepareSceneChange } from '@/hooks/use-scene-change';
@@ -34,7 +34,7 @@ const features = [
     {
         icon: Plus,
         title: 'Add any site you like',
-        text: 'Paste the address of a website, and Frontpage finds its RSS or Atom feed for you.',
+        text: 'Paste the address of a website, and Cove finds its RSS or Atom feed for you.',
     },
     {
         icon: CircleAlert,
@@ -46,7 +46,7 @@ const features = [
 const steps = [
     {
         title: 'Start with good feeds',
-        text: 'Open Frontpage as a guest and read right away, or sign up and choose the topics you care about.',
+        text: 'Open Cove as a guest and read right away, or sign up and choose the topics you care about.',
     },
     {
         title: 'Make it your own',
@@ -60,8 +60,12 @@ const steps = [
 
 const questions = [
     {
+        question: 'Why is it called Cove?',
+        answer: 'A cove is a small, sheltered bay. The sea still comes in, but the water is calm. Cove does the same for reading: everything you follow arrives, without the ads, trackers and noise around it.',
+    },
+    {
         question: 'What is a feed?',
-        answer: 'Many websites publish a list of their newest articles that apps can read, called an RSS or Atom feed. Frontpage checks the feeds you follow and brings the new articles to you.',
+        answer: 'Many websites publish a list of their newest articles that apps can read, called an RSS or Atom feed. Cove checks the feeds you follow and brings the new articles to you.',
     },
     {
         question: 'Do I need an account?',
@@ -73,7 +77,7 @@ const questions = [
     },
     {
         question: 'Can I bring my feeds from another reader?',
-        answer: 'Yes. Export them there as an OPML file, the format most feed readers use, and import it here. You can export your feeds from Frontpage the same way.',
+        answer: 'Yes. Export them there as an OPML file, the format most feed readers use, and import it here. You can export your feeds from Cove the same way.',
     },
     {
         question: 'Can I read whole articles here?',
@@ -161,7 +165,7 @@ export default function Welcome({
 
     return (
         <>
-            <Head title="Your front page for tech content">
+            <Head title="A calm place to read the web">
                 <meta
                     head-key="description"
                     name="description"
@@ -184,11 +188,8 @@ export default function Welcome({
                 >
                     <div className="mx-auto flex w-full max-w-page items-center gap-2 px-4 py-4 sm:gap-4 md:px-8 md:py-6">
                         {/* The name wraps out of view when there is no room for it. */}
-                        <p className="flex h-8 min-w-8 flex-wrap gap-x-2 overflow-hidden text-lg font-bold">
-                            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                                <AppLogoIcon className="size-5 fill-current" />
-                            </span>
-                            <span className="leading-8">{name}</span>
+                        <p className="flex h-8 min-w-8 flex-wrap gap-x-2 overflow-hidden">
+                            <AppLogo />
                         </p>
                         <nav
                             aria-label="Page sections"
@@ -249,7 +250,7 @@ export default function Welcome({
                                         The web you follow{' '}
                                     </span>
                                     <span className="block text-signal">
-                                        on one front page
+                                        in calmer water
                                     </span>
                                 </h1>
                             </div>
@@ -266,7 +267,7 @@ export default function Welcome({
                                 Today’s articles, already waiting
                             </h2>
                             <p className="mt-4 mb-10 max-w-2xl text-muted-foreground">
-                                This is what Frontpage looks like, with recent
+                                This is what Cove looks like, with recent
                                 articles from the starter feeds.
                             </p>
                             <FeedPreview

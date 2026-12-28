@@ -1,14 +1,16 @@
-# Frontpage
+# Cove
 
-Your personalized front page for tech content.
+The web you follow, in calmer water.
 
-Frontpage is a feed reader. It collects articles from the blogs, newsletters and changelogs you follow, and shows them in one calm list. You can try it as a guest, without an account.
+Cove is a feed reader. It collects articles from the blogs, newsletters and changelogs you follow, and shows them in one calm list. You can try it as a guest, without an account.
+
+A cove is a small, sheltered bay: the sea still comes in, but the water is calm. The app does the same for reading. Everything you follow arrives, without the ads, trackers and noise around it.
 
 It is built as a [Frontend Mentor](https://www.frontendmentor.io) Product Challenge.
 
 ## What it does
 
-- **Follow any site:** paste a website address and Frontpage finds its RSS or Atom feed. You can also pick from suggested feeds.
+- **Follow any site:** paste a website address and Cove finds its RSS or Atom feed. You can also pick from suggested feeds.
 - **Read in one place:** browse all articles, one category or one feed, as a list, cards or compact rows.
 - **Catch up quickly:** the digest picks a short selection from the last day or week.
 - **Keep and find articles:** save them for later, or search through everything.

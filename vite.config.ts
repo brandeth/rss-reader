@@ -27,6 +27,9 @@ export default defineConfig({
                     weights: [400],
                     preload: false,
                 }),
+                google('Young Serif', {
+                    weights: [400],
+                }),
                 google('National Park', {
                     weights: [500, 600, 700],
                     preload: false,

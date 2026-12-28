@@ -13,6 +13,7 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
     --font-serif: 'Georgia', 'Charter', serif;
+    --font-display: 'Young Serif', 'Georgia', serif;
     --font-poster: 'League Gothic', 'Haettenschweiler', 'Impact', sans-serif;
     --font-park: 'National Park', var(--font-sans);
     --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
@@ -81,6 +82,7 @@
     --color-warning: var(--warning);
     --color-unread: var(--unread);
     --color-signal: var(--signal);
+    --color-brand: var(--brand);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -274,6 +276,7 @@
     --warning: #854d0e;
     --unread: #2563eb;
     --signal: #c2410c;
+    --brand: #07463f;
     --shadow-key: rgb(0 0 0 / 0.07);
     --shadow-ambient: rgb(0 0 0 / 0.05);
 }
@@ -320,6 +323,7 @@
     --warning: #d29922;
     --unread: #58a6ff;
     --signal: #ff9a62;
+    --brand: #8fd6c8;
     --shadow-key: rgb(0 0 0 / 0.4);
     --shadow-ambient: rgb(0 0 0 / 0.3);
 }
@@ -571,6 +575,7 @@
 
 [data-font='lexend'] {
     --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-sans);
     --font-poster: var(--font-sans);
     --font-park: var(--font-sans);
     --poster-scale: 0.45;
