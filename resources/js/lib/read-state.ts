@@ -235,3 +235,57 @@ export function markAllAsRead(scope: ItemScope, latestItemId: number): void {
         },
     );
 }
+
+/**
+ * Make the articles unread again that were marked as read together.
+ *
+ * The list keeps the pages that were loaded. Another page than the one where they were marked may miss some of
+ * these articles, so it is loaded again.
+ */
+export function undoMarkAllAsRead(undoUrl: string, listUrl: string): void {
+    const shownIds =
+        window.location.href === listUrl
+            ? [...document.querySelectorAll<HTMLElement>('[data-item]')].map(
+                  (row) => Number(row.dataset.item),
+              )
+            : [];
+
+    const fail = () => {
+        toast.error('The articles could not be marked as unread.', {
+            duration: 10000,
+            action: {
+                label: 'Try again',
+                onClick: (event) => {
+                    event.currentTarget.blur();
+                    undoMarkAllAsRead(undoUrl, listUrl);
+                },
+            },
+        });
+
+        return false;
+    };
+
+    router.delete(undoUrl, {
+        data: { items: shownIds },
+        preserveScroll: true,
+        only: shownIds.length > 0 ? ['sidebar', 'unreadCount'] : [],
+        onSuccess: (page) => {
+            const unreadIds = new Set(page.flash.unreadItemIds as number[]);
+
+            if (unreadIds.size > 0) {
+                router.replace<PageProps>({
+                    preserveScroll: true,
+                    preserveState: true,
+                    props: (props) => ({
+                        ...props,
+                        ...changeItems(props, (item) =>
+                            unreadIds.has(item.id) ? { isRead: false } : {},
+                        ),
+                    }),
+                });
+            }
+        },
+        onHttpException: fail,
+        onNetworkError: fail,
+    });
+}

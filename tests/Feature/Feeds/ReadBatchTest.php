@@ -94,6 +94,20 @@ test('marking as read can be undone without affecting earlier reads', function (
     expect(ItemRead::sole()->feed_item_id)->toBe($alreadyRead->id);
 });
 
+test('undoing tells which of the shown items are unread again', function () {
+    $user = User::factory()->create();
+    $subscription = subscriptionWithItem($user);
+    $shown = FeedItem::sole();
+    $alreadyRead = FeedItem::factory()->readBy($user)->create(['feed_id' => $subscription->feed_id]);
+    FeedItem::factory()->create(['feed_id' => $subscription->feed_id]);
+    $this->actingAs($user)->post(route('read-batches.store'), ['type' => 'all', 'through' => FeedItem::max('id')]);
+    $batch = ItemRead::whereNotNull('batch_id')->value('batch_id');
+
+    $this->delete(route('read-batches.destroy', $batch), ['items' => [$shown->id, $alreadyRead->id]])
+        ->assertInertiaFlash('unreadItemIds', [$shown->id])
+        ->assertInertiaFlash('toast.message', '2 articles marked as unread.');
+});
+
 test('a category or feed needs an id', function () {
     $this->actingAs(User::factory()->create())
         ->post(route('read-batches.store'), ['type' => 'category', 'through' => 1])
