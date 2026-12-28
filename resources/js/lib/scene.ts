@@ -105,10 +105,6 @@ export const scenes = {
                 drift(5, '12%', '8%', '5deg'),
             ),
             ...bay('day'),
-            layer('day/halo', [752, 3, 166, 166], {
-                opacity: 0,
-                ...fade('scene-glow', 4),
-            }),
         ],
     },
     dark: {

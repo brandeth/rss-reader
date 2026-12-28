@@ -537,12 +537,6 @@
     }
 }
 
-@keyframes scene-glow {
-    50% {
-        opacity: 0.8;
-    }
-}
-
 [data-scene-changing] .landing :is(a, button) {
     transition: none;
 }

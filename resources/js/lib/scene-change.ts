@@ -278,7 +278,7 @@ export function settle(images: Iterable<HTMLElement>): Promise<unknown> {
                     {
                         translate: '0px 0px',
                         rotate: '0deg',
-                        opacity: image.style.opacity || '1',
+                        opacity: '1',
                     },
                 ],
                 { duration: settleTime, easing: 'ease-out', fill: 'forwards' },
