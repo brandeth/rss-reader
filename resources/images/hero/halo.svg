@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="166" height="166" viewBox="0 0 166 166">
+<defs><radialGradient id="cv-light"><stop stop-color="#fffbe6"></stop><stop offset="0.3" stop-color="#ffe29a" stop-opacity=".71"></stop><stop offset="1" stop-color="#ffbb57" stop-opacity="0"></stop></radialGradient></defs>
+<g transform="translate(-1407 -143)">
+<circle id="scene-halo" cx="1490" cy="226" r="65" fill="url(#cv-light)"></circle>
+</g>
+</svg>

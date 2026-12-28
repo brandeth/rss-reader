@@ -18,7 +18,7 @@ export function FeedPreview({
         <div
             role="img"
             aria-label="The article list in Frontpage, with feeds sorted into categories next to it."
-            className="flex max-h-[34rem] overflow-hidden rounded-xl border bg-background shadow-lg select-none"
+            className="flex max-h-[34rem] overflow-hidden rounded-xl border bg-card shadow-lg select-none"
         >
             <div className="hidden w-60 shrink-0 border-r bg-sidebar p-4 text-sm md:block">
                 <p className="flex items-center gap-2 font-semibold">

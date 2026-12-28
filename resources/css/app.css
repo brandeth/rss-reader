@@ -13,6 +13,7 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
     --font-serif: 'Georgia', 'Charter', serif;
+    --font-display: var(--font-serif);
     --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
 
     --text-xs: 0.75rem;
@@ -78,6 +79,7 @@
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-unread: var(--unread);
+    --color-signal: var(--signal);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -141,6 +143,7 @@
     --success: #15803d;
     --warning: #854d0e;
     --unread: #2563eb;
+    --signal: #c2410c;
     --shadow-key: rgb(0 0 0 / 0.07);
     --shadow-ambient: rgb(0 0 0 / 0.05);
 }
@@ -186,6 +189,7 @@
     --success: #3fb950;
     --warning: #d29922;
     --unread: #58a6ff;
+    --signal: #ff9a62;
     --shadow-key: rgb(0 0 0 / 0.4);
     --shadow-ambient: rgb(0 0 0 / 0.3);
 }
@@ -229,6 +233,7 @@
     --success: #0b5120;
     --warning: #5f3700;
     --unread: #0a3a9e;
+    --signal: #7c2d12;
 }
 
 .dark[data-contrast='high'] {
@@ -267,6 +272,25 @@
     --success: #7ee38c;
     --warning: #f5c451;
     --unread: #9ecbff;
+    --signal: #ffc09a;
+}
+
+/*
+ * The landing page is printed on warm paper. The dark and high contrast themes keep their own colors.
+ */
+:root:has(.landing):not(.dark, [data-contrast='high']) {
+    --background: #fdf8ef;
+    --popover: #fdf8ef;
+    --secondary: #f3ead9;
+    --muted: #f3ead9;
+    --accent: #f3ead9;
+    --border: #e6dac3;
+    --input: #857c6d;
+    --sidebar: #fbf5ea;
+    --sidebar-accent: #f3ead9;
+    --sidebar-border: #e6dac3;
+    --subtle-foreground: #5f6670;
+    background-color: var(--background);
 }
 
 /*
@@ -286,6 +310,7 @@
 
 [data-font='lexend'] {
     --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-sans);
     --article-font: var(--font-sans);
 }
 
@@ -317,6 +342,28 @@
 
 [data-line-width='wide'] {
     --article-width: 60rem;
+}
+
+/*
+ * The picture on the landing page. Every movement starts from the still picture.
+ */
+@keyframes scene-drift {
+    to {
+        translate: var(--drift-x) var(--drift-y);
+        rotate: var(--drift-turn);
+    }
+}
+
+@keyframes scene-signal {
+    50% {
+        opacity: 0.15;
+    }
+}
+
+@keyframes scene-glow {
+    50% {
+        opacity: 0.8;
+    }
 }
 
 @layer base {

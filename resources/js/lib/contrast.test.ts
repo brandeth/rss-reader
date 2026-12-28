@@ -56,6 +56,7 @@ const textPairs = [
             'destructive-foreground',
             'success',
             'warning',
+            'signal',
         ].map((text) => [text, surface]),
     ),
     ['primary-foreground', 'primary'],
@@ -66,6 +67,13 @@ const textPairs = [
 
 const themes = {
     light: { selectors: [':root'], text: 4.5 },
+    'light landing page': {
+        selectors: [
+            ':root',
+            ":root:has(.landing):not(.dark, [data-contrast='high'])",
+        ],
+        text: 4.5,
+    },
     dark: { selectors: [':root', '.dark'], text: 4.5 },
     'light, high contrast': {
         selectors: [':root', "[data-contrast='high']"],
