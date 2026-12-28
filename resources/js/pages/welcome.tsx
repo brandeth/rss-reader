@@ -6,7 +6,6 @@ import {
     ListOrdered,
     Plus,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { FeedPreview } from '@/components/feed-preview';
 import { HeroScene } from '@/components/hero-scene';
@@ -14,6 +13,7 @@ import { SkipLink } from '@/components/skip-link';
 import TextLink from '@/components/text-link';
 import { TryAsGuest } from '@/components/try-as-guest';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { accessibility, dashboard, login, register } from '@/routes';
 import type { PreviewArticle, StarterCategory } from '@/types';
 
@@ -104,13 +104,13 @@ function SectionLinks({ className }: { className?: string }) {
     );
 }
 
-function Actions({ children }: { children?: ReactNode }) {
+function Actions({ className }: { className?: string }) {
     const { auth } = usePage().props;
     const buttonClass = 'h-12 px-6 text-base pointer-coarse:h-12';
 
     if (auth.user) {
         return (
-            <div className="flex flex-wrap gap-3">
+            <div className={cn('flex flex-wrap gap-3', className)}>
                 <Button size="lg" className={buttonClass} asChild>
                     <Link href={dashboard()} prefetch>
                         Open your feeds
@@ -131,19 +131,11 @@ function Actions({ children }: { children?: ReactNode }) {
     }
 
     return (
-        <div>
-            <div className="flex flex-wrap gap-3">
-                <TryAsGuest size="lg" className={buttonClass} />
-                <Button
-                    size="lg"
-                    variant="outline"
-                    className={buttonClass}
-                    asChild
-                >
-                    <Link href={register()}>Sign up</Link>
-                </Button>
-            </div>
-            {children}
+        <div className={cn('flex flex-wrap gap-3', className)}>
+            <TryAsGuest size="lg" className={buttonClass} />
+            <Button size="lg" variant="outline" className={buttonClass} asChild>
+                <Link href={register()}>Sign up</Link>
+            </Button>
         </div>
     );
 }
@@ -214,30 +206,29 @@ export default function Welcome({
                 </header>
 
                 <main id="main-content" tabIndex={-1} className="outline-none">
-                    <div className="mx-auto grid max-w-page items-center gap-x-8 gap-y-10 px-4 pt-8 pb-16 md:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-12 lg:pb-24">
-                        <div>
-                            <p className="text-sm font-semibold tracking-widest text-signal uppercase">
-                                Personal feed reader
-                            </p>
-                            <h1 className="mt-4 font-display text-[clamp(2.5rem,1.75rem+2.5vw,4rem)] leading-[1.08] tracking-tight text-balance">
-                                The web you follow.{' '}
-                                <em className="block text-primary">
-                                    On one front page.
-                                </em>
-                            </h1>
-                            <p className="mt-6 mb-8 max-w-xl text-base text-muted-foreground md:text-lg">
-                                Follow the blogs, newsletters and changelogs you
-                                care about in one calm list. Your sources, your
-                                categories, your pace.
-                            </p>
-                            <Actions>
-                                <p className="mt-3 text-sm text-muted-foreground">
-                                    No account needed. You start with{' '}
-                                    {feedCount} feeds, ready to read.
+                    <div className="@container">
+                        {/* On large screens the text is in the sky, so the sky grows when the picture is too small for it. */}
+                        <div className="relative overflow-hidden lg:h-[min(var(--sky)+54.6cqw,max(100svh-5.25rem,43rem))] lg:[--sky:max(0rem,20.5rem-19.7cqw)]">
+                            <div className="relative z-10 px-4 pt-6 text-center md:pt-10 lg:absolute lg:top-0 lg:left-[45%] lg:flex lg:h-[calc(var(--sky)+19.7cqw)] lg:w-[44cqw] lg:-translate-x-1/2 lg:flex-col lg:justify-center-safe lg:p-0">
+                                <p className="text-sm font-semibold tracking-widest text-signal uppercase">
+                                    Personal feed reader
                                 </p>
-                            </Actions>
+                                <h1 className="mt-3 font-display text-[clamp(2.25rem,1.5rem+3.2vw,3.25rem)] leading-[1.08] tracking-tight text-balance lg:text-[clamp(2.5rem,4cqw,6rem)]">
+                                    The web you follow.{' '}
+                                    <em className="block text-primary">
+                                        On one front page.
+                                    </em>
+                                </h1>
+                                <p className="mx-auto mt-4 mb-6 max-w-lg text-base text-balance text-muted-foreground xl:text-[1.125rem]">
+                                    Follow the blogs, newsletters and changelogs
+                                    you care about in one calm list.
+                                    {!auth.user &&
+                                        ' No account needed to try it.'}
+                                </p>
+                                <Actions className="justify-center" />
+                            </div>
+                            <HeroScene className="max-lg:mt-10 lg:absolute lg:inset-x-0 lg:top-(--sky)" />
                         </div>
-                        <HeroScene className="lg:-mr-6 min-[90rem]:-mr-24" />
                     </div>
 
                     <section
