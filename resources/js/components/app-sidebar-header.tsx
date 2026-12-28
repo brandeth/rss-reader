@@ -18,9 +18,7 @@ export function AppSidebarHeader({
             {backTo ? (
                 <BackToList {...backTo} />
             ) : title ? (
-                <h1 className="text-lg font-semibold tracking-tight">
-                    {title}
-                </h1>
+                <h1 className="font-display text-xl">{title}</h1>
             ) : (
                 <Breadcrumbs breadcrumbs={breadcrumbs} />
             )}

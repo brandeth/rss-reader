@@ -9,7 +9,6 @@ import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
 import { useNewItems } from '@/hooks/use-new-items';
 import { markAllAsRead } from '@/lib/read-state';
-import { cn } from '@/lib/utils';
 import { discover } from '@/routes';
 import { create, refreshAll } from '@/routes/subscriptions';
 import type { ItemsPageProps } from '@/types';
@@ -74,12 +73,7 @@ export default function Items({
     return (
         <>
             <Head title={title} />
-            <div
-                className={cn(
-                    'mx-auto flex w-full flex-1 flex-col',
-                    layout === 'cards' ? 'max-w-page' : 'max-w-feed',
-                )}
-            >
+            <div className="flex w-full max-w-page flex-1 flex-col">
                 {feed && <FeedSummary key={feed.id} feed={feed} />}
 
                 {followsFeeds && (

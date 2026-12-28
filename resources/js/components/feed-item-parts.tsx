@@ -50,11 +50,13 @@ export function ItemTime({ item }: { item: FeedItem }) {
 export function ItemMeta({
     item,
     showSource = true,
+    category,
     note,
     className,
 }: {
     item: FeedItem;
     showSource?: boolean;
+    category?: string | null;
     note?: string;
     className?: string;
 }) {
@@ -74,6 +76,12 @@ export function ItemMeta({
                     </>
                 )}
                 <ItemTime item={item} />
+                {category && (
+                    <>
+                        <span aria-hidden="true">·</span>
+                        <span className="shrink-[99] truncate">{category}</span>
+                    </>
+                )}
             </span>
             {note && (
                 <>

@@ -39,16 +39,12 @@ export function GuestBanner() {
     return (
         <section
             aria-label="Guest session"
-            className="flex items-start gap-2 border-b bg-selected py-2 pr-2 pl-4 text-sm"
+            className="mx-4 mt-4 flex max-w-[calc(var(--container-page)-3rem)] items-start gap-2 rounded-lg bg-notice py-1.5 pr-1.5 pl-4 text-sm md:mx-6"
         >
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 py-1">
-                <p className="max-w-content">
-                    <span className="font-semibold">
-                        You’re browsing as a guest.
-                    </span>{' '}
-                    Sign up to keep your feeds and reading progress, and use
-                    them on any device. Guest sessions are deleted after{' '}
-                    {guestLifetime} without activity.
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 py-0.5">
+                <p>
+                    Guest sessions are deleted after {guestLifetime} without
+                    activity. Sign up to keep your feeds and progress.
                 </p>
                 <Button size="sm" asChild>
                     <Link href={register()} prefetch>

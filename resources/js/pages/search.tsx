@@ -104,7 +104,7 @@ export default function Search({
     return (
         <>
             <Head title={search === '' ? 'Search' : `Search: ${search}`} />
-            <div className="mx-auto flex w-full max-w-feed flex-1 flex-col">
+            <div className="flex w-full max-w-page flex-1 flex-col">
                 <div className="flex flex-wrap items-center gap-3 px-4 pt-4 md:px-6">
                     <SearchField
                         ref={input}

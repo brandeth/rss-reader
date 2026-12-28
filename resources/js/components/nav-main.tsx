@@ -7,8 +7,9 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { useSingleKeys } from '@/hooks/use-single-keys';
 import { toUrl } from '@/lib/utils';
-import { dashboard, saved } from '@/routes';
+import { dashboard, saved, search } from '@/routes';
 import type { NavItem } from '@/types';
 
 export function NavMain({
@@ -21,6 +22,7 @@ export function NavMain({
     savedCount?: number;
 }) {
     const { isCurrentUrl } = useCurrentUrl();
+    const { areSingleKeysOn } = useSingleKeys();
 
     return (
         <SidebarGroup>
@@ -54,6 +56,15 @@ export function NavMain({
                                             label="saved"
                                         />
                                     )}
+                                    {toUrl(item.href) === search.url() &&
+                                        areSingleKeysOn && (
+                                            <kbd
+                                                aria-hidden="true"
+                                                className="ml-auto flex size-5 items-center justify-center rounded-sm border border-sidebar-border font-sans text-xs text-muted-foreground pointer-coarse:hidden"
+                                            >
+                                                /
+                                            </kbd>
+                                        )}
                                 </Link>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
