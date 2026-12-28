@@ -11,8 +11,11 @@ import { FeedPreview } from '@/components/feed-preview';
 import { HeroScene } from '@/components/hero-scene';
 import { SkipLink } from '@/components/skip-link';
 import TextLink from '@/components/text-link';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { TryAsGuest } from '@/components/try-as-guest';
 import { Button } from '@/components/ui/button';
+import { useHeaderVisibility } from '@/hooks/use-header-visibility';
+import { cn } from '@/lib/utils';
 import { accessibility, dashboard, login, register } from '@/routes';
 import type { PreviewArticle, StarterCategory } from '@/types';
 
@@ -84,7 +87,7 @@ const sections = [
 ];
 
 const headingClass =
-    'max-w-3xl scroll-mt-8 poster-[2.75rem] text-balance md:poster-[3.75rem]';
+    'max-w-3xl poster-[2.75rem] text-balance md:poster-[3.75rem]';
 
 function SectionLinks({ className }: { className?: string }) {
     return (
@@ -149,6 +152,7 @@ export default function Welcome({
     categories: StarterCategory[];
 }) {
     const { auth, name } = usePage().props;
+    const headerVisibility = useHeaderVisibility();
     const feedCount = categories.reduce(
         (count, category) => count + category.feeds.length,
         0,
@@ -165,54 +169,64 @@ export default function Welcome({
             </Head>
             <SkipLink />
             <div className="landing overflow-x-clip bg-background font-park">
-                <header className="mx-auto flex w-full max-w-page items-center gap-4 px-4 py-4 md:px-8 md:py-6">
-                    <p className="flex items-center gap-2 text-lg font-bold">
-                        <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                            <AppLogoIcon className="size-5 fill-current" />
-                        </span>
-                        <span className="max-[22.5rem]:sr-only">{name}</span>
-                    </p>
-                    <nav
-                        aria-label="Page sections"
-                        className="ml-auto max-lg:hidden"
-                    >
-                        <SectionLinks className="flex gap-8 font-bold" />
-                    </nav>
-                    <nav
-                        aria-label="Account"
-                        className="flex items-center gap-1 max-lg:ml-auto sm:gap-2 lg:ml-6"
-                    >
-                        {(!auth.user || auth.guestLifetime) && (
-                            <>
+                <header
+                    className={cn(
+                        'sticky top-0 z-40 -mb-px border-b border-transparent bg-background transition-[translate,border-color] duration-300 has-focus-visible:translate-y-0',
+                        headerVisibility === 'shown' && 'border-border',
+                        headerVisibility === 'hidden' && '-translate-y-full',
+                    )}
+                >
+                    <div className="mx-auto flex w-full max-w-page items-center gap-2 px-4 py-4 sm:gap-4 md:px-8 md:py-6">
+                        {/* The name wraps out of view when there is no room for it. */}
+                        <p className="flex h-8 min-w-8 flex-wrap gap-x-2 overflow-hidden text-lg font-bold">
+                            <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                                <AppLogoIcon className="size-5 fill-current" />
+                            </span>
+                            <span className="leading-8">{name}</span>
+                        </p>
+                        <nav
+                            aria-label="Page sections"
+                            className="ml-auto max-lg:hidden"
+                        >
+                            <SectionLinks className="flex gap-8 font-bold" />
+                        </nav>
+                        <nav
+                            aria-label="Account"
+                            className="flex shrink-0 items-center gap-0.5 max-lg:ml-auto sm:gap-2 lg:ml-6"
+                        >
+                            <ThemeSwitch className="max-sm:w-9" />
+                            {(!auth.user || auth.guestLifetime) && (
+                                <>
+                                    <Button
+                                        variant="ghost"
+                                        className="font-bold max-sm:px-2 sm:text-base"
+                                        asChild
+                                    >
+                                        <Link href={login()}>Log in</Link>
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        className="text-base font-bold max-sm:hidden"
+                                        asChild
+                                    >
+                                        <Link href={register()}>Sign up</Link>
+                                    </Button>
+                                </>
+                            )}
+                            {auth.user ? (
                                 <Button
-                                    variant="ghost"
-                                    className="font-bold max-sm:px-2 sm:text-base"
+                                    className="font-bold max-sm:px-3 sm:text-base"
                                     asChild
                                 >
-                                    <Link href={login()}>Log in</Link>
+                                    <Link href={dashboard()} prefetch>
+                                        Your feeds
+                                    </Link>
                                 </Button>
-                                <Button
-                                    variant="ghost"
-                                    className="text-base font-bold max-sm:hidden"
-                                    asChild
-                                >
-                                    <Link href={register()}>Sign up</Link>
-                                </Button>
-                            </>
-                        )}
-                        {auth.user ? (
-                            <Button
-                                className="font-bold max-sm:px-3 sm:text-base"
-                                asChild
-                            >
-                                <Link href={dashboard()} prefetch>
-                                    Your feeds
-                                </Link>
-                            </Button>
-                        ) : (
-                            <TryAsGuest className="font-bold max-sm:px-3 sm:text-base" />
-                        )}
-                    </nav>
+                            ) : (
+                                <TryAsGuest className="font-bold max-sm:px-3 sm:text-base" />
+                            )}
+                        </nav>
+                    </div>
                 </header>
 
                 <main id="main-content" tabIndex={-1} className="outline-none">
