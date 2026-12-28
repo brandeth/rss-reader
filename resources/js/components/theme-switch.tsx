@@ -6,7 +6,6 @@ import { useAppearance } from '@/hooks/use-appearance';
 export function ThemeSwitch(props: ComponentProps<typeof Button>) {
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const next = resolvedAppearance === 'dark' ? 'light' : 'dark';
-    const Icon = next === 'dark' ? Moon : Sun;
     const label = `Switch to ${next} theme`;
 
     return (
@@ -19,7 +18,9 @@ export function ThemeSwitch(props: ComponentProps<typeof Button>) {
             onClick={() => updateAppearance(next)}
             {...props}
         >
-            <Icon aria-hidden="true" className="size-5" />
+            {/* The styles choose the icon, because the server does not know the theme. */}
+            <Moon aria-hidden="true" className="size-5 dark:hidden" />
+            <Sun aria-hidden="true" className="hidden size-5 dark:block" />
         </Button>
     );
 }

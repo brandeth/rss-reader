@@ -9,7 +9,7 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { forgetOldScrollPosition } from '@/lib/scroll-position';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Frontpage';
+const appName = import.meta.env.VITE_APP_NAME || 'Cove';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

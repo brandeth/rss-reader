@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { onAppearanceChange } from '@/hooks/use-appearance';
-import { loadImage, loadParts, stills } from '@/lib/scene';
+import { loadParts } from '@/lib/scene';
 import type { SceneTimeline } from '@/lib/scene-change';
 import { createTimeline, readColors } from '@/lib/scene-change';
 
@@ -14,16 +14,24 @@ export const canMoveQuery =
 /** Nobody waits longer than this for pictures before the theme changes. */
 const longestWait = 400;
 
+/** The still picture of the other theme is hidden, so the browser has not loaded it yet. */
+async function loadStill(theme: ResolvedAppearance): Promise<void> {
+    const image = document.querySelector<HTMLImageElement>(
+        `[data-still='${theme}'] img`,
+    );
+
+    if (image) {
+        image.loading = 'eager';
+        await image.decode();
+    }
+}
+
 function loadForChange(to: ResolvedAppearance): Promise<unknown> {
     if (window.matchMedia(canMoveQuery).matches) {
         return loadParts(to);
     }
 
-    return loadImage(
-        window.matchMedia('(min-width: 48rem)').matches
-            ? stills[to].wide
-            : stills[to].narrow,
-    );
+    return loadStill(to);
 }
 
 function otherTheme(): ResolvedAppearance {

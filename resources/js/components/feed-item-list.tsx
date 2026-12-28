@@ -103,7 +103,7 @@ export function FeedItemList({
                 {groupByDay(items, isBySavedDate).map(([day, dayItems]) => (
                     <section key={day} aria-label={day}>
                         <h2
-                            className="border-b px-4 pt-6 pb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase md:px-6"
+                            className="flex items-center gap-4 px-4 pt-6 pb-2 text-xs font-semibold tracking-widest text-selected-foreground uppercase after:h-px after:flex-1 after:bg-border md:px-6"
                             suppressHydrationWarning
                         >
                             {day}
@@ -122,7 +122,7 @@ export function FeedItemList({
                                     data-item={item.id}
                                     tabIndex={-1}
                                     className={cn(
-                                        'scroll-my-16',
+                                        'scroll-mt-2 scroll-mb-16',
                                         layout === 'cards'
                                             ? 'rounded-lg'
                                             : '-outline-offset-2!',

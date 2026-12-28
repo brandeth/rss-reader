@@ -1,7 +1,7 @@
 import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AppearanceTabs from '@/components/appearance-tabs';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import { ContrastControl } from '@/components/display-controls';
 import { SkipLink } from '@/components/skip-link';
 import TextLink from '@/components/text-link';
@@ -52,19 +52,13 @@ export default function Accessibility() {
                 <meta
                     head-key="description"
                     name="description"
-                    content="How Frontpage supports different ways of reading, what was tested, and what does not work yet."
+                    content="How Cove supports different ways of reading, what was tested, and what does not work yet."
                 />
             </Head>
             <SkipLink />
             <header className="mx-auto flex w-full max-w-content items-center justify-between gap-4 px-4 py-4 md:px-6">
-                <Link
-                    href={home()}
-                    className="flex items-center gap-2 font-semibold"
-                >
-                    <span className="flex size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                        <AppLogoIcon className="size-5 fill-current" />
-                    </span>
-                    {name}
+                <Link href={home()} className="flex items-center gap-2">
+                    <AppLogo />
                 </Link>
                 <Button variant="ghost" asChild>
                     {auth.user ? (

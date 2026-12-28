@@ -203,7 +203,7 @@ export const parts = [
 const loads = new Map<string, Promise<HTMLImageElement>>();
 
 /** Resolves when the image can be shown right away. */
-export function loadImage(src: string): Promise<HTMLImageElement> {
+function loadImage(src: string): Promise<HTMLImageElement> {
     const existing = loads.get(src);
 
     if (existing) {

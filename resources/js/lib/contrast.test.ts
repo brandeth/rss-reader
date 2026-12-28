@@ -46,6 +46,7 @@ const textPairs = [
         'sidebar',
         'muted',
         'selected',
+        'notice',
     ].flatMap((surface) =>
         ['foreground', 'muted-foreground'].map((text) => [text, surface]),
     ),

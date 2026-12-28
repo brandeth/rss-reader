@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { ChevronRight, Plus, TriangleAlert } from 'lucide-react';
+import { ChevronRight, TriangleAlert } from 'lucide-react';
 import { FeedIcon } from '@/components/feed-icon';
 import {
     Collapsible,
@@ -19,7 +19,7 @@ import {
 import { NavCount } from '@/components/nav-count';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { show as showCategory, uncategorized } from '@/routes/categories';
-import { create, show as showFeed } from '@/routes/subscriptions';
+import { show as showFeed } from '@/routes/subscriptions';
 import type { NavItem, SidebarData, SidebarGroupData } from '@/types';
 
 const activeStyle =
@@ -128,17 +128,9 @@ function CategoryItem({
 export function NavFeeds({ sidebar }: { sidebar: SidebarData }) {
     return (
         <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <div className="flex items-center justify-between">
-                <SidebarGroupLabel>Categories</SidebarGroupLabel>
-                <Link
-                    href={create()}
-                    prefetch
-                    className="flex size-8 items-center justify-center rounded-md hover:bg-sidebar-accent pointer-coarse:size-11"
-                >
-                    <Plus aria-hidden="true" className="size-4" />
-                    <span className="sr-only">Add feed</span>
-                </Link>
-            </div>
+            <SidebarGroupLabel className="font-semibold tracking-widest text-muted-foreground uppercase">
+                Categories
+            </SidebarGroupLabel>
             <SidebarMenu>
                 {sidebar.categories.map((category) => (
                     <CategoryItem

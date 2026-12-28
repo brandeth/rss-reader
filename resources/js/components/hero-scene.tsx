@@ -26,7 +26,6 @@ export function HeroScene({ className }: { className?: string }) {
     const container = useRef<HTMLDivElement>(null);
     const { resolvedAppearance: theme } = useAppearance();
     const { isChanging, isPrepared } = useSceneChange(container);
-    const { wide, narrow } = stills[theme];
     const [loadedTheme, setLoadedTheme] = useState<ResolvedAppearance>();
     const canMove = useSyncExternalStore(
         subscribe,
@@ -67,22 +66,37 @@ export function HeroScene({ className }: { className?: string }) {
                 className,
             )}
         >
-            <picture>
-                <source
-                    media="(min-width: 48rem)"
-                    srcSet={wide}
-                    width={view.width}
-                    height={view.height}
-                />
-                <img
-                    src={narrow}
-                    alt=""
-                    width={710}
-                    height={590}
-                    fetchPriority="high"
-                    className={cn('h-auto w-full', isLayered && 'invisible')}
-                />
-            </picture>
+            {/* Both are on the page and the styles show one of them, because the server does not know the theme. The browser only loads the one it shows. */}
+            {(['light', 'dark'] as const).map((stillTheme) => (
+                <picture
+                    key={stillTheme}
+                    data-still={stillTheme}
+                    className={
+                        stillTheme === 'dark'
+                            ? 'hidden dark:block'
+                            : 'dark:hidden'
+                    }
+                >
+                    <source
+                        media="(min-width: 48rem)"
+                        srcSet={stills[stillTheme].wide}
+                        width={view.width}
+                        height={view.height}
+                    />
+                    <img
+                        loading="lazy"
+                        src={stills[stillTheme].narrow}
+                        alt=""
+                        width={710}
+                        height={590}
+                        fetchPriority="high"
+                        className={cn(
+                            'h-auto w-full',
+                            isLayered && 'invisible',
+                        )}
+                    />
+                </picture>
+            ))}
             {isChanging && (
                 <div
                     data-part="glow"

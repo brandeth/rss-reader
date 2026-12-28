@@ -1,4 +1,4 @@
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import { RelativeTime } from '@/components/relative-time';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -17,15 +17,12 @@ export function FeedPreview({
     return (
         <div
             role="img"
-            aria-label="The article list in Frontpage, with feeds sorted into categories next to it."
+            aria-label="The article list in Cove, with feeds sorted into categories next to it."
             className="flex max-h-[34rem] overflow-hidden rounded-xl border bg-card font-sans text-card-foreground shadow-lg select-none"
         >
             <div className="hidden w-60 shrink-0 border-r bg-sidebar p-4 text-sm md:block">
-                <p className="flex items-center gap-2 font-semibold">
-                    <span className="flex size-7 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                        <AppLogoIcon className="size-4 fill-current" />
-                    </span>
-                    Frontpage
+                <p className="flex items-center gap-2">
+                    <AppLogo />
                 </p>
                 <p className="mt-5 rounded-md bg-selected px-2 py-1.5 font-medium text-selected-foreground">
                     All Items

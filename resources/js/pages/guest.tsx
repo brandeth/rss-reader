@@ -27,6 +27,6 @@ export default function Guest() {
 }
 
 Guest.layout = {
-    title: 'Opening Frontpage as a guest',
+    title: 'Opening Cove as a guest',
     description: 'Your starter feeds are on their way.',
 };

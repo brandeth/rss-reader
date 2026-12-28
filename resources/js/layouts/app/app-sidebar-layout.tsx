@@ -6,6 +6,7 @@ import { AppSidebarHeader } from '@/components/app-sidebar-header';
 import { GuestBanner } from '@/components/guest-banner';
 import { KeyboardShortcuts } from '@/components/keyboard-shortcuts';
 import { MobileNav } from '@/components/mobile-nav';
+import { PageBanner } from '@/components/page-banner';
 import { SkipLink } from '@/components/skip-link';
 import type { AppLayoutProps } from '@/types';
 
@@ -13,6 +14,8 @@ export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
     title,
+    summary,
+    hasBanner = false,
     backTo,
 }: AppLayoutProps) {
     const { sidebar } = usePage().props;
@@ -27,11 +30,18 @@ export default function AppSidebarLayout({
                 tabIndex={-1}
                 className="min-w-0 overflow-x-clip pb-14 outline-none md:pb-0"
             >
-                <AppSidebarHeader
-                    breadcrumbs={breadcrumbs}
-                    title={title}
-                    backTo={backTo}
-                />
+                {/* Another page has another header, so that its summary is not announced as a change. */}
+                {hasBanner && title ? (
+                    <PageBanner key={title} title={title} summary={summary} />
+                ) : (
+                    <AppSidebarHeader
+                        key={title}
+                        breadcrumbs={breadcrumbs}
+                        title={title}
+                        summary={summary}
+                        backTo={backTo}
+                    />
+                )}
                 {!backTo && <GuestBanner />}
                 {children}
             </AppContent>

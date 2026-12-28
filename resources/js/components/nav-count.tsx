@@ -11,9 +11,9 @@ export function NavCount({
 
     return (
         <span className="ml-auto shrink-0 pl-2 text-xs text-muted-foreground tabular-nums">
-            <span aria-hidden="true">{count > 99 ? '99+' : count}</span>
+            <span aria-hidden="true">{count.toLocaleString('en')}</span>
             <span className="sr-only">
-                , {count} {label}
+                , {count.toLocaleString('en')} {label}
             </span>
         </span>
     );

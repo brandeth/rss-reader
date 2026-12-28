@@ -10,7 +10,7 @@ import {
     UnreadDot,
 } from '@/components/feed-item-parts';
 import { FeedIcon } from '@/components/feed-icon';
-import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import type { FeedItem, ItemLayout, ListQuery } from '@/types';
 
 type LayoutProps = {
@@ -43,31 +43,60 @@ export function FeedItemCard({
 }
 
 function ListItem({ item, query, showSource }: LayoutProps) {
-    const category = showSource ? item.category : null;
-
     return (
-        <article className="group relative flex gap-3 py-4 pr-2 pl-4 hover:bg-accent/50 md:pl-6">
+        <ArticleRow
+            item={item}
+            query={query}
+            showSource={showSource}
+            category={showSource ? item.category : null}
+        />
+    );
+}
+
+/**
+ * The actions are next to the article. On small screens they are below each other, and "Read here" is below the summary.
+ */
+export function ArticleRow({
+    item,
+    query,
+    showSource = true,
+    category,
+    note,
+}: {
+    item: FeedItem;
+    query: ListQuery;
+    showSource?: boolean;
+    category?: string | null;
+    note?: string;
+}) {
+    return (
+        <article className="group relative grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 py-3 pr-2 pl-4 hover:bg-accent/50 md:grid-cols-[auto_minmax(0,1fr)_auto_auto] md:pl-6">
             <UnreadDot item={item} className="mt-1.5" />
-            <div className="min-w-0 flex-1 space-y-1">
-                <ItemMeta item={item} showSource={showSource} />
+            <div className="min-w-0 space-y-0.5">
+                <ItemMeta
+                    item={item}
+                    showSource={showSource}
+                    category={category}
+                    note={note}
+                />
                 <ItemTitle item={item} search={query.search} />
                 {item.summary && (
                     <ItemSummary
                         text={item.summary}
                         search={query.search}
-                        className="line-clamp-2"
+                        className={cn(
+                            'line-clamp-2',
+                            !query.search && 'md:line-clamp-1',
+                        )}
                     />
                 )}
-                {(item.hasContent || category) && (
-                    <div className="flex flex-wrap items-center gap-3 pt-1">
-                        {category && (
-                            <Badge variant="secondary">{category}</Badge>
-                        )}
-                        <ReadHere item={item} query={query} />
-                    </div>
-                )}
             </div>
-            <div className="flex shrink-0 flex-col">
+            {item.hasContent && (
+                <div className="col-start-2 row-start-2 pt-1 md:col-start-3 md:row-start-1 md:self-center md:pt-0">
+                    <ReadHere item={item} query={query} />
+                </div>
+            )}
+            <div className="col-start-3 row-span-2 row-start-1 flex flex-col md:col-start-4 md:row-span-1 md:flex-row md:self-center">
                 <SaveToggle item={item} />
                 <ReadToggle item={item} />
             </div>

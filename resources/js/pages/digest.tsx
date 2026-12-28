@@ -2,14 +2,8 @@ import { Head, Link } from '@inertiajs/react';
 import { Coffee, Compass, Newspaper } from 'lucide-react';
 import { useRef } from 'react';
 import { EmptyState } from '@/components/empty-state';
-import {
-    ItemMeta,
-    ItemTitle,
-    ReadHere,
-    ReadToggle,
-    SaveToggle,
-    UnreadDot,
-} from '@/components/feed-item-parts';
+import { ArticleRow } from '@/components/feed-item-card';
+import { PageBar, PageTabs } from '@/components/page-bar';
 import { Button } from '@/components/ui/button';
 import { useItemShortcuts } from '@/hooks/use-item-shortcuts';
 import { useReturnToItem } from '@/hooks/use-return-to-item';
@@ -55,31 +49,18 @@ export default function Digest({
     return (
         <>
             <Head title="Digest" />
-            <div className="mx-auto flex w-full max-w-content flex-1 flex-col pb-8">
-                <nav
-                    aria-label="Period"
-                    className="flex gap-1 px-4 pt-4 md:px-6"
-                >
-                    {periods.map(({ value, label }) => (
-                        <Button
-                            key={value}
-                            variant="ghost"
-                            size="sm"
-                            asChild
-                            className="aria-[current=true]:bg-selected aria-[current=true]:text-selected-foreground"
-                        >
-                            <Link
-                                href={periodLink(value)}
-                                prefetch
-                                aria-current={
-                                    period === value ? 'true' : undefined
-                                }
-                            >
-                                {label}
-                            </Link>
-                        </Button>
-                    ))}
-                </nav>
+            <PageBar title="Digest">
+                <PageTabs
+                    label="Period"
+                    prefetch
+                    tabs={periods.map(({ value, label }) => ({
+                        label,
+                        href: periodLink(value),
+                        isCurrent: period === value,
+                    }))}
+                />
+            </PageBar>
+            <div className="flex w-full max-w-page flex-1 flex-col pb-8">
                 {sections.length > 0 ? (
                     <Selection period={period} sections={sections} />
                 ) : (
@@ -168,34 +149,16 @@ function CategorySection({
                         key={item.id}
                         data-item={item.id}
                         tabIndex={-1}
-                        className="scroll-my-16 -outline-offset-2!"
+                        className="scroll-mt-2 scroll-mb-16 -outline-offset-2!"
                     >
-                        <article className="group relative flex gap-3 py-4 pr-2 pl-4 hover:bg-accent/50 md:pl-6">
-                            <UnreadDot item={item} className="mt-1.5" />
-                            <div className="min-w-0 flex-1 space-y-1">
-                                <ItemMeta item={item} note={item.reason} />
-                                <ItemTitle item={item} />
-                                {item.summary && (
-                                    <p className="line-clamp-2 text-sm break-words text-muted-foreground">
-                                        {item.summary}
-                                    </p>
-                                )}
-                                <ReadHere
-                                    item={item}
-                                    query={{
-                                        list: 'digest',
-                                        period:
-                                            period === 'week'
-                                                ? period
-                                                : undefined,
-                                    }}
-                                />
-                            </div>
-                            <div className="flex shrink-0 flex-col">
-                                <SaveToggle item={item} />
-                                <ReadToggle item={item} />
-                            </div>
-                        </article>
+                        <ArticleRow
+                            item={item}
+                            note={item.reason}
+                            query={{
+                                list: 'digest',
+                                period: period === 'week' ? period : undefined,
+                            }}
+                        />
                     </li>
                 ))}
             </ul>
@@ -233,4 +196,6 @@ function NothingNew({ period }: { period: DigestPeriod }) {
 
 Digest.layout = {
     title: 'Digest',
+    hasBanner: true,
+    summary: 'A short selection from your feeds',
 };

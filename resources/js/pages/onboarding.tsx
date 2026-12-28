@@ -1,6 +1,6 @@
-import { Head, Link, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
-import AppLogoIcon from '@/components/app-logo-icon';
+import AppLogo from '@/components/app-logo';
 import InputError from '@/components/input-error';
 import { SkipLink } from '@/components/skip-link';
 import TextLink from '@/components/text-link';
@@ -14,7 +14,6 @@ import { create } from '@/routes/subscriptions';
 import type { Topic } from '@/types';
 
 export default function Onboarding({ topics }: { topics: Topic[] }) {
-    const { name } = usePage().props;
     const form = useForm<{ feeds: string[] }>({ feeds: [] });
     const chosen = new Set(form.data.feeds);
 
@@ -31,11 +30,8 @@ export default function Onboarding({ topics }: { topics: Topic[] }) {
         <>
             <Head title="Choose your first feeds" />
             <SkipLink />
-            <header className="mx-auto flex w-full max-w-feed items-center gap-2 px-4 py-4 font-semibold md:px-8">
-                <span className="flex size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                    <AppLogoIcon className="size-5 fill-current" />
-                </span>
-                {name}
+            <header className="mx-auto flex w-full max-w-feed items-center gap-2 px-4 py-4 md:px-8">
+                <AppLogo />
             </header>
             <main
                 id="main-content"

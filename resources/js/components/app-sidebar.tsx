@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { CircleCheck, Settings2, TriangleAlert } from 'lucide-react';
+import { Plus, Settings2, TriangleAlert } from 'lucide-react';
 import { useEffect } from 'react';
 import AppLogo from '@/components/app-logo';
 import { NavFeeds } from '@/components/nav-feeds';
@@ -18,7 +18,7 @@ import {
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { mainNavItems } from '@/lib/navigation';
 import { dashboard } from '@/routes';
-import { index as manageFeeds } from '@/routes/subscriptions';
+import { create, index as manageFeeds } from '@/routes/subscriptions';
 
 export function AppSidebar() {
     const { setOpenMobile } = useSidebar();
@@ -43,6 +43,20 @@ export function AppSidebar() {
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            tooltip={{ children: 'Add feed' }}
+                            className="h-9 justify-center bg-primary font-semibold text-primary-foreground hover:bg-primary-hover hover:text-primary-foreground active:bg-primary-hover active:text-primary-foreground"
+                        >
+                            <Link href={create()} prefetch>
+                                <Plus aria-hidden="true" />
+                                <span className="group-data-[collapsible=icon]:sr-only">
+                                    Add feed
+                                </span>
+                            </Link>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>
 
@@ -55,13 +69,16 @@ export function AppSidebar() {
                     />
                 </nav>
                 {sidebar && (
-                    <nav aria-label="Feeds">
+                    <nav
+                        aria-label="Feeds"
+                        className="border-t group-data-[collapsible=icon]:border-t-0"
+                    >
                         <NavFeeds sidebar={sidebar} />
                     </nav>
                 )}
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="border-t">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton
@@ -83,27 +100,17 @@ export function AppSidebar() {
                                 <Settings2 aria-hidden="true" />
                                 <span className="grid group-data-[collapsible=icon]:sr-only">
                                     <span>Manage feeds</span>
-                                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                        {problemCount > 0 ? (
-                                            <>
-                                                <TriangleAlert
-                                                    aria-hidden="true"
-                                                    className="size-3.5 text-warning"
-                                                />
-                                                {problemCount === 1
-                                                    ? '1 feed needs attention'
-                                                    : `${problemCount} feeds need attention`}
-                                            </>
-                                        ) : (
-                                            <>
-                                                <CircleCheck
-                                                    aria-hidden="true"
-                                                    className="size-3.5 text-success"
-                                                />
-                                                No feed problems
-                                            </>
-                                        )}
-                                    </span>
+                                    {problemCount > 0 && (
+                                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                            <TriangleAlert
+                                                aria-hidden="true"
+                                                className="size-3.5 text-warning"
+                                            />
+                                            {problemCount === 1
+                                                ? '1 feed needs attention'
+                                                : `${problemCount} feeds need attention`}
+                                        </span>
+                                    )}
                                 </span>
                             </Link>
                         </SidebarMenuButton>

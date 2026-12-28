@@ -15,8 +15,7 @@ export default function Discover({ topics }: { topics: Topic[] }) {
             <div className="mx-auto w-full max-w-page space-y-10 px-4 py-6 md:px-6">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                     <p className="max-w-content text-base text-muted-foreground">
-                        Sites worth following, by topic. If yours isn’t here,
-                        add it by its address.
+                        Looking for another site? Add it by its address.
                     </p>
                     <Button variant="outline" asChild>
                         <Link href={create()}>
@@ -147,4 +146,6 @@ function FollowButton({
 
 Discover.layout = {
     title: 'Discover',
+    hasBanner: true,
+    summary: 'Sites worth following, by topic',
 };

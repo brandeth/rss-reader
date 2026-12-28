@@ -16,8 +16,12 @@ export function selectRow(row: HTMLElement): void {
     row.scrollIntoView({ block: 'nearest' });
 }
 
+/** Rows can be on the screen and still be behind the bar above the list. */
 export function isOnScreen(row: HTMLElement): boolean {
     const { top } = row.getBoundingClientRect();
+    const start =
+        document.querySelector('[data-page-bar]')?.getBoundingClientRect()
+            .bottom ?? 0;
 
-    return top >= 0 && top < window.innerHeight;
+    return top >= Math.floor(start) && top < window.innerHeight;
 }

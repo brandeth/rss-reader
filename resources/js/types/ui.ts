@@ -7,6 +7,10 @@ export type AppLayoutProps = {
     children: ReactNode;
     breadcrumbs?: BreadcrumbItem[];
     title?: string;
+    /** A line below the title. */
+    summary?: ReactNode;
+    /** Show the title in a picture of the sea. */
+    hasBanner?: boolean;
     /** Shown instead of the title. The page then needs its own h1. */
     backTo?: BackLink;
 };

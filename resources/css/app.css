@@ -13,6 +13,7 @@
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
     --font-serif: 'Georgia', 'Charter', serif;
+    --font-display: 'Young Serif', 'Georgia', serif;
     --font-poster: 'League Gothic', 'Haettenschweiler', 'Impact', sans-serif;
     --font-park: 'National Park', var(--font-sans);
     --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
@@ -76,11 +77,13 @@
 
     --color-selected: var(--selected);
     --color-selected-foreground: var(--selected-foreground);
+    --color-notice: var(--notice);
 
     --color-success: var(--success);
     --color-warning: var(--warning);
     --color-unread: var(--unread);
     --color-signal: var(--signal);
+    --color-brand: var(--brand);
 
     --color-border: var(--border);
     --color-input: var(--input);
@@ -232,94 +235,98 @@
 }
 
 :root {
-    --background: #ffffff;
-    --foreground: #1a1d21;
+    --background: #fffcf6;
+    --foreground: #12302c;
     --card: #ffffff;
-    --card-foreground: #1a1d21;
-    --popover: #ffffff;
-    --popover-foreground: #1a1d21;
-    --primary: #2563eb;
-    --primary-foreground: #ffffff;
-    --secondary: #f1f3f5;
-    --secondary-foreground: #1a1d21;
-    --muted: #f1f3f5;
-    --muted-foreground: #57606a;
-    --accent: #f1f3f5;
-    --accent-foreground: #1a1d21;
+    --card-foreground: #12302c;
+    --popover: #fffdf9;
+    --popover-foreground: #12302c;
+    --primary: #07463f;
+    --primary-foreground: #fff8ec;
+    --secondary: #f5eddd;
+    --secondary-foreground: #12302c;
+    --muted: #f5eddd;
+    --muted-foreground: #465c58;
+    --accent: #f5eddd;
+    --accent-foreground: #12302c;
     --destructive: #dc2626;
     --destructive-foreground: #b91c1c;
-    --border: #e1e4e8;
-    --input: #868e96;
-    --ring: #2563eb;
+    --border: #e6dcc8;
+    --input: #857c6d;
+    --ring: #07463f;
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.75rem;
-    --sidebar: #f8f9fa;
-    --sidebar-foreground: #1a1d21;
-    --sidebar-primary: #2563eb;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #f1f3f5;
-    --sidebar-accent-foreground: #1a1d21;
-    --sidebar-border: #e1e4e8;
-    --sidebar-ring: #2563eb;
-    --primary-hover: #1d4ed8;
+    --sidebar: #eaf4f0;
+    --sidebar-foreground: #12302c;
+    --sidebar-primary: #07463f;
+    --sidebar-primary-foreground: #fff8ec;
+    --sidebar-accent: #d9ebe5;
+    --sidebar-accent-foreground: #12302c;
+    --sidebar-border: #cfe2db;
+    --sidebar-ring: #07463f;
+    --primary-hover: #0c5f55;
     --destructive-hover: #b91c1c;
-    --subtle-foreground: #656d76;
-    --selected: #eff6ff;
-    --selected-foreground: #1d4ed8;
-    --success: #15803d;
+    --subtle-foreground: #586461;
+    --selected: #bfe6dc;
+    --selected-foreground: #07463f;
+    --notice: #fdebd6;
+    --success: #166d37;
     --warning: #854d0e;
-    --unread: #2563eb;
+    --unread: #e4570f;
     --signal: #c2410c;
+    --brand: #07463f;
     --shadow-key: rgb(0 0 0 / 0.07);
     --shadow-ambient: rgb(0 0 0 / 0.05);
 }
 
 .dark {
     --background: #0d1117;
-    --foreground: #e6edf3;
-    --card: #161b22;
-    --card-foreground: #e6edf3;
-    --popover: #161b22;
-    --popover-foreground: #e6edf3;
-    --primary: #58a6ff;
+    --foreground: #ece9df;
+    --card: #151c23;
+    --card-foreground: #ece9df;
+    --popover: #151c23;
+    --popover-foreground: #ece9df;
+    --primary: #8fd6c8;
     --primary-foreground: #0d1117;
-    --secondary: #21262d;
-    --secondary-foreground: #e6edf3;
-    --muted: #21262d;
-    --muted-foreground: #9da7b3;
-    --accent: #21262d;
-    --accent-foreground: #e6edf3;
+    --secondary: #1f282f;
+    --secondary-foreground: #ece9df;
+    --muted: #1f282f;
+    --muted-foreground: #a9b4ba;
+    --accent: #1f282f;
+    --accent-foreground: #ece9df;
     --destructive: #da3633;
     --destructive-foreground: #ff8a82;
-    --border: #30363d;
-    --input: #6e7681;
-    --ring: #58a6ff;
+    --border: #2c373f;
+    --input: #707c85;
+    --ring: #8fd6c8;
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: #161b22;
-    --sidebar-foreground: #e6edf3;
-    --sidebar-primary: #2563eb;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #21262d;
-    --sidebar-accent-foreground: #e6edf3;
-    --sidebar-border: #30363d;
-    --sidebar-ring: #58a6ff;
-    --primary-hover: #79c0ff;
+    --sidebar: #131b21;
+    --sidebar-foreground: #ece9df;
+    --sidebar-primary: #8fd6c8;
+    --sidebar-primary-foreground: #0d1117;
+    --sidebar-accent: #1f2b32;
+    --sidebar-accent-foreground: #ece9df;
+    --sidebar-border: #2c373f;
+    --sidebar-ring: #8fd6c8;
+    --primary-hover: #b3e6db;
     --destructive-hover: #b62324;
-    --subtle-foreground: #8b949e;
-    --selected: #1a2332;
-    --selected-foreground: #58a6ff;
+    --subtle-foreground: #8f9aa1;
+    --selected: #173f3e;
+    --selected-foreground: #b5ebe0;
+    --notice: #2e2219;
     --success: #3fb950;
     --warning: #d29922;
-    --unread: #58a6ff;
+    --unread: #ff8a55;
     --signal: #ff9a62;
+    --brand: #8fd6c8;
     --shadow-key: rgb(0 0 0 / 0.4);
     --shadow-ambient: rgb(0 0 0 / 0.3);
 }
@@ -360,6 +367,7 @@
     --subtle-foreground: #2b3137;
     --selected: #dbe7ff;
     --selected-foreground: #062a78;
+    --notice: #fff1dc;
     --success: #0b5120;
     --warning: #5f3700;
     --unread: #0a3a9e;
@@ -399,6 +407,7 @@
     --subtle-foreground: #dbe1e8;
     --selected: #10305c;
     --selected-foreground: #cfe5ff;
+    --notice: #332100;
     --success: #7ee38c;
     --warning: #f5c451;
     --unread: #9ecbff;
@@ -406,27 +415,22 @@
 }
 
 /*
- * The landing page is a travel poster, in the colors of its scene by day and by night. High contrast keeps its own colors.
+ * The landing page is a travel poster, so it is closer to the colors of its scene by day and by night than the app. High contrast keeps its own colors.
  */
 :root:has(.landing):not(.dark, [data-contrast='high']) {
     --background: #fdf8ef;
     --foreground: #07463f;
     --popover: #fdf8ef;
-    --primary: #07463f;
-    --primary-foreground: #fff8ec;
-    --primary-hover: #0c5f55;
     --secondary: #f3ead9;
     --muted: #f3ead9;
     --muted-foreground: #3f5a56;
     --accent: #f3ead9;
     --accent-foreground: #07463f;
     --border: #e6dac3;
-    --input: #857c6d;
     --sidebar: #fbf5ea;
     --sidebar-accent: #f3ead9;
     --sidebar-border: #e6dac3;
     --subtle-foreground: #5f6670;
-    --ring: #07463f;
     --signal: #cb3d0b;
     background-color: var(--background);
 }
@@ -450,6 +454,13 @@
 }
 
 /*
+ * What gets the keyboard focus stops below the bar that stays at the top of a list.
+ */
+html:has([data-page-bar]) {
+    scroll-padding-top: 4.5rem;
+}
+
+/*
  * Large, narrow capitals. Wider fonts that readers choose need a smaller size to fit in the same place.
  */
 @utility poster-* {
@@ -459,6 +470,99 @@
     line-height: 0.95;
     letter-spacing: 0.012em;
     text-transform: uppercase;
+}
+
+/*
+ * Light sweeps over the lines of a heading once, when the page opens. By day it comes from the sun on the left, by night from the lighthouse on the right.
+ * This needs no script, so the heading never stays hidden. High contrast shows it right away.
+ */
+@utility sweep {
+    --sweep-angle: 90deg;
+    --sweep-from: 100%;
+    --sweep-to: 0%;
+    --sweep-glow-from: -55%;
+    --sweep-glow-to: 55%;
+    --sweep-light: #ffb347;
+    --sweep-glow: #ffb34780;
+    position: relative;
+    isolation: isolate;
+
+    .dark & {
+        --sweep-angle: 270deg;
+        --sweep-from: 0%;
+        --sweep-to: 100%;
+        --sweep-glow-from: 55%;
+        --sweep-glow-to: -55%;
+        --sweep-light: #fff3c4;
+        --sweep-glow: #ffe9a866;
+    }
+
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+        :root:not([data-contrast='high']) & {
+            &::before {
+                content: '';
+                position: absolute;
+                inset: 50% 0 auto;
+                z-index: -1;
+                height: 3em;
+                margin-top: -1.5em;
+                background: radial-gradient(
+                    1.1em 1.5em,
+                    var(--sweep-glow),
+                    transparent
+                );
+                opacity: 0;
+                animation: sweep-glow 1.43s cubic-bezier(0.45, 0.05, 0.4, 1);
+            }
+
+            & > span {
+                animation: sweep 1.3s cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+            }
+
+            & > span + span {
+                animation-delay: 0.13s;
+            }
+        }
+    }
+}
+
+/* The gradient ends in the color of the text, so nothing changes when the animation is over. */
+@keyframes sweep {
+    from,
+    to {
+        background-image: linear-gradient(
+            var(--sweep-angle),
+            currentColor 42%,
+            var(--sweep-light) 47% 50%,
+            transparent 57%
+        );
+        background-size: 240% 100%;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    from {
+        background-position: var(--sweep-from) 0;
+    }
+
+    to {
+        background-position: var(--sweep-to) 0;
+    }
+}
+
+@keyframes sweep-glow {
+    from {
+        translate: var(--sweep-glow-from);
+    }
+
+    20%,
+    75% {
+        opacity: 1;
+    }
+
+    to {
+        translate: var(--sweep-glow-to);
+    }
 }
 
 /*
@@ -478,6 +582,7 @@
 
 [data-font='lexend'] {
     --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
+    --font-display: var(--font-sans);
     --font-poster: var(--font-sans);
     --font-park: var(--font-sans);
     --poster-scale: 0.45;
