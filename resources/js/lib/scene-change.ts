@@ -1,14 +1,9 @@
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 
-/** How long the moving parts take to come to rest, before the sun sets or rises. */
-export const settleTime = 200;
+const changeTime = 1800;
 
-/** Together with the time to come to rest, the change takes 1.8 seconds. */
-const changeTime = 1600;
-
-/** Far enough down to be behind the hills. */
-const sunBelowHills = '0 224%';
-const moonBelowHills = '0 153%';
+/** Far enough down to be behind the hills, relative to the height of the scene. */
+const belowHills = '0 52.8%';
 
 /**
  * From day to night. From night to day is the same, backwards.
@@ -27,8 +22,8 @@ export const partKeyframes = {
             offset: 0,
             easing: 'cubic-bezier(0.5, 0, 0.8, 0.6)',
         },
-        { translate: sunBelowHills, scale: 1.18, offset: 0.52 },
-        { translate: sunBelowHills, scale: 1.18, offset: 1 },
+        { translate: belowHills, scale: 1.18, offset: 0.52 },
+        { translate: belowHills, scale: 1.18, offset: 1 },
     ],
     gulls: [
         {
@@ -37,17 +32,21 @@ export const partKeyframes = {
             offset: 0,
             easing: 'cubic-bezier(0.42, 0, 1, 1)',
         },
-        { translate: '-90% -70%', opacity: 0, offset: 0.42 },
-        { translate: '-90% -70%', opacity: 0, offset: 1 },
+        { translate: '-13% -14%', opacity: 0, offset: 0.42 },
+        { translate: '-13% -14%', opacity: 0, offset: 1 },
     ],
     dayClouds: fade(1, 0, 0.35, 0.73),
     nightClouds: fade(0, 1, 0.27, 0.73),
-    dayShore: fade(1, 1, 0, 1),
-    nightShore: fade(0, 1, 0.25, 0.77),
+    // Only after the night covers it.
+    dayShore: fade(1, 0, 0.8, 0.96),
+    // From front to back, so that nothing shows through what is in front of it.
+    nightLand: fade(0, 1, 0.22, 0.5),
+    nightBoatAndPines: fade(0, 1, 0.27, 0.56),
+    nightWater: fade(0, 1, 0.35, 0.68),
     moon: [
-        { translate: moonBelowHills, offset: 0 },
+        { translate: belowHills, offset: 0 },
         {
-            translate: moonBelowHills,
+            translate: belowHills,
             offset: 0.44,
             easing: 'cubic-bezier(0.15, 0.6, 0.3, 1)',
         },
@@ -215,7 +214,12 @@ export function createTimeline(
 
             return animation;
         });
-        animations[0].onfinish = onFinish;
+        animations[0].onfinish = () => {
+            // Someone may have turned the change around at the last moment.
+            if (animations === current) {
+                onFinish();
+            }
+        };
 
         return animations;
     };
@@ -224,65 +228,50 @@ export function createTimeline(
     root.dataset.sceneChanging = '';
 
     let direction: ResolvedAppearance = startsAt === 'light' ? 'dark' : 'light';
-    let animations = prepare(direction, 0);
-    const cancel = () => animations.forEach((animation) => animation.cancel());
+    let current = prepare(direction, 0);
+    const cancel = (animations: Animation[]) =>
+        animations.forEach((animation) => animation.cancel());
 
     return {
         goTo: (theme) => {
             if (theme !== direction) {
-                const elapsed = Number(animations[0].currentTime);
-                const turned = prepare(theme, changeTime - elapsed);
-                cancel();
-                animations = turned;
+                const previous = current;
+                const elapsed = Number(previous[0].currentTime);
                 direction = theme;
+                current = prepare(theme, changeTime - elapsed);
+                cancel(previous);
             }
 
-            // Playing a finished animation would start it again.
-            animations
+            current
                 .filter(({ playState }) => playState !== 'finished')
-                .forEach((animation) => animation.play());
+                .forEach((animation) => {
+                    // At the end, playing would start it again.
+                    if (Number(animation.currentTime) >= changeTime) {
+                        animation.finish();
+                    } else {
+                        animation.play();
+                    }
+                });
         },
         cancel: () => {
-            cancel();
+            cancel(current);
             delete root.dataset.sceneChanging;
         },
     };
 }
 
-/** Let images that came to rest move again, from where they are now. */
-export function resume(images: Iterable<HTMLElement>): void {
-    for (const animation of [...images].flatMap((image) =>
-        image.getAnimations(),
-    )) {
-        if (animation instanceof CSSAnimation) {
-            animation.currentTime = 0;
-        } else {
-            animation.cancel();
-        }
+/** Let images that were just added move along with the ones that are already there. */
+export function synchronize(scene: HTMLElement): void {
+    const animations = scene
+        .getAnimations({ subtree: true })
+        .filter((animation) => animation instanceof CSSAnimation);
+    const startTime = animations.find(
+        (animation) => animation.startTime !== null,
+    )?.startTime;
+
+    if (startTime) {
+        animations.forEach((animation) => {
+            animation.startTime = startTime;
+        });
     }
-}
-
-/** Bring moving images back to where they are in the still picture. */
-export function settle(images: Iterable<HTMLElement>): Promise<unknown> {
-    return Promise.all(
-        [...images].flatMap((image) => {
-            if (image.getAnimations().length === 0) {
-                return [];
-            }
-
-            const { translate, rotate, opacity } = getComputedStyle(image);
-
-            return image.animate(
-                [
-                    { translate, rotate, opacity },
-                    {
-                        translate: '0px 0px',
-                        rotate: '0deg',
-                        opacity: '1',
-                    },
-                ],
-                { duration: settleTime, easing: 'ease-out', fill: 'forwards' },
-            ).finished;
-        }),
-    );
 }

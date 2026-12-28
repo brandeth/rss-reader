@@ -1,8 +1,15 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+    useSyncExternalStore,
+} from 'react';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
 import { canMoveQuery, useSceneChange } from '@/hooks/use-scene-change';
-import { changingLayers, loadImages, scenes, view } from '@/lib/scene';
+import { loadParts, parts, stills, view } from '@/lib/scene';
+import { synchronize } from '@/lib/scene-change';
 import { cn } from '@/lib/utils';
 
 function subscribe(listener: () => void) {
@@ -18,25 +25,29 @@ function subscribe(listener: () => void) {
 export function HeroScene({ className }: { className?: string }) {
     const container = useRef<HTMLDivElement>(null);
     const { resolvedAppearance: theme } = useAppearance();
-    const { change, isPrepared } = useSceneChange(container);
-    const { wide, narrow } = scenes[theme];
+    const { isChanging, isPrepared } = useSceneChange(container);
+    const { wide, narrow } = stills[theme];
     const [loadedTheme, setLoadedTheme] = useState<ResolvedAppearance>();
     const canMove = useSyncExternalStore(
         subscribe,
         () => window.matchMedia(canMoveQuery).matches,
         () => false,
     );
-    const isLayered = change !== null || (canMove && loadedTheme === theme);
-    const isFading =
-        change?.phase === 'settling' || change?.phase === 'leaving';
-    const movingTheme = change?.phase === 'settling' ? change.from : theme;
+    const isLayered = isChanging || (canMove && loadedTheme === theme);
+    const hasBothThemes = isLayered && (isChanging || isPrepared);
+
+    useLayoutEffect(() => {
+        if (hasBothThemes) {
+            synchronize(container.current!);
+        }
+    }, [hasBothThemes]);
 
     useEffect(() => {
         let isCurrent = true;
 
         if (canMove) {
             // Without all of its parts, the scene stays a still picture.
-            void loadImages(scenes[theme].layers).then(
+            void loadParts(theme).then(
                 () => isCurrent && setLoadedTheme(theme),
                 () => {},
             );
@@ -52,7 +63,7 @@ export function HeroScene({ className }: { className?: string }) {
         <div
             ref={container}
             className={cn(
-                'relative isolate text-black scheme-light **:border-transparent',
+                'relative text-black scheme-light **:border-transparent',
                 className,
             )}
         >
@@ -72,56 +83,42 @@ export function HeroScene({ className }: { className?: string }) {
                     className={cn('h-auto w-full', isLayered && 'invisible')}
                 />
             </picture>
-            {isLayered && change?.phase !== 'playing' && (
+            {isChanging && (
                 <div
-                    className={cn(
-                        'absolute inset-0',
-                        (change?.phase === 'settling' ||
-                            change?.phase === 'finishing') &&
-                            'opacity-[0.001]',
-                        isFading &&
-                            'transition-opacity duration-150 ease-linear',
-                    )}
-                >
-                    {scenes[movingTheme].layers.map(({ name, src, style }) => (
-                        <img
-                            key={name}
-                            data-moving
-                            src={src}
-                            alt=""
-                            className="absolute max-w-none"
-                            style={style}
-                        />
-                    ))}
-                </div>
+                    data-part="glow"
+                    className="absolute inset-0 bg-[radial-gradient(60%_75%_at_12%_70%,#ff7a2fcc,#ff9a5266_45%,transparent_75%)]"
+                />
             )}
-            {(change || (isPrepared && isLayered)) && (
-                // Nearly invisible instead of hidden, so that the browser has drawn it before it is needed. It trades places with the moving parts in a short fade, because they never line up with it exactly. Adding the two together keeps the brightness the same on the way.
-                <div
-                    className={cn(
-                        'absolute inset-0',
-                        (!change || change.phase === 'leaving') &&
-                            'opacity-[0.001]',
-                        isFading &&
-                            'mix-blend-plus-lighter transition-opacity duration-150 ease-linear starting:opacity-[0.001]',
-                    )}
-                >
-                    <div
-                        data-part="glow"
-                        className="absolute inset-0 bg-[radial-gradient(60%_75%_at_12%_70%,#ff7a2fcc,#ff9a5266_45%,transparent_75%)]"
-                    />
-                    {changingLayers.map(({ part, name, src, style }) => (
-                        <img
+            {isLayered &&
+                parts
+                    .filter((part) => hasBothThemes || part.theme === theme)
+                    .map(({ part, theme: partTheme, name, src, style }) => (
+                        // Each image fades by itself, which is much faster than fading several of them as one.
+                        <div
                             key={name}
                             data-part={part}
-                            src={src}
-                            alt=""
-                            className="absolute max-w-none will-change-[translate,opacity]"
-                            style={style}
-                        />
+                            className={cn(
+                                'absolute inset-0',
+                                // The sun grows from its own center.
+                                part === 'sun' && 'origin-[10.8%_16%]',
+                                // Nearly invisible instead of hidden, so that the browser has drawn it before it is needed.
+                                !isChanging &&
+                                    partTheme !== theme &&
+                                    'opacity-[0.001]',
+                            )}
+                        >
+                            <img
+                                src={src}
+                                alt=""
+                                className={cn(
+                                    'absolute max-w-none',
+                                    // Each image gets its own layer ahead of time, so that nothing is drawn again when the change starts.
+                                    hasBothThemes && 'will-change-[translate]',
+                                )}
+                                style={style}
+                            />
+                        </div>
                     ))}
-                </div>
-            )}
         </div>
     );
 }

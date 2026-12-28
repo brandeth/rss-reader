@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { ResolvedAppearance } from '@/hooks/use-appearance';
 
 const images = import.meta.glob<string>('../../images/hero/**/*.svg', {
     eager: true,
@@ -45,6 +46,33 @@ function sway(seconds: number, turn: string) {
     return { ...drift(seconds, '0%', '0%', turn), transformOrigin: '50% 95%' };
 }
 
+function fade(name: string, seconds: number, delay = 0): CSSProperties {
+    return { animation: `${name} ${seconds}s ease-in-out ${delay}s infinite` };
+}
+
+const sky: Box = [0, 0, 1190, 310];
+
+/** The whole scene as one picture, for small screens and until its parts are loaded. */
+export const stills = {
+    light: {
+        wide: images['../../images/hero/day/scene-wide.svg'],
+        narrow: images['../../images/hero/day/scene-narrow.svg'],
+    },
+    dark: {
+        wide: images['../../images/hero/night/scene-wide.svg'],
+        narrow: images['../../images/hero/night/scene-narrow.svg'],
+    },
+};
+
+/** The parts of one scene that belong together share their keyframes. */
+function group<Part extends string>(
+    theme: ResolvedAppearance,
+    part: Part,
+    layers: ReturnType<typeof layer>[],
+) {
+    return layers.map((image) => ({ theme, part, ...image }));
+}
+
 function clouds(folder: 'day' | 'night') {
     return [
         layer(`${folder}/cloud-west`, [12, 99, 293, 87], drift(17, '7%')),
@@ -52,7 +80,7 @@ function clouds(folder: 'day' | 'night') {
     ];
 }
 
-function bay(folder: 'day' | 'night') {
+function water(folder: 'day' | 'night') {
     return [
         layer(`${folder}/water`, [0, 250, 1190, 370]),
         layer(`${folder}/ripples-far`, [159, 419, 522, 83], drift(5, '1.2%')),
@@ -60,6 +88,11 @@ function bay(folder: 'day' | 'night') {
         layer(`${folder}/ripples-near`, [152, 520, 843, 87], drift(7, '1.2%')),
         layer(`${folder}/glints`, [20, 410, 1080, 210], drift(5, '0.3%')),
         layer(`${folder}/boat-reflection`, [117, 426, 183, 70], drift(8, '4%')),
+    ];
+}
+
+function boatAndPines(folder: 'day' | 'night') {
+    return [
         layer(`${folder}/sailboat`, [161, 346, 111, 133], {
             ...drift(8, '6%', '-1%', '2.5deg'),
             transformOrigin: '50% 85%',
@@ -76,80 +109,54 @@ function bay(folder: 'day' | 'night') {
             sway(5.5, '0.9deg'),
         ),
         layer(`${folder}/pine-east`, [894, 102, 289, 283], sway(7, '0.7deg')),
-        layer(`${folder}/land`, [270, 0, 920, 620]),
     ];
 }
 
-function fade(name: string, seconds: number, delay = 0): CSSProperties {
-    return { animation: `${name} ${seconds}s ease-in-out ${delay}s infinite` };
+function land(folder: 'day' | 'night') {
+    return [layer(`${folder}/land`, [270, 0, 920, 620])];
 }
 
-const sky: Box = [0, 0, 1190, 310];
-
-/** The layers of each scene go from back to front. They leave the sky between the sun and the lighthouse free for text. */
-export const scenes = {
-    light: {
-        wide: images['../../images/hero/day/scene-wide.svg'],
-        narrow: images['../../images/hero/day/scene-narrow.svg'],
-        layers: [
-            layer('day/sun', [120, 24, 134, 134]),
-            ...clouds('day'),
-            layer(
-                'day/gull-2',
-                [430, 181, 151, 114],
-                drift(7, '-14%', '9%', '4deg'),
-            ),
-            layer(
-                'day/gull-3',
-                [376, 208, 138, 109],
-                drift(5, '12%', '8%', '5deg'),
-            ),
-            ...bay('day'),
-        ],
-    },
-    dark: {
-        wide: images['../../images/hero/night/scene-wide.svg'],
-        narrow: images['../../images/hero/night/scene-narrow.svg'],
-        layers: [
-            layer('night/stars', sky),
-            layer('night/stars-slow', sky, fade('scene-twinkle', 7)),
-            layer('night/stars-fast', sky, fade('scene-twinkle', 5, 1.5)),
-            layer('night/moon', [89, 3, 196, 196]),
-            ...clouds('night'),
-            layer('night/beam', [820, 20, 370, 160], fade('scene-dim', 6)),
-            ...bay('night'),
-            layer('night/lamp', [752, 3, 166, 166], fade('scene-dim', 6)),
-        ],
-    },
-};
-
-/** One picture of the land and the water, which is lighter to show than all of its moving parts. */
-function shore(folder: 'day' | 'night') {
-    return layer(`${folder}/shore`, [view.x, 0, view.width, view.height]);
-}
-
-function still(name: string, box: Box) {
-    return layer(name, box);
-}
-
-/** What is on screen while day turns into night, from back to front. The parts are named after their keyframes. */
-export const changingLayers = [
-    { part: 'stars', ...still('night/stars', sky) },
-    { part: 'stars', ...still('night/stars-slow', sky) },
-    { part: 'stars', ...still('night/stars-fast', sky) },
-    { part: 'sun', ...still('day/sun', [120, 24, 134, 134]) },
-    { part: 'moon', ...still('night/moon', [89, 3, 196, 196]) },
-    { part: 'dayClouds', ...still('day/cloud-west', [12, 99, 293, 87]) },
-    { part: 'dayClouds', ...still('day/cloud-low', [2, 197, 423, 86]) },
-    { part: 'nightClouds', ...still('night/cloud-west', [12, 99, 293, 87]) },
-    { part: 'nightClouds', ...still('night/cloud-low', [2, 197, 423, 86]) },
-    { part: 'gulls', ...still('day/gull-2', [430, 181, 151, 114]) },
-    { part: 'gulls', ...still('day/gull-3', [376, 208, 138, 109]) },
-    { part: 'beam', ...still('night/beam', [820, 20, 370, 160]) },
-    { part: 'dayShore', ...shore('day') },
-    { part: 'nightShore', ...shore('night') },
-    { part: 'lamp', ...still('night/lamp', [752, 3, 166, 166]) },
-] as const;
+/**
+ * The parts of both scenes, from back to front, named after their keyframes. They leave the sky between the sun and the lighthouse free for text.
+ * What is in both scenes has the same place and motion in each, so that one can turn into the other while it moves.
+ */
+export const parts = [
+    ...group('dark', 'stars', [
+        layer('night/stars', sky),
+        layer('night/stars-slow', sky, fade('scene-twinkle', 7)),
+        layer('night/stars-fast', sky, fade('scene-twinkle', 5, 1.5)),
+    ]),
+    ...group('light', 'sun', [layer('day/sun', [120, 24, 134, 134])]),
+    ...group('dark', 'moon', [layer('night/moon', [89, 3, 196, 196])]),
+    ...group('light', 'dayClouds', clouds('day')),
+    ...group('dark', 'nightClouds', clouds('night')),
+    ...group('light', 'gulls', [
+        layer(
+            'day/gull-2',
+            [430, 181, 151, 114],
+            drift(7, '-14%', '9%', '4deg'),
+        ),
+        layer(
+            'day/gull-3',
+            [376, 208, 138, 109],
+            drift(5, '12%', '8%', '5deg'),
+        ),
+    ]),
+    ...group('dark', 'beam', [
+        layer('night/beam', [820, 20, 370, 160], fade('scene-dim', 6)),
+    ]),
+    ...group('light', 'dayShore', [
+        ...water('day'),
+        ...boatAndPines('day'),
+        ...land('day'),
+    ]),
+    ...group('dark', 'nightWater', water('night')),
+    ...group('dark', 'nightBoatAndPines', boatAndPines('night')),
+    ...group('dark', 'nightLand', land('night')),
+    ...group('dark', 'lamp', [
+        layer('night/lamp', [752, 3, 166, 166], fade('scene-dim', 6)),
+    ]),
+];
 
 const loads = new Map<string, Promise<HTMLImageElement>>();
 
@@ -170,6 +177,11 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
     return loading;
 }
 
-export function loadImages(layers: readonly { src: string }[]) {
-    return Promise.all(layers.map(({ src }) => loadImage(src)));
+/** Resolves when all parts of a scene can be shown right away. */
+export function loadParts(theme: ResolvedAppearance) {
+    return Promise.all(
+        parts
+            .filter((part) => part.theme === theme)
+            .map(({ src }) => loadImage(src)),
+    );
 }
