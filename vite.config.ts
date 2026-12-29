@@ -30,6 +30,11 @@ export default defineConfig({
                 google('Young Serif', {
                     weights: [400],
                 }),
+                google('Source Serif 4', {
+                    weights: [600],
+                    styles: ['normal', 'italic'],
+                    preload: false,
+                }),
                 google('National Park', {
                     weights: [500, 600, 700],
                     preload: false,

@@ -14,6 +14,7 @@
         'Noto Color Emoji';
     --font-serif: 'Georgia', 'Charter', serif;
     --font-display: 'Young Serif', 'Georgia', serif;
+    --font-editorial: 'Source Serif 4', 'Georgia', serif;
     --font-poster: 'League Gothic', 'Haettenschweiler', 'Impact', sans-serif;
     --font-park: 'National Park', var(--font-sans);
     --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
@@ -415,35 +416,52 @@
 }
 
 /*
- * The landing page is a travel poster, so it is closer to the colors of its scene by day and by night than the app. High contrast keeps its own colors.
+ * The landing page uses the colors at the edges of its paintings, so that they blend in. High contrast keeps its own colors.
  */
 :root:has(.landing):not(.dark, [data-contrast='high']) {
-    --background: #fdf8ef;
-    --foreground: #07463f;
-    --popover: #fdf8ef;
-    --secondary: #f3ead9;
-    --muted: #f3ead9;
+    --background: #fdf1e1;
+    --foreground: #0b3b36;
+    --card: #fffaf2;
+    --card-foreground: #0b3b36;
+    --popover: #fffcf7;
+    --popover-foreground: #0b3b36;
+    --secondary: #f4e5d0;
+    --muted: #f4e5d0;
     --muted-foreground: #3f5a56;
-    --accent: #f3ead9;
-    --accent-foreground: #07463f;
-    --border: #e6dac3;
-    --sidebar: #fbf5ea;
-    --sidebar-accent: #f3ead9;
-    --sidebar-border: #e6dac3;
-    --subtle-foreground: #5f6670;
-    --signal: #cb3d0b;
+    --accent: #f4e5d0;
+    --accent-foreground: #0b3b36;
+    --border: #e3d3bb;
+    --sidebar: #deefe5;
+    --sidebar-accent: #cbe5d9;
+    --sidebar-border: #c3ddd1;
+    --subtle-foreground: #53605e;
+    --signal: #b93a0a;
     background-color: var(--background);
 }
 
 .dark:has(.landing):not([data-contrast='high']) {
+    --background: #07141c;
     --foreground: #f4eed9;
-    --primary: #f4eed9;
-    --primary-foreground: #12303f;
-    --primary-hover: #ffffff;
-    --muted-foreground: #b9c3cf;
+    --card: #0c1e28;
+    --card-foreground: #f4eed9;
+    --popover: #102733;
+    --popover-foreground: #f4eed9;
+    --primary: #84dfc2;
+    --primary-foreground: #07141c;
+    --primary-hover: #aaeed8;
+    --secondary: #16303c;
+    --muted: #16303c;
+    --muted-foreground: #b6c3ca;
+    --accent: #16303c;
     --accent-foreground: #f4eed9;
-    --ring: #f4eed9;
-    --signal: #ff8a55;
+    --border: #28434f;
+    --ring: #84dfc2;
+    --sidebar: #0b222b;
+    --sidebar-accent: #16303c;
+    --sidebar-border: #28434f;
+    --signal: #ff9a62;
+    --brand: #84dfc2;
+    background-color: var(--background);
 }
 
 /*
@@ -583,6 +601,7 @@ html:has([data-page-bar]) {
 [data-font='lexend'] {
     --font-sans: 'Lexend', ui-sans-serif, system-ui, sans-serif;
     --font-display: var(--font-sans);
+    --font-editorial: var(--font-sans);
     --font-poster: var(--font-sans);
     --font-park: var(--font-sans);
     --poster-scale: 0.45;
