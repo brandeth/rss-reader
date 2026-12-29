@@ -968,61 +968,128 @@ html:has([data-page-bar]) {
 }
 
 /*
- * The painting is 1536 by 1024 pixels. The sky is the part of it where the sun and the moon move, and its mask has the shape of the hills.
+ * The numbers are pixels of the painting. The sky is the part of it where the sun and the moon move, and its mask has the shape of the hills.
  */
-.landing-hero {
+.landing-horizon {
     isolation: isolate;
-    view-transition-name: landing-hero;
 
     .sky {
         position: absolute;
-        top: 0;
-        left: calc(540 / 1536 * 100%);
-        width: calc(640 / 1536 * 100%);
-        height: calc(480 / 1024 * 100%);
+        top: calc(var(--sky-top) / var(--height) * 100%);
+        left: calc(var(--sky-left) / var(--width) * 100%);
+        width: calc(var(--sky-width) / var(--width) * 100%);
+        height: calc(var(--sky-height) / var(--height) * 100%);
         mask-size: 100% 100%;
 
         > * {
             position: absolute;
+            top: calc((var(--top) - var(--sky-top)) / var(--sky-height) * 100%);
+            left: calc(
+                (var(--left) - var(--sky-left)) / var(--sky-width) * 100%
+            );
+            width: calc(var(--size) / var(--sky-width) * 100%);
             max-width: none;
+            aspect-ratio: 1;
         }
     }
 
-    .sun {
-        top: calc(243 / 480 * 100%);
-        left: calc(223.5 / 640 * 100%);
-        width: calc(180 / 640 * 100%);
+    &[data-scene='hero'] {
+        --width: 1536;
+        --height: 1024;
+        --sky-top: 0;
+        --sky-left: 540;
+        --sky-width: 640;
+        --sky-height: 480;
+        --dusk: 55.6% 40%;
+        view-transition-name: landing-hero;
+
+        .sun {
+            --top: 243;
+            --left: 763.5;
+            --size: 180;
+            --drop: 80%;
+        }
+
+        .moon {
+            --top: 144;
+            --left: 804;
+            --size: 104;
+            --drop: 228%;
+        }
+
+        .moonlight {
+            --top: -124;
+            --left: 536;
+            --size: 640;
+            --drop: 37%;
+            background:
+                radial-gradient(
+                    closest-side,
+                    rgb(232 217 173 / 0.38),
+                    rgb(232 217 173 / 0.25) 14%,
+                    rgb(232 217 173 / 0.1) 26%,
+                    rgb(232 217 173 / 0.03) 36%,
+                    transparent 46%
+                ),
+                radial-gradient(
+                    closest-side,
+                    rgb(127 155 176 / 0.42),
+                    rgb(127 155 176 / 0.33) 24%,
+                    rgb(127 155 176 / 0.2) 42%,
+                    rgb(127 155 176 / 0.1) 58%,
+                    rgb(127 155 176 / 0.04) 76%,
+                    transparent
+                );
+        }
     }
 
-    .moon {
-        top: calc(144 / 480 * 100%);
-        left: calc(264 / 640 * 100%);
-        width: calc(104 / 640 * 100%);
-    }
+    &[data-scene='sunset'] {
+        --width: 2172;
+        --height: 724;
+        --sky-top: 120;
+        --sky-left: 340;
+        --sky-width: 900;
+        --sky-height: 480;
+        --dusk: 36.3% 76%;
+        view-transition-name: landing-sunset;
 
-    .moonlight {
-        top: calc(-124 / 480 * 100%);
-        left: calc(-4 / 640 * 100%);
-        width: 100%;
-        aspect-ratio: 1;
-        background:
-            radial-gradient(
-                closest-side,
-                rgb(232 217 173 / 0.38),
-                rgb(232 217 173 / 0.25) 14%,
-                rgb(232 217 173 / 0.1) 26%,
-                rgb(232 217 173 / 0.03) 36%,
-                transparent 46%
-            ),
-            radial-gradient(
-                closest-side,
-                rgb(127 155 176 / 0.42),
-                rgb(127 155 176 / 0.33) 24%,
-                rgb(127 155 176 / 0.2) 42%,
-                rgb(127 155 176 / 0.1) 58%,
-                rgb(127 155 176 / 0.04) 76%,
-                transparent
-            );
+        .sun {
+            --top: 465;
+            --left: 683;
+            --size: 208;
+            --drop: 60%;
+        }
+
+        .moon {
+            --top: 486;
+            --left: 716;
+            --size: 148;
+            --drop: 74%;
+        }
+
+        .moonlight {
+            --top: 120;
+            --left: 350;
+            --size: 880;
+            --drop: 12.4%;
+            background:
+                radial-gradient(
+                    closest-side,
+                    rgb(255 176 102 / 0.34),
+                    rgb(255 176 102 / 0.26) 12%,
+                    rgb(255 176 102 / 0.12) 24%,
+                    rgb(255 176 102 / 0.03) 37%,
+                    transparent 48%
+                ),
+                radial-gradient(
+                    closest-side,
+                    rgb(255 176 102 / 0.34),
+                    rgb(255 176 102 / 0.26) 24%,
+                    rgb(255 176 102 / 0.12) 48%,
+                    rgb(255 176 102 / 0.03) 75%,
+                    transparent
+                );
+        }
     }
 
     .sun,
@@ -1037,19 +1104,14 @@ html:has([data-page-bar]) {
     .moon,
     .moonlight,
     .dark & .sun {
-        transform: translateY(80%);
+        transform: translateY(var(--drop));
         transition:
             transform var(--set) ease-in,
             opacity var(--set) ease-in;
     }
 
-    .moon {
-        transform: translateY(228%);
-    }
-
     .moonlight {
         opacity: 0;
-        transform: translateY(37%);
     }
 
     /* A warm glow over the horizon halfway through. One of the two is always out of sight, except during the change. */
@@ -1065,7 +1127,7 @@ html:has([data-page-bar]) {
             inset: 0;
             opacity: 0;
             background: radial-gradient(
-                ellipse 48% 46% at 55.6% 40%,
+                ellipse 48% 46% at var(--dusk),
                 #ff8a45,
                 #f0785a 35%,
                 rgb(196 92 128 / 0.6) 65%,
@@ -1087,7 +1149,7 @@ html:has([data-page-bar]) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :is(.landing-hero, .day-and-night, .sun-and-moon) :is(*, ::before) {
+    :is(.landing-horizon, .day-and-night, .sun-and-moon) :is(*, ::before) {
         transition: none !important;
     }
 }
@@ -1116,11 +1178,13 @@ html:has([data-page-bar]) {
 }
 
 ::view-transition-old(landing-hero),
+::view-transition-old(landing-sunset),
 ::view-transition-old(banner) {
     display: none;
 }
 
 :root::view-transition-new(landing-hero),
+:root::view-transition-new(landing-sunset),
 :root::view-transition-new(banner) {
     animation: none !important;
 }

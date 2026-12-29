@@ -2,21 +2,38 @@ import { landingUrl, themes } from '@/components/landing-picture';
 import { useMovingScenery } from '@/hooks/use-moving-scenery';
 import { cn } from '@/lib/utils';
 
-const size = { width: 1536, height: 1024 };
+const scenes = {
+    hero: { width: 1536, height: 1024, small: 960 },
+    sunset: { width: 2172, height: 724, small: 1200 },
+};
 const imageClass = 'absolute inset-0 size-full max-w-none object-cover';
 
 /**
- * The lighthouse at the top of the landing page. The sun and the moon are not in the paintings, so that they can set and rise behind the hills when the theme changes. High contrast leaves it out.
+ * A painting of the lighthouse and the sea. The sun and the moon are not in it, so that they can set and rise behind the hills when the theme changes. High contrast leaves it out.
  */
-export function LandingHero({ className }: { className?: string }) {
+export function LandingHorizon({
+    name,
+    sizes,
+    isFirst = false,
+    className,
+}: {
+    name: keyof typeof scenes;
+    sizes: string;
+    /** Whether people see it as soon as the page opens. */
+    isFirst?: boolean;
+    className?: string;
+}) {
     const canMove = useMovingScenery('(prefers-reduced-motion: no-preference)');
-    const sky = { maskImage: `url(${landingUrl('sky.webp')})` };
+    const { small, ...size } = scenes[name];
+    const loading = isFirst ? undefined : 'lazy';
+    const sky = { maskImage: `url(${landingUrl(`${name}-sky.webp`)})` };
 
     return (
         <div
             aria-hidden="true"
+            data-scene={name}
             className={cn(
-                'landing-hero day-and-night pointer-events-none select-none in-data-[contrast=high]:hidden forced-colors:hidden',
+                'landing-horizon day-and-night pointer-events-none select-none in-data-[contrast=high]:hidden forced-colors:hidden',
                 className,
             )}
         >
@@ -25,12 +42,12 @@ export function LandingHero({ className }: { className?: string }) {
                 <div key={theme} data-theme={theme}>
                     <img
                         loading="lazy"
-                        src={landingUrl(`${folder}/hero.webp`)}
-                        srcSet={`${landingUrl(`${folder}/hero-small.webp`)} 960w, ${landingUrl(`${folder}/hero.webp`)} 1536w`}
-                        sizes="(min-width: 48rem) 100vw, 165vw"
+                        src={landingUrl(`${folder}/${name}.webp`)}
+                        srcSet={`${landingUrl(`${folder}/${name}-small.webp`)} ${small}w, ${landingUrl(`${folder}/${name}.webp`)} ${size.width}w`}
+                        sizes={sizes}
                         {...size}
                         alt=""
-                        fetchPriority="high"
+                        fetchPriority={isFirst ? 'high' : undefined}
                         className={imageClass}
                     />
                 </div>
@@ -41,16 +58,14 @@ export function LandingHero({ className }: { className?: string }) {
             </div>
             <div className="sky" style={sky}>
                 <img
-                    src={landingUrl('day/sun.webp')}
-                    width={360}
-                    height={360}
+                    loading={loading}
+                    src={landingUrl(`day/${name}-sun.webp`)}
                     alt=""
                     className="sun"
                 />
                 <img
-                    src={landingUrl('night/moon.webp')}
-                    width={208}
-                    height={208}
+                    loading={loading}
+                    src={landingUrl(`night/${name}-moon.webp`)}
                     alt=""
                     className="moon"
                 />
@@ -60,7 +75,7 @@ export function LandingHero({ className }: { className?: string }) {
                     <img
                         loading="lazy"
                         src={landingUrl(
-                            `${folder}/hero-${canMove ? 'motion' : 'still'}.svg`,
+                            `${folder}/${name}-${canMove ? 'motion' : 'still'}.svg`,
                         )}
                         {...size}
                         alt=""

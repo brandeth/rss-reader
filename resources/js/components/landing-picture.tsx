@@ -14,7 +14,6 @@ export const themes = [
 
 const scenes = {
     nook: { width: 1254, height: 1254, small: 720 },
-    sunset: { width: 2172, height: 724, small: 1200 },
 };
 
 export function landingUrl(file: string): string {

@@ -3,7 +3,7 @@ import { ArrowRight, Compass, Minus, Plus, Rss } from 'lucide-react';
 import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
 import { AppWindow } from '@/components/app-window';
-import { LandingHero } from '@/components/landing-hero';
+import { LandingHorizon } from '@/components/landing-horizon';
 import { LandingPicture, LandingScene } from '@/components/landing-picture';
 import { SkipLink } from '@/components/skip-link';
 import { ThemeSwitch } from '@/components/theme-switch';
@@ -249,7 +249,12 @@ export default function Welcome() {
                                     )}
                                 </div>
                             </div>
-                            <LandingHero className="relative mt-2 -ml-[65%] aspect-3/2 w-[165%] md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full" />
+                            <LandingHorizon
+                                name="hero"
+                                sizes="(min-width: 48rem) 100vw, 165vw"
+                                isFirst
+                                className="relative mt-2 -ml-[65%] aspect-3/2 w-[165%] md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full"
+                            />
                             <div className="relative z-10 mx-auto max-w-6xl px-4 [view-transition-name:landing-window] max-md:mt-10 not-in-data-[contrast=high]:max-md:-mt-[34cqw] md:px-10">
                                 <AppWindow />
                             </div>
@@ -378,7 +383,7 @@ export default function Welcome() {
                     <section aria-labelledby="start" className="@container">
                         {/* As tall as the picture, with enough room below the text for the lighthouse on small screens. */}
                         <div className="relative overflow-hidden px-4 pt-10 text-center not-in-data-[contrast=high]:min-h-[max(33.4cqw,26rem)] in-data-[contrast=high]:pb-24 md:pt-[min(7cqw,8rem)]">
-                            <div className="relative z-10 flex flex-col items-center gap-7">
+                            <div className="relative z-10 flex flex-col items-center gap-7 [view-transition-name:landing-start]">
                                 <h2
                                     id="start"
                                     className={cn(headingClass, 'md:text-6xl')}
@@ -387,7 +392,7 @@ export default function Welcome() {
                                 </h2>
                                 <StartButton />
                             </div>
-                            <LandingScene
+                            <LandingHorizon
                                 name="sunset"
                                 sizes="(min-width: 60rem) 100vw, 60rem"
                                 className="absolute right-0 bottom-0 aspect-3/1 w-full min-w-240 mask-t-from-75%"
