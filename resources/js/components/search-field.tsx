@@ -9,6 +9,8 @@ export function SearchField({
     text,
     onChange,
     onSubmit,
+    maxLength = 100,
+    errorId,
     className,
 }: {
     ref?: Ref<HTMLInputElement>;
@@ -16,6 +18,9 @@ export function SearchField({
     text: string;
     onChange: (text: string) => void;
     onSubmit: () => void;
+    maxLength?: number;
+    /** The element that explains what is wrong with the text. */
+    errorId?: string;
     className?: string;
 }) {
     return (
@@ -36,10 +41,12 @@ export function SearchField({
                 type="search"
                 aria-label={label}
                 placeholder={label}
-                maxLength={100}
+                maxLength={maxLength}
+                aria-invalid={errorId ? true : undefined}
+                aria-describedby={errorId}
                 value={text}
                 onChange={(event) => onChange(event.target.value)}
-                className="pl-9"
+                className="pl-9 text-ellipsis"
             />
         </form>
     );

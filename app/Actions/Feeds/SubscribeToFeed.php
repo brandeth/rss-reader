@@ -2,7 +2,6 @@
 
 namespace App\Actions\Feeds;
 
-use App\Enums\FeedError;
 use App\Exceptions\FeedException;
 use App\Models\Feed;
 use App\Models\Subscription;
@@ -11,9 +10,7 @@ use App\Models\User;
 class SubscribeToFeed
 {
     public function __construct(
-        private DownloadFeed $download,
-        private ParseFeed $parse,
-        private FindFeedUrl $findFeedUrl,
+        private FindFeed $findFeed,
         private RefreshFeed $refresh,
         private NormalizeFeedUrl $normalizeUrl,
     ) {}
@@ -38,24 +35,9 @@ class SubscribeToFeed
      */
     private function read(string $url): Feed
     {
-        $download = $this->download->handle($url);
-
-        try {
-            $parsed = $this->parse->handle((string) $download->body, $download->contentType, $download->url);
-        } catch (FeedException $exception) {
-            $feedUrl = $this->findFeedUrl->handle((string) $download->body, $download->url);
-
-            if ($exception->error !== FeedError::NotAFeed || $feedUrl === null) {
-                throw $exception;
-            }
-
-            $url = $this->normalizeUrl->handle($feedUrl);
-            $download = $this->download->handle($url);
-            $parsed = $this->parse->handle((string) $download->body, $download->contentType, $download->url);
-        }
-
-        $feed = Feed::firstOrCreate(['url' => $download->movedTo ?? $url]);
-        $this->refresh->store($feed, $download, $parsed);
+        $found = $this->findFeed->handle($url);
+        $feed = Feed::firstOrCreate(['url' => $found->url]);
+        $this->refresh->store($feed, $found->download, $found->parsed);
 
         return $feed;
     }

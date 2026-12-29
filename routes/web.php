@@ -6,6 +6,7 @@ use App\Http\Controllers\DigestController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\FeedExportController;
 use App\Http\Controllers\FeedImportController;
+use App\Http\Controllers\FeedLookupController;
 use App\Http\Controllers\FeedRefreshController;
 use App\Http\Controllers\GuestSessionController;
 use App\Http\Controllers\HomeController;
@@ -33,6 +34,7 @@ Route::middleware(['auth', 'verified'])->whereNumber(['item', 'category', 'subsc
     Route::get('search', SearchController::class)->name('search');
     Route::get('discover', [DiscoverController::class, 'index'])->name('discover');
     Route::post('discover', [DiscoverController::class, 'store'])->middleware('throttle:60,1')->name('discover.store');
+    Route::post('discover/lookup', FeedLookupController::class)->middleware('throttle:20,1')->name('discover.lookup');
     Route::put('layout', [LayoutController::class, 'update'])->name('layout.update');
 
     Route::get('get-started', [OnboardingController::class, 'show'])->name('onboarding.show');

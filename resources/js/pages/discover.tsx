@@ -1,10 +1,9 @@
-import { Head, Link, router, useRemember } from '@inertiajs/react';
+import { Head, router, useHttp, useRemember } from '@inertiajs/react';
 import {
     BrainCircuit,
     Check,
     Code,
     Cpu,
-    ExternalLink,
     Layers,
     ListChecks,
     PenTool,
@@ -14,19 +13,22 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
-import { FeedTile } from '@/components/feed-tile';
+import { FeedIntro, SiteLink } from '@/components/feed-intro';
+import { FoundFeed } from '@/components/found-feed';
+import InputError from '@/components/input-error';
 import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { addressHost } from '@/lib/address';
 import { findSuggestedFeeds, followedUrls } from '@/lib/suggested-feeds';
 import type { TopicMatch } from '@/lib/suggested-feeds';
-import { store } from '@/routes/discover';
-import { create, show } from '@/routes/subscriptions';
+import { lookup, store } from '@/routes/discover';
 import type { SuggestedFeed, Topic } from '@/types';
 
 const ALL_TOPICS = 'all';
+const MAX_ADDRESS_LENGTH = 768;
 
 const topicIcons: Record<string, LucideIcon> = {
     Frontend: Code,
@@ -38,7 +40,13 @@ const topicIcons: Record<string, LucideIcon> = {
 
 export default function Discover({ topics }: { topics: Topic[] }) {
     const input = useRef<HTMLInputElement>(null);
-    const [text, setText] = useState('');
+    const search = useHttp<{ url: string }, { feed: SuggestedFeed }>({
+        url: '',
+    });
+    const text = search.data.url;
+    const host = addressHost(text);
+    const [found, setFound] = useState<SuggestedFeed | null>(null);
+    const [needsAddress, setNeedsAddress] = useState(false);
     // Someone who opens a feed and goes back continues with the same choices.
     const [{ topic, isHiding }, setChoices] = useRemember<{
         topic: string | null;
@@ -49,8 +57,18 @@ export default function Discover({ topics }: { topics: Topic[] }) {
         followedUrls(topics),
     );
 
-    const hidden = isHiding ? followedBefore : new Set<string>();
-    const matches = findSuggestedFeeds(topics, { text, topic, hidden });
+    // An address is looked for in every topic, including the feeds that are already followed.
+    const matches =
+        host === null
+            ? findSuggestedFeeds(topics, {
+                  text,
+                  topic,
+                  hidden: isHiding ? followedBefore : undefined,
+              })
+            : findSuggestedFeeds(topics, {
+                  text,
+                  hidden: new Set(found ? [found.url] : []),
+              });
     const count = matches.reduce((sum, match) => sum + match.feeds.length, 0);
 
     const setTopic = (value: string | null) =>
@@ -61,6 +79,49 @@ export default function Discover({ topics }: { topics: Topic[] }) {
         setChoices((choices) => ({ ...choices, isHiding: value }));
     };
 
+    const setText = (value: string) => {
+        search.cancel();
+        search.clearErrors();
+        search.setData('url', value);
+        setFound(null);
+        setNeedsAddress(false);
+    };
+
+    const findFeed = () => {
+        if (search.processing) {
+            return;
+        }
+
+        setFound(null);
+        search.clearErrors();
+
+        if (host === null) {
+            setNeedsAddress(true);
+            input.current?.focus();
+
+            return;
+        }
+
+        search
+            .post(lookup.url(), {
+                onSuccess: ({ feed }) => setFound(feed),
+                onHttpException: ({ status }) =>
+                    search.setError(
+                        'url',
+                        status === 429
+                            ? 'You looked for many feeds in a short time. Wait a minute, then try again.'
+                            : 'Something went wrong. Reload the page and try again.',
+                    ),
+                onNetworkError: () =>
+                    search.setError(
+                        'url',
+                        'Cove could not be reached. Check your connection and try again.',
+                    ),
+            })
+            // The callbacks above explain every problem, and a search that was cancelled needs no message.
+            .catch(() => {});
+    };
+
     return (
         <>
             <Head title="Discover" />
@@ -69,26 +130,49 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                     <div className="flex gap-3">
                         <SearchField
                             ref={input}
-                            label="Search suggested feeds"
+                            label="Search feeds or paste a website address"
                             text={text}
                             onChange={setText}
-                            onSubmit={() => {}}
+                            onSubmit={findFeed}
+                            maxLength={MAX_ADDRESS_LENGTH}
+                            errorId={
+                                search.errors.url ? 'search-message' : undefined
+                            }
                             className="min-w-0 flex-1 **:data-[slot=input]:h-11 **:data-[slot=input]:bg-card md:**:data-[slot=input]:text-base"
                         />
                         <Button
-                            asChild
-                            className="h-11 shrink-0 max-sm:w-11 max-sm:px-0! sm:px-5!"
+                            aria-disabled={search.processing}
+                            onClick={findFeed}
+                            className="h-11 shrink-0 px-5!"
                         >
-                            <Link href={create()}>
-                                <Plus
-                                    aria-hidden="true"
-                                    className="sm:hidden"
-                                />
-                                <span className="max-sm:sr-only">
-                                    Add by address
-                                </span>
-                            </Link>
+                            Find
+                            <span className="-ml-1 max-sm:sr-only"> feeds</span>
                         </Button>
+                    </div>
+                    <div
+                        id="search-message"
+                        role="status"
+                        className="text-sm text-muted-foreground empty:hidden"
+                    >
+                        {search.errors.url ? (
+                            <InputError message={search.errors.url} />
+                        ) : search.processing ? (
+                            <p className="flex items-center gap-2">
+                                <Spinner aria-hidden="true" />
+                                Looking for a feed at {host}…
+                            </p>
+                        ) : found ? (
+                            <p>Found “{found.title}”.</p>
+                        ) : needsAddress ? (
+                            <p>
+                                To find a feed that is not listed here, enter
+                                the address of its website, such as example.com.
+                            </p>
+                        ) : (
+                            host !== null && (
+                                <p>Ready to look for a feed at {host}.</p>
+                            )
+                        )}
                     </div>
                     <div className="flex flex-col gap-x-6 gap-y-3 xl:flex-row xl:items-center xl:justify-between">
                         <TopicSwitch
@@ -108,13 +192,24 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                 <p role="status" className="sr-only">
                     {count === 1 ? '1 feed shown' : `${count} feeds shown`}
                 </p>
+                {found && (
+                    <FoundFeed
+                        key={found.url}
+                        feed={found}
+                        topic={
+                            topics.find(({ feeds }) =>
+                                feeds.some(({ url }) => url === found.url),
+                            )?.name
+                        }
+                    />
+                )}
                 {count > 0 ? (
                     <div className="space-y-10 py-6">
                         {matches.map((match) => (
                             <TopicSection key={match.name} topic={match} />
                         ))}
                     </div>
-                ) : (
+                ) : host !== null ? null : (
                     <NothingFound
                         topics={topics}
                         topic={topic}
@@ -218,18 +313,17 @@ function NothingFound({
             description={
                 isInOtherTopic
                     ? 'There are matches in other topics.'
-                    : 'Only suggested feeds are searched. You can add any other site by its address.'
+                    : 'Only suggested feeds are searched. To add any other site, paste its address above.'
             }
         >
             <div className="flex flex-wrap justify-center gap-2">
-                {isInOtherTopic ? (
+                {isInOtherTopic && (
                     <Button onClick={onShowAllTopics}>Search all topics</Button>
-                ) : (
-                    <Button asChild>
-                        <Link href={create()}>Add by address</Link>
-                    </Button>
                 )}
-                <Button variant="outline" onClick={onClear}>
+                <Button
+                    variant={isInOtherTopic ? 'outline' : 'default'}
+                    onClick={onClear}
+                >
                     Clear search
                 </Button>
             </div>
@@ -279,46 +373,9 @@ function TopicSection({ topic }: { topic: TopicMatch }) {
 function FeedCard({ feed }: { feed: SuggestedFeed }) {
     return (
         <li className="flex flex-col rounded-lg border bg-card px-4 pt-4 pb-3">
-            <div className="flex flex-1 gap-4 pb-4">
-                <FeedTile
-                    key={feed.iconUrl}
-                    title={feed.title}
-                    url={feed.iconUrl}
-                />
-                <div className="min-w-0 space-y-0.5">
-                    <h3 className="text-base font-semibold break-words">
-                        {feed.subscriptionId === null ? (
-                            feed.title
-                        ) : (
-                            <Link
-                                href={show(feed.subscriptionId)}
-                                className="hover:underline"
-                            >
-                                {feed.title}
-                            </Link>
-                        )}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                        {feed.description}
-                    </p>
-                </div>
-            </div>
+            <FeedIntro feed={feed} />
             <div className="flex items-center justify-between gap-3 border-t pt-3">
-                <a
-                    href={feed.siteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex min-w-0 items-center gap-2 rounded-sm text-sm text-primary hover:underline pointer-coarse:min-h-11"
-                >
-                    <ExternalLink
-                        aria-hidden="true"
-                        className="size-4 shrink-0"
-                    />
-                    <span className="truncate">
-                        {new URL(feed.siteUrl).hostname.replace(/^www\./, '')}
-                    </span>
-                    <span className="sr-only"> (opens in new tab)</span>
-                </a>
+                <SiteLink url={feed.siteUrl} />
                 <FollowButton
                     feeds={feed.subscriptionId === null ? [feed] : []}
                     label="Follow"
