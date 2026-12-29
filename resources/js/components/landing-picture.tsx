@@ -109,7 +109,7 @@ export function LandingPicture({
     );
 }
 
-/** A small square picture that looks the same in both themes. */
+/** A tiny square picture that looks the same in both themes, like the icon of a site. */
 export function LandingThumbnail({ name }: { name: string }) {
     return (
         <img
@@ -118,7 +118,7 @@ export function LandingThumbnail({ name }: { name: string }) {
             width={144}
             height={144}
             alt=""
-            className="size-10 shrink-0 rounded-lg"
+            className="size-4 shrink-0 rounded-sm"
         />
     );
 }

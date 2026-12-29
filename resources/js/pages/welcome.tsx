@@ -208,7 +208,7 @@ export default function Welcome() {
                         {/* The picture starts behind the header, and lower when the text needs more sky. The window rises when the screen is too short to show it. */}
                         <section
                             aria-labelledby="intro"
-                            className="relative pb-16 [--head:5.25rem] [--sky:max(0rem,5.75rem-6.3cqw,25.5rem-33cqw)] md:pb-24 md:not-in-data-[contrast=high]:min-h-[calc(var(--sky)+64cqw-var(--head))]"
+                            className="relative pb-4 [--head:5.25rem] [--sky:max(0rem,5.75rem-6.3cqw,25.5rem-33cqw)] md:not-in-data-[contrast=high]:min-h-[calc(var(--sky)+64cqw-var(--head))]"
                         >
                             <div className="relative z-10 mx-auto max-w-page px-4 pt-6 md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8">
                                 <Eyebrow>
