@@ -7,18 +7,17 @@ const files = import.meta.glob<string>('../../images/landing/**/*', {
     query: '?url',
 });
 
-const themes = [
+export const themes = [
     { theme: 'light', folder: 'day', className: 'dark:hidden' },
     { theme: 'dark', folder: 'night', className: 'hidden dark:block' },
 ] as const;
 
 const scenes = {
-    hero: { width: 1536, height: 1024, small: 960 },
     nook: { width: 1254, height: 1254, small: 720 },
     sunset: { width: 2172, height: 724, small: 1200 },
 };
 
-function url(file: string): string {
+export function landingUrl(file: string): string {
     return files[`../../images/landing/${file}`];
 }
 
@@ -28,13 +27,10 @@ function url(file: string): string {
 export function LandingScene({
     name,
     sizes,
-    isFirst = false,
     className,
 }: {
     name: keyof typeof scenes;
     sizes: string;
-    /** Whether people see it as soon as the page opens. */
-    isFirst?: boolean;
     className?: string;
 }) {
     const canMove = useMovingScenery('(prefers-reduced-motion: no-preference)');
@@ -54,18 +50,17 @@ export function LandingScene({
                 <div key={theme} data-theme={theme} className={themeClass}>
                     <img
                         loading="lazy"
-                        src={url(`${folder}/${name}.webp`)}
-                        srcSet={`${url(`${folder}/${name}-small.webp`)} ${small}w, ${url(`${folder}/${name}.webp`)} ${width}w`}
+                        src={landingUrl(`${folder}/${name}.webp`)}
+                        srcSet={`${landingUrl(`${folder}/${name}-small.webp`)} ${small}w, ${landingUrl(`${folder}/${name}.webp`)} ${width}w`}
                         sizes={sizes}
                         width={width}
                         height={height}
                         alt=""
-                        fetchPriority={isFirst ? 'high' : undefined}
                         className={imageClass}
                     />
                     <img
                         loading="lazy"
-                        src={url(
+                        src={landingUrl(
                             `${folder}/${name}-${canMove ? 'motion' : 'still'}.svg`,
                         )}
                         width={width}
@@ -97,7 +92,7 @@ export function LandingPicture({
                 <div key={theme} data-theme={theme} className={themeClass}>
                     <img
                         loading="lazy"
-                        src={url(`${folder}/${name}.webp`)}
+                        src={landingUrl(`${folder}/${name}.webp`)}
                         width={width}
                         height={height}
                         alt=""
@@ -114,7 +109,7 @@ export function LandingThumbnail({ name }: { name: string }) {
     return (
         <img
             loading="lazy"
-            src={url(`${name}-thumb.webp`)}
+            src={landingUrl(`${name}-thumb.webp`)}
             width={144}
             height={144}
             alt=""

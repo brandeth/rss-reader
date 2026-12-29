@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { onAppearanceChange } from '@/hooks/use-appearance';
-import { fadePage, isReady } from '@/hooks/use-scene-change';
+import { fadePage, isReady, nextFrames } from '@/hooks/use-scene-change';
 
 /** The pictures of the other theme are hidden, so the browser has not loaded them yet. Only those near the screen are needed. */
 async function loadPictures(theme: ResolvedAppearance): Promise<void> {
@@ -22,6 +22,11 @@ async function loadPictures(theme: ResolvedAppearance): Promise<void> {
                 return image.decode();
             }),
     );
+
+    // From now on, these keep both themes on the page, so that one can fade into the other.
+    for (const picture of pictures) {
+        picture.closest('.day-and-night')?.setAttribute('data-ready', '');
+    }
 }
 
 /** Load the pictures as soon as someone is about to change the theme. */
@@ -46,6 +51,7 @@ export function useThemeFade(): void {
             } else if (!isWaiting) {
                 isWaiting = true;
                 await isReady(loadPictures(to));
+                await nextFrames();
                 isWaiting = false;
 
                 if (isMounted) {

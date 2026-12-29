@@ -3,6 +3,7 @@ import { ArrowRight, Compass, Minus, Plus, Rss } from 'lucide-react';
 import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
 import { AppWindow } from '@/components/app-window';
+import { LandingHero } from '@/components/landing-hero';
 import { LandingPicture, LandingScene } from '@/components/landing-picture';
 import { SkipLink } from '@/components/skip-link';
 import { ThemeSwitch } from '@/components/theme-switch';
@@ -149,7 +150,7 @@ export default function Welcome() {
                 {/* It sticks out of view, just above the screen, so it scrolls away with the page and slides in from there. */}
                 <header
                     className={cn(
-                        'sticky -top-24 z-40 -mb-px border-b border-transparent transition-[top,border-color] duration-300',
+                        'sticky -top-24 z-40 -mb-px border-b border-transparent transition-[top,border-color] duration-300 [view-transition-name:landing-header]',
                         header.visibility !== 'top' && 'bg-background',
                         header.visibility === 'shown' && 'top-0 border-border',
                         // In place before the browser looks for the focus, which would move the page otherwise.
@@ -210,7 +211,7 @@ export default function Welcome() {
                             aria-labelledby="intro"
                             className="relative pb-4 [--head:5.25rem] [--sky:max(0rem,5.75rem-6.3cqw,25.5rem-33cqw)] md:not-in-data-[contrast=high]:min-h-[calc(var(--sky)+64cqw-var(--head))]"
                         >
-                            <div className="relative z-10 mx-auto max-w-page px-4 pt-6 md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8">
+                            <div className="relative z-10 mx-auto max-w-page px-4 pt-6 [view-transition-name:landing-intro] md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8">
                                 <Eyebrow>
                                     <Rss
                                         aria-hidden="true"
@@ -248,13 +249,8 @@ export default function Welcome() {
                                     )}
                                 </div>
                             </div>
-                            <LandingScene
-                                name="hero"
-                                sizes="(min-width: 48rem) 100vw, 165vw"
-                                isFirst
-                                className="relative mt-2 -ml-[65%] aspect-3/2 w-[165%] md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full"
-                            />
-                            <div className="relative z-10 mx-auto max-w-6xl px-4 max-md:mt-10 not-in-data-[contrast=high]:max-md:-mt-[34cqw] md:px-10">
+                            <LandingHero className="relative mt-2 -ml-[65%] aspect-3/2 w-[165%] md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full" />
+                            <div className="relative z-10 mx-auto max-w-6xl px-4 [view-transition-name:landing-window] max-md:mt-10 not-in-data-[contrast=high]:max-md:-mt-[34cqw] md:px-10">
                                 <AppWindow />
                             </div>
                         </section>

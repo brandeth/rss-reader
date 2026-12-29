@@ -166,17 +166,17 @@ function Count({ value }: { value?: number }) {
 
 function Banner() {
     return (
-        <div className="relative isolate flex h-30 flex-col justify-center px-4 pb-4 in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 forced-colors:h-auto forced-colors:py-4">
-            <p className="font-display text-3xl leading-tight md:text-4xl md:leading-tight">
+        <div className="relative isolate flex h-30 flex-col justify-center overflow-hidden rounded-t-[calc(1rem-1px)] px-4 pb-4 [view-transition-name:banner] in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 lg:rounded-tl-none forced-colors:h-auto forced-colors:py-4">
+            <p className="font-display text-3xl leading-tight transition-colors duration-900 md:text-4xl md:leading-tight">
                 All Items
             </p>
-            <p className="text-sm md:text-base dark:text-foreground/85">
+            <p className="text-sm transition-colors duration-900 md:text-base dark:text-foreground/85">
                 12 unread · <span className="max-sm:hidden">Updated </span>2m
                 ago
             </p>
-            <div className="pointer-events-none absolute inset-0 -z-10 in-data-[contrast=high]:hidden forced-colors:hidden">
+            <div className="day-and-night pointer-events-none absolute inset-0 -z-10 in-data-[contrast=high]:hidden forced-colors:hidden">
                 {/* The styles choose the picture, because the server does not know the theme. */}
-                <div data-theme="light" className="dark:hidden">
+                <div data-theme="light">
                     <img
                         src={day}
                         alt=""
@@ -184,7 +184,7 @@ function Banner() {
                         className="h-30 w-full max-w-none"
                     />
                 </div>
-                <div data-theme="dark" className="hidden dark:block">
+                <div data-theme="dark">
                     <img
                         src={night}
                         alt=""
