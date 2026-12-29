@@ -52,6 +52,18 @@ test('guests see how long their session lasts and users do not', function () {
         ->assertInertia(fn (Assert $page) => $page->where('auth.guestLifetime', null));
 });
 
+test('a closed guest message stays closed for that guest only', function () {
+    $guest = User::factory()->guest()->create();
+
+    $this->actingAs($guest)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('auth.hasClosedGuestMessage', false));
+
+    $this->withUnencryptedCookie('closed_guest_message', (string) $guest->id)->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('auth.hasClosedGuestMessage', true));
+    $this->actingAs(User::factory()->guest()->create())->get(route('dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('auth.hasClosedGuestMessage', false));
+});
+
 test('opening the guest link does not create an account', function () {
     $this->get(route('guest.create'))->assertOk()->assertInertia(fn (Assert $page) => $page->component('guest'));
 
