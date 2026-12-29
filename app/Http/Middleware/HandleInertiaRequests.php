@@ -45,6 +45,9 @@ class HandleInertiaRequests extends Middleware
                 'guestLifetime' => $request->user()?->is_guest
                     ? CarbonInterval::minutes(config()->integer('session.lifetime'))->cascade()->forHumans()
                     : null,
+                // The browser stores who closed the message, so that the next guest still sees it.
+                'hasClosedGuestMessage' => $request->user() !== null
+                    && $request->cookie('closed_guest_message') === (string) $request->user()->id,
             ],
             'sidebar' => fn () => $request->user() ? app(BuildSidebar::class)->handle($request->user()) : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',

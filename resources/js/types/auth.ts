@@ -20,6 +20,7 @@ export type Auth = {
     user: User;
     /** How long a guest session lasts without activity. Empty for everyone who is not a guest. */
     guestLifetime: string | null;
+    hasClosedGuestMessage: boolean;
 };
 
 export type Passkey = {

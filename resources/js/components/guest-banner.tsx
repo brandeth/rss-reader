@@ -4,7 +4,7 @@ import { useSyncExternalStore } from 'react';
 import { Button } from '@/components/ui/button';
 import { register } from '@/routes';
 
-const storageKey = 'guest-banner-dismissed';
+const cookieName = 'closed_guest_message';
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void): () => void {
@@ -13,8 +13,13 @@ function subscribe(listener: () => void): () => void {
     return () => listeners.delete(listener);
 }
 
+function isDismissedBy(guestId: number): boolean {
+    return document.cookie.split('; ').includes(`${cookieName}=${guestId}`);
+}
+
 function dismiss(guestId: number): void {
-    sessionStorage.setItem(storageKey, String(guestId));
+    // The server reads this cookie, so that the message is not on the page after a refresh.
+    document.cookie = `${cookieName}=${guestId};path=/;SameSite=Lax`;
     listeners.forEach((listener) => listener());
 
     // The button is gone, so keyboard users continue at the start of the page.
@@ -25,11 +30,11 @@ function dismiss(guestId: number): void {
  * Tell guests what signing up is for. It stays away for the rest of the session once it is dismissed.
  */
 export function GuestBanner() {
-    const { user, guestLifetime } = usePage().props.auth;
+    const { user, guestLifetime, hasClosedGuestMessage } = usePage().props.auth;
     const isDismissed = useSyncExternalStore(
         subscribe,
-        () => sessionStorage.getItem(storageKey) === String(user.id),
-        () => false,
+        () => isDismissedBy(user.id),
+        () => hasClosedGuestMessage,
     );
 
     if (!guestLifetime || isDismissed) {
