@@ -1,23 +1,11 @@
-import {
-    useEffect,
-    useLayoutEffect,
-    useRef,
-    useState,
-    useSyncExternalStore,
-} from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { useAppearance } from '@/hooks/use-appearance';
+import { useMovingScenery } from '@/hooks/use-moving-scenery';
 import { canMoveQuery, useSceneChange } from '@/hooks/use-scene-change';
 import { loadParts, parts, stills, view } from '@/lib/scene';
 import { synchronize } from '@/lib/scene-change';
 import { cn } from '@/lib/utils';
-
-function subscribe(listener: () => void) {
-    const query = window.matchMedia(canMoveQuery);
-    query.addEventListener('change', listener);
-
-    return () => query.removeEventListener('change', listener);
-}
 
 /**
  * A lighthouse by the sea, by day in the light theme and by night in the dark one.
@@ -27,11 +15,7 @@ export function HeroScene({ className }: { className?: string }) {
     const { resolvedAppearance: theme } = useAppearance();
     const { isChanging, isPrepared } = useSceneChange(container);
     const [loadedTheme, setLoadedTheme] = useState<ResolvedAppearance>();
-    const canMove = useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia(canMoveQuery).matches,
-        () => false,
-    );
+    const canMove = useMovingScenery(canMoveQuery);
     const isLayered = isChanging || (canMove && loadedTheme === theme);
     const hasBothThemes = isLayered && (isChanging || isPrepared);
 

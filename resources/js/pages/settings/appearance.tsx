@@ -3,6 +3,7 @@ import AppearanceTabs from '@/components/appearance-tabs';
 import {
     ContrastControl,
     ReadingControls,
+    SceneryControl,
 } from '@/components/display-controls';
 import Heading from '@/components/heading';
 import TextLink from '@/components/text-link';
@@ -22,6 +23,7 @@ export default function Appearance() {
                 />
                 <AppearanceTabs />
                 <ContrastControl />
+                <SceneryControl />
             </div>
 
             <div className="space-y-6">

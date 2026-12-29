@@ -20,6 +20,14 @@ const controls: { [Name in keyof DisplaySettings]: Control<Name> } = {
         ],
         help: 'High contrast works with the light and the dark theme.',
     },
+    scenery: {
+        legend: 'Moving scenery',
+        options: [
+            { value: 'device', label: 'Same as device' },
+            { value: 'still', label: 'Off' },
+        ],
+        help: 'Small movements in the pictures of the sea. They are always off when your device asks for reduced motion.',
+    },
     font: {
         legend: 'Font',
         options: [
@@ -99,6 +107,10 @@ function Choice<Name extends keyof typeof displayOptions>({
 
 export function ContrastControl() {
     return <Choice name="contrast" />;
+}
+
+export function SceneryControl() {
+    return <Choice name="scenery" />;
 }
 
 /**

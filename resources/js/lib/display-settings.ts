@@ -3,6 +3,7 @@
  */
 export const displayOptions = {
     contrast: ['device', 'standard', 'high'],
+    scenery: ['device', 'still'],
     font: ['serif', 'sans', 'lexend'],
     textSize: ['standard', 'small', 'large', 'larger'],
     lineSpacing: ['standard', 'wide', 'wider'],
@@ -17,6 +18,7 @@ export type DisplaySettings = {
 
 export const defaultDisplaySettings: DisplaySettings = {
     contrast: 'device',
+    scenery: 'device',
     font: 'serif',
     textSize: 'standard',
     lineSpacing: 'standard',

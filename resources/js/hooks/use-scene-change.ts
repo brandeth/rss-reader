@@ -53,7 +53,8 @@ export function prepareSceneChange(): void {
     );
 }
 
-function isReady(loading: Promise<unknown>): Promise<boolean> {
+/** Wait for what a change of the theme needs, but never for long. */
+export function isReady(loading: Promise<unknown>): Promise<boolean> {
     return Promise.race([
         loading.then(
             () => true,
@@ -67,13 +68,13 @@ function wait(milliseconds: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-function nextFrames(): Promise<void> {
+export function nextFrames(): Promise<void> {
     return new Promise((resolve) =>
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
     );
 }
 
-function fadePage(apply: () => void): void {
+export function fadePage(apply: () => void): void {
     if ('startViewTransition' in document) {
         document.startViewTransition(() => flushSync(apply));
     } else {

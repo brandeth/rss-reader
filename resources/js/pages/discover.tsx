@@ -126,7 +126,7 @@ export default function Discover({ topics }: { topics: Topic[] }) {
         <>
             <Head title="Discover" />
             <div className="flex w-full max-w-page flex-1 flex-col px-4 md:px-6">
-                <div className="flex flex-col gap-4 border-b pt-6 pb-5">
+                <div className="flex flex-col gap-4 border-b pt-6 pb-5 md:gap-3 md:py-4">
                     <div className="flex gap-3">
                         <SearchField
                             ref={input}
@@ -204,7 +204,7 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                     />
                 )}
                 {count > 0 ? (
-                    <div className="space-y-10 py-6">
+                    <div className="space-y-10 py-6 md:space-y-8 md:py-5">
                         {matches.map((match) => (
                             <TopicSection key={match.name} topic={match} />
                         ))}
@@ -337,7 +337,7 @@ function TopicSection({ topic }: { topic: TopicMatch }) {
 
     return (
         <section aria-label={topic.name}>
-            <div className="flex items-center justify-between gap-4 pb-4">
+            <div className="flex items-center justify-between gap-4 pb-4 md:pb-3">
                 <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
                     <h2 className="font-display text-2xl">{topic.name}</h2>
                     <p className="text-sm text-muted-foreground">

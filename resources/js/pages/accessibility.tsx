@@ -2,7 +2,7 @@ import { Head, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AppearanceTabs from '@/components/appearance-tabs';
 import AppLogo from '@/components/app-logo';
-import { ContrastControl } from '@/components/display-controls';
+import { ContrastControl, SceneryControl } from '@/components/display-controls';
 import { SkipLink } from '@/components/skip-link';
 import TextLink from '@/components/text-link';
 import { Button } from '@/components/ui/button';
@@ -87,6 +87,7 @@ export default function Accessibility() {
                 <Section title="Adjust this page">
                     <AppearanceTabs />
                     <ContrastControl />
+                    <SceneryControl />
                     {auth.user && (
                         <p>
                             <TextLink href={editAppearance()}>
