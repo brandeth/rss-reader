@@ -204,6 +204,12 @@ export type SuggestedFeed = {
     subscriptionId: number | null;
 };
 
+export type Headline = {
+    title: string;
+    url: string | null;
+    date: string | null;
+};
+
 export type Topic = {
     name: string;
     feeds: SuggestedFeed[];

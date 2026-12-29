@@ -13,7 +13,8 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
-import { FeedIntro, SiteLink } from '@/components/feed-intro';
+import { FeedHeadlines } from '@/components/feed-headlines';
+import { FeedIntro } from '@/components/feed-intro';
 import { FoundFeed } from '@/components/found-feed';
 import InputError from '@/components/input-error';
 import { SearchField } from '@/components/search-field';
@@ -371,17 +372,21 @@ function TopicSection({ topic }: { topic: TopicMatch }) {
 }
 
 function FeedCard({ feed }: { feed: SuggestedFeed }) {
+    const followButton = (
+        <FollowButton
+            feeds={feed.subscriptionId === null ? [feed] : []}
+            label="Follow"
+            followedLabel="Following"
+            description={feed.title}
+        />
+    );
+
     return (
         <li className="flex flex-col rounded-lg border bg-card px-4 pt-4 pb-3">
             <FeedIntro feed={feed} />
             <div className="flex items-center justify-between gap-3 border-t pt-3">
-                <SiteLink url={feed.siteUrl} />
-                <FollowButton
-                    feeds={feed.subscriptionId === null ? [feed] : []}
-                    label="Follow"
-                    followedLabel="Following"
-                    description={feed.title}
-                />
+                <FeedHeadlines feed={feed}>{followButton}</FeedHeadlines>
+                {followButton}
             </div>
         </li>
     );
