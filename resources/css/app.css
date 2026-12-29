@@ -649,44 +649,98 @@ html:has([data-page-bar]) {
 }
 
 /*
- * The night picture behind page titles. Each of its layers says what moves, how far and how long. Moving whole layers is cheap, because the browser does not have to draw them again. Every movement starts from the still picture and returns to it.
+ * The pictures behind page titles, by day and by night. Each of their layers says what moves, how far and how long. Moving whole layers is cheap, because the browser does not have to draw them again. Every movement starts from the still picture and returns to it.
  */
-.night-scene {
+.banner-scene {
     svg {
         position: absolute;
         inset: 0;
     }
 
     .drift {
-        animation: night-drift var(--seconds) infinite;
+        animation: banner-drift var(--seconds) infinite;
     }
 
     .sway {
         transform-origin: 0 var(--roots);
-        animation: night-sway var(--seconds) infinite;
+        animation: banner-sway var(--seconds) infinite;
     }
 
     .fade {
-        animation: night-fade var(--seconds) ease-in-out var(--delay) infinite;
+        animation: banner-fade var(--seconds) ease-in-out var(--delay) infinite;
     }
 
     .fade.drift {
         animation:
-            night-fade var(--seconds) ease-in-out var(--delay) infinite,
-            night-drift calc(var(--seconds) * 1.3) infinite;
+            banner-fade var(--seconds) ease-in-out var(--delay) infinite,
+            banner-drift calc(var(--seconds) * 1.3) infinite;
     }
 
     .boat {
         transform-origin: 64% 96px;
-        animation: night-bob 7s ease-in-out infinite;
+        animation: banner-bob 7s ease-in-out infinite;
     }
 
-    &[data-paused] * {
+    .glide {
+        animation: banner-glide 38s ease-in-out infinite;
+    }
+
+    [data-paused] * {
         animation-play-state: paused !important;
+    }
+
+    /* The two scenes have the same shapes, so when the night fades in over the day, only the light seems to change. */
+    [data-scene] {
+        position: absolute;
+        inset: 0;
+    }
+
+    [data-scene='dark'] {
+        visibility: hidden;
+        opacity: 0;
+        transition:
+            opacity 0.7s ease-in-out,
+            visibility 0s 0.7s;
+    }
+
+    .set,
+    .rise {
+        transition: transform 0.7s ease-in-out;
+    }
+
+    .rise {
+        transform: translateY(18px);
+    }
+
+    .dark & {
+        [data-scene='light'] {
+            visibility: hidden;
+            transition: visibility 0s 0.7s;
+        }
+
+        [data-scene='dark'] {
+            visibility: visible;
+            opacity: 1;
+            transition: opacity 0.7s ease-in-out;
+        }
+
+        .set {
+            transform: translateY(46px);
+        }
+
+        .rise {
+            transform: none;
+        }
+    }
+
+    /* Nobody needs the other scene before a change. */
+    html:not(.dark) &:not([data-ready]) [data-scene='dark'],
+    .dark &:not([data-ready]) [data-scene='light'] {
+        display: none;
     }
 }
 
-@keyframes night-drift {
+@keyframes banner-drift {
     0% {
         animation-timing-function: ease-out;
     }
@@ -702,7 +756,7 @@ html:has([data-page-bar]) {
     }
 }
 
-@keyframes night-sway {
+@keyframes banner-sway {
     0% {
         animation-timing-function: ease-out;
     }
@@ -719,7 +773,7 @@ html:has([data-page-bar]) {
 }
 
 /* The boat tilts a little after it rises. This has to be one transform, because separate ones make the browser draw every frame. */
-@keyframes night-bob {
+@keyframes banner-bob {
     20% {
         transform: translateY(-0.8px) rotate(0.2deg);
     }
@@ -737,7 +791,21 @@ html:has([data-page-bar]) {
     }
 }
 
-@keyframes night-fade {
+@keyframes banner-glide {
+    25% {
+        transform: translate(9px, -2px);
+    }
+
+    50% {
+        transform: translate(16px, 1px);
+    }
+
+    75% {
+        transform: translate(7px, 2px);
+    }
+}
+
+@keyframes banner-fade {
     50% {
         opacity: var(--low);
     }
@@ -750,6 +818,23 @@ html:has([data-page-bar]) {
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation-duration: 0.3s;
+}
+
+/* The banner fades by itself. The rest of the page keeps pace with it. */
+:root:has(.banner-scene) {
+    &::view-transition-old(root),
+    &::view-transition-new(root) {
+        animation-duration: 0.7s;
+        animation-timing-function: ease-in-out;
+    }
+}
+
+::view-transition-old(banner) {
+    display: none;
+}
+
+::view-transition-new(banner) {
+    animation: none;
 }
 
 @layer base {
