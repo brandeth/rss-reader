@@ -4,12 +4,12 @@ import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 
 /**
- * Shows a sun or a moon, unless something else on the page already does.
+ * Shows a sun or a moon, unless it gets another picture.
  */
 export function ThemeSwitch({
-    hasIcon = true,
+    children,
     ...props
-}: ComponentProps<typeof Button> & { hasIcon?: boolean }) {
+}: ComponentProps<typeof Button>) {
     const { resolvedAppearance, updateAppearance } = useAppearance();
     const next = resolvedAppearance === 'dark' ? 'light' : 'dark';
     const label = `Switch to ${next} theme`;
@@ -25,7 +25,7 @@ export function ThemeSwitch({
             {...props}
         >
             {/* The styles choose the icon, because the server does not know the theme. */}
-            {hasIcon && (
+            {children ?? (
                 <>
                     <Moon aria-hidden="true" className="size-5 dark:hidden" />
                     <Sun

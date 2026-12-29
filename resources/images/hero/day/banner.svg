@@ -89,7 +89,7 @@
 <rect width="1920" height="120" fill="url(#day-sky)"/>
 </svg>
 </svg>
-<svg width="100%" height="120" class="set">
+<svg width="100%" height="120">
 <g class="sun"><svg x="77%" overflow="visible">
 <circle cy="32" r="91" fill="url(#day-glimmer)" opacity=".62"/><circle cy="32" r="17.5" fill="url(#day-dawn)"/>
 </svg></g>

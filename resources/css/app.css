@@ -703,15 +703,6 @@ html:has([data-page-bar]) {
             visibility 0s 0.7s;
     }
 
-    .set,
-    .rise {
-        transition: transform 0.7s ease-in-out;
-    }
-
-    .rise {
-        transform: translateY(18px);
-    }
-
     .dark & {
         [data-scene='light'] {
             visibility: hidden;
@@ -722,14 +713,6 @@ html:has([data-page-bar]) {
             visibility: visible;
             opacity: 1;
             transition: opacity 0.7s ease-in-out;
-        }
-
-        .set {
-            transform: translateY(46px);
-        }
-
-        .rise {
-            transform: none;
         }
     }
 

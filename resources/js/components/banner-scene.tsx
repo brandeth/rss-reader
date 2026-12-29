@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import day from '../../images/hero/day/banner.svg';
 import night from '../../images/hero/night/banner.svg';
+import { SunAndMoon } from '@/components/sun-and-moon';
 import { ThemeSwitch } from '@/components/theme-switch';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { onAppearanceChange, useAppearance } from '@/hooks/use-appearance';
@@ -152,11 +153,12 @@ export function BannerScene() {
             <div className="@container pointer-events-none absolute inset-x-0 top-0 h-30 in-data-[contrast=high]:hidden forced-colors:hidden">
                 {/* The places of the sun and the moon in the drawings. */}
                 <ThemeSwitch
-                    hasIcon={false}
                     onPointerEnter={prepareAhead}
                     onFocus={prepareAhead}
-                    className="pointer-events-auto absolute top-8 left-[77%] size-11 -translate-1/2 rounded-full ring-foreground/40 hover:bg-transparent hover:ring-2 @max-[850px]:top-7 @max-[850px]:left-[74%] @max-[670px]:top-6 @max-[670px]:left-[76%] @max-[570px]:left-[77%] @max-[380px]:left-[80%] dark:hover:bg-transparent"
-                />
+                    className="group pointer-events-auto absolute top-8 left-[77%] size-11 -translate-1/2 cursor-pointer rounded-full hover:bg-transparent hover:outline-none! @max-[850px]:top-7 @max-[850px]:left-[74%] @max-[670px]:top-[25px] @max-[670px]:left-[76%] @max-[570px]:top-6 @max-[570px]:left-[77%] @max-[380px]:top-[23px] @max-[380px]:left-[80%] dark:hover:bg-transparent"
+                >
+                    <SunAndMoon className="@max-[850px]:scale-87 @max-[670px]:scale-80 @max-[570px]:scale-77 @max-[380px]:scale-69" />
+                </ThemeSwitch>
             </div>
         </>
     );
