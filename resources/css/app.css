@@ -816,6 +816,15 @@ a[aria-current='page'],
     box-shadow: inset 3px 0 0 currentColor;
 }
 
+/* The sidebar has bold text instead of the line, except in high contrast. */
+[data-sidebar='sidebar'] a[aria-current='page'] {
+    font-weight: 600;
+
+    :root:not([data-contrast='high']) & {
+        box-shadow: none;
+    }
+}
+
 a[aria-current='true'],
 [role='radio'][aria-checked='true'],
 [aria-pressed='true'] {

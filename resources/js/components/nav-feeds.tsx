@@ -60,7 +60,9 @@ function CategoryItem({
                             prefetch
                             aria-current={isActive ? 'page' : undefined}
                         >
-                            <span className="truncate font-medium">{name}</span>
+                            <span className="truncate font-medium in-aria-[current=page]:font-semibold">
+                                {name}
+                            </span>
                             <NavCount count={group.unreadCount} />
                         </Link>
                     </SidebarMenuButton>
