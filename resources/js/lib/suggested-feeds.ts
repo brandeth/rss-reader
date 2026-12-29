@@ -1,3 +1,4 @@
+import { addressHost } from '@/lib/address';
 import { simplify } from '@/lib/commands';
 import type { SuggestedFeed, Topic } from '@/types';
 
@@ -7,7 +8,8 @@ export type TopicMatch = Topic & {
 };
 
 /**
- * Get the topics with the feeds that contain every word of a search. Topics without any are left out.
+ * Get the topics with the feeds that contain every word of a search, or that belong to the website at an address.
+ * Topics without any are left out.
  */
 export function findSuggestedFeeds(
     topics: Topic[],
@@ -23,6 +25,7 @@ export function findSuggestedFeeds(
     },
 ): TopicMatch[] {
     const words = simplify(text.trim()).split(/\s+/);
+    const host = addressHost(text);
 
     return topics
         .filter((topic) => topicName === null || topic.name === topicName)
@@ -36,7 +39,11 @@ export function findSuggestedFeeds(
 
                 return (
                     !hidden.has(feed.url) &&
-                    words.every((word) => about.includes(word))
+                    (words.every((word) => about.includes(word)) ||
+                        (host !== null &&
+                            [feed.siteUrl, feed.url].some(
+                                (url) => addressHost(url) === host,
+                            )))
                 );
             }),
         }))

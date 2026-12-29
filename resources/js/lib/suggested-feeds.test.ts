@@ -69,3 +69,13 @@ test.each([
 ])('the initials of %s are %s', (title, letters) => {
     expect(initials(title)).toBe(letters);
 });
+
+test('an address finds the suggested feed of that website', () => {
+    const urls = (text: string) =>
+        findSuggestedFeeds(topics, { text }).flatMap(({ feeds }) =>
+            feeds.map(({ title }) => title),
+        );
+
+    expect(urls('https://www.react.test/blog/first')).toEqual(['React']);
+    expect(urls('other.test')).toEqual([]);
+});
