@@ -723,6 +723,112 @@ html:has([data-page-bar]) {
     }
 }
 
+/*
+ * The sun and the moon, at the same places as their glow in the pictures. The hills cut them off at the bottom, so they rise and set behind them. The one that sets goes first.
+ */
+.banner-sky {
+    --sky-x: 77%;
+    --sky-y: 32px;
+    --sky-size: 35px;
+
+    @container (max-width: 850px) {
+        --sky-x: 74%;
+        --sky-y: 28px;
+        --sky-size: 30.45px;
+    }
+
+    @container (max-width: 670px) {
+        --sky-x: 76%;
+        --sky-y: 25px;
+        --sky-size: 28px;
+    }
+
+    @container (max-width: 570px) {
+        --sky-x: 77%;
+        --sky-y: 24px;
+        --sky-size: 26.95px;
+    }
+
+    @container (max-width: 380px) {
+        --sky-x: 80%;
+        --sky-y: 23px;
+        --sky-size: 24.15px;
+    }
+}
+
+.sun-and-moon {
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(
+        68% 0,
+        68% 54.9px,
+        69.17% 54.9px,
+        70% 57.1px,
+        70.83% 58.7px,
+        71.67% 60.1px,
+        72.5% 61.3px,
+        73.33% 61.7px,
+        74.17% 61.3px,
+        75% 60px,
+        75.83% 59px,
+        76.67% 59.2px,
+        77.5% 59.1px,
+        78.33% 57.2px,
+        79.17% 54.1px,
+        80% 50.6px,
+        80.83% 47.4px,
+        81.67% 45px,
+        82.5% 42.7px,
+        83.33% 40.8px,
+        84.17% 40.4px,
+        85% 41.3px,
+        85.83% 42.3px,
+        86.67% 42.2px,
+        87.5% 41.6px,
+        88% 41.6px,
+        88% 0
+    );
+
+    svg {
+        position: absolute;
+        top: calc(var(--sky-y) - var(--sky-size) / 2);
+        left: calc(var(--sky-x) - var(--sky-size) / 2);
+        width: var(--sky-size);
+    }
+}
+
+/* The glow goes along, but only shines when its source is above the hills. */
+.sun-glow,
+.moon-glow {
+    overflow: visible;
+}
+
+.sun-and-moon > .sun,
+.sun-glow,
+.dark .sun-and-moon > .moon,
+.dark .moon-glow {
+    opacity: 1;
+    transform: none;
+    transition:
+        transform 0.8s 0.35s ease-out,
+        opacity 0.6s 0.55s ease-in-out;
+}
+
+.sun-and-moon > .moon,
+.moon-glow,
+.dark .sun-and-moon > .sun,
+.dark .sun-glow {
+    transform: translateY(52px);
+    transition:
+        transform 0.5s ease-in-out,
+        opacity 0.4s ease-in-out;
+}
+
+.moon-glow,
+.dark .sun-glow {
+    opacity: 0;
+}
+
 @keyframes banner-drift {
     0% {
         animation-timing-function: ease-out;
