@@ -724,35 +724,35 @@ html:has([data-page-bar]) {
 }
 
 /*
- * The sun and the moon, at the same places as their glow in the pictures. The hills cut them off at the bottom, so they rise and set behind them. The one that sets goes first.
+ * The sun and the moon, at the same places as their glow in the pictures. The hills cut them off at the bottom, so they rise and set behind them. The one that sets goes first. Their size includes a small margin, because the browser cuts off a drawing that ends between two pixels.
  */
 .banner-sky {
     --sky-x: 77%;
     --sky-y: 32px;
-    --sky-size: 35px;
+    --sky-size: 40px;
 
     @container (max-width: 850px) {
         --sky-x: 74%;
         --sky-y: 28px;
-        --sky-size: 30.45px;
+        --sky-size: 34.8px;
     }
 
     @container (max-width: 670px) {
         --sky-x: 76%;
         --sky-y: 25px;
-        --sky-size: 28px;
+        --sky-size: 32px;
     }
 
     @container (max-width: 570px) {
         --sky-x: 77%;
         --sky-y: 24px;
-        --sky-size: 26.95px;
+        --sky-size: 30.8px;
     }
 
     @container (max-width: 380px) {
         --sky-x: 80%;
         --sky-y: 23px;
-        --sky-size: 24.15px;
+        --sky-size: 27.6px;
     }
 }
 

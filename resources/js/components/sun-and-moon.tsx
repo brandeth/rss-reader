@@ -4,7 +4,7 @@
 export function SunAndMoon() {
     return (
         <div aria-hidden="true" className="sun-and-moon">
-            <svg viewBox="-17.5 -17.5 35 35" className="sun">
+            <svg viewBox="-20 -20 40 40" className="sun">
                 <defs>
                     <linearGradient id="sun-face" x2="0" y2="1">
                         <stop offset="0" stopColor="#ff993f" />
@@ -19,7 +19,7 @@ export function SunAndMoon() {
                     className="opacity-0 transition-opacity duration-300 group-hover:opacity-45"
                 />
             </svg>
-            <svg viewBox="-17.5 -17.5 35 35" className="moon">
+            <svg viewBox="-20 -20 40 40" className="moon">
                 <defs>
                     <linearGradient id="moon-face" x2="0" y2="1">
                         <stop offset="0" stopColor="#fff7d6" />
