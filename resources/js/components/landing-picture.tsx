@@ -1,6 +1,3 @@
-import { useMovingScenery } from '@/hooks/use-moving-scenery';
-import { cn } from '@/lib/utils';
-
 const files = import.meta.glob<string>('../../images/landing/**/*', {
     eager: true,
     import: 'default',
@@ -12,65 +9,8 @@ export const themes = [
     { theme: 'dark', folder: 'night', className: 'hidden dark:block' },
 ] as const;
 
-const scenes = {
-    nook: { width: 1254, height: 1254, small: 720 },
-};
-
 export function landingUrl(file: string): string {
     return files[`../../images/landing/${file}`];
-}
-
-/**
- * A painting by day in the light theme and by night in the dark one, with a few parts that move. High contrast leaves it out.
- */
-export function LandingScene({
-    name,
-    sizes,
-    className,
-}: {
-    name: keyof typeof scenes;
-    sizes: string;
-    className?: string;
-}) {
-    const canMove = useMovingScenery('(prefers-reduced-motion: no-preference)');
-    const { width, height, small } = scenes[name];
-    const imageClass = 'absolute inset-0 size-full max-w-none object-cover';
-
-    return (
-        <div
-            aria-hidden="true"
-            className={cn(
-                'pointer-events-none select-none in-data-[contrast=high]:hidden forced-colors:hidden',
-                className,
-            )}
-        >
-            {/* Both are on the page and the styles show one of them, because the server does not know the theme. The browser only loads the one it shows. */}
-            {themes.map(({ theme, folder, className: themeClass }) => (
-                <div key={theme} data-theme={theme} className={themeClass}>
-                    <img
-                        loading="lazy"
-                        src={landingUrl(`${folder}/${name}.webp`)}
-                        srcSet={`${landingUrl(`${folder}/${name}-small.webp`)} ${small}w, ${landingUrl(`${folder}/${name}.webp`)} ${width}w`}
-                        sizes={sizes}
-                        width={width}
-                        height={height}
-                        alt=""
-                        className={imageClass}
-                    />
-                    <img
-                        loading="lazy"
-                        src={landingUrl(
-                            `${folder}/${name}-${canMove ? 'motion' : 'still'}.svg`,
-                        )}
-                        width={width}
-                        height={height}
-                        alt=""
-                        className={imageClass}
-                    />
-                </div>
-            ))}
-        </div>
-    );
 }
 
 /** A small painting with a version for each theme. */

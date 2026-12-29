@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
 import { AppWindow } from '@/components/app-window';
 import { LandingHorizon } from '@/components/landing-horizon';
-import { LandingPicture, LandingScene } from '@/components/landing-picture';
+import { LandingNook } from '@/components/landing-nook';
+import { LandingPicture } from '@/components/landing-picture';
 import { SkipLink } from '@/components/skip-link';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { TryAsGuest } from '@/components/try-as-guest';
@@ -336,10 +337,9 @@ export default function Welcome() {
                                     </ol>
                                 </div>
                             </div>
-                            <LandingScene
-                                name="nook"
+                            <LandingNook
                                 sizes="(min-width: 48rem) 60vw, 100vw"
-                                className="relative aspect-square w-full max-md:-mt-8 md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[min(58cqw,54rem)] md:max-xl:mask-l-from-80%"
+                                className="relative aspect-square w-full max-md:-mt-8 md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[min(58cqw,54rem)] md:max-xl:mask-l-from-80% xl:mask-l-from-97%"
                             />
                         </div>
                     </section>

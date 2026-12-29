@@ -1179,12 +1179,14 @@ html:has([data-page-bar]) {
 
 ::view-transition-old(landing-hero),
 ::view-transition-old(landing-sunset),
+::view-transition-old(landing-nook),
 ::view-transition-old(banner) {
     display: none;
 }
 
 :root::view-transition-new(landing-hero),
 :root::view-transition-new(landing-sunset),
+:root::view-transition-new(landing-nook),
 :root::view-transition-new(banner) {
     animation: none !important;
 }
