@@ -53,7 +53,7 @@ class FeedCatalogue
     /**
      * Describe the feeds for a user, with the subscriptions they already have.
      *
-     * @return list<array{name: string, feeds: list<array{url: string, title: string, description: string, iconUrl: string, subscriptionId: int|null}>}>
+     * @return list<array{name: string, feeds: list<array{url: string, siteUrl: string, title: string, description: string, iconUrl: string, subscriptionId: int|null}>}>
      */
     public function topicsFor(User $user): array
     {
@@ -65,6 +65,7 @@ class FeedCatalogue
             'name' => $name,
             'feeds' => array_map(fn (array $feed): array => [
                 'url' => $feed['url'],
+                'siteUrl' => $feed['site_url'],
                 'title' => $feed['title'],
                 'description' => $feed['description'],
                 'iconUrl' => (new Feed($feed))->iconUrl(),

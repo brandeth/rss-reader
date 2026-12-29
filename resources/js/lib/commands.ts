@@ -12,7 +12,8 @@ export type Command = {
 /** Enough to choose from, and quick to show for someone with hundreds of feeds. */
 const MAX_COMMANDS = 50;
 
-function simplify(text: string): string {
+/** Make capitals and accents not matter. */
+export function simplify(text: string): string {
     return text
         .normalize('NFD')
         .replace(/\p{Diacritic}/gu, '')

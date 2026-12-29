@@ -196,6 +196,7 @@ export type DigestPageProps = {
 
 export type SuggestedFeed = {
     url: string;
+    siteUrl: string;
     title: string;
     description: string;
     iconUrl: string;

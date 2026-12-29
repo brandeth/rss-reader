@@ -40,6 +40,7 @@ test('suggestions are grouped by topic and show which feeds are followed', funct
         ->has('topics.0.feeds', 2)
         ->where('topics.0.feeds.0.subscriptionId', $moved->id)
         ->where('topics.0.feeds.1.title', 'More')
+        ->where('topics.0.feeds.1.siteUrl', 'https://more.test/')
         ->where('topics.0.feeds.1.subscriptionId', null)
         ->where('topics.1.feeds.0.subscriptionId', $added->id));
 });
