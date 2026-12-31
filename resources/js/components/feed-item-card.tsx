@@ -30,12 +30,15 @@ export function FeedItemCard({
     item,
     layout,
     query,
+    isLead = false,
 }: {
     item: FeedItem;
     layout: ItemLayout;
     query: ListQuery;
+    /** Show the article as the main one of its day. */
+    isLead?: boolean;
 }) {
-    const Layout = layouts[layout];
+    const Layout = isLead ? LeadItem : layouts[layout];
 
     return (
         <Layout item={item} query={query} showSource={query.list !== 'feed'} />
@@ -105,42 +108,89 @@ export function ArticleRow({
 }
 
 /**
- * Most feeds do not include pictures, so a card without one gives the room to the summary.
+ * Most feeds do not include pictures, so one is small and next to the text. This keeps the cards in a row about as high.
  */
 function CardItem({ item, query, showSource }: LayoutProps) {
     return (
-        <article className="group relative flex h-full flex-col overflow-hidden rounded-lg border bg-card hover:border-input">
-            {item.imageUrl && (
-                <ItemImage key={item.imageUrl} url={item.imageUrl} />
-            )}
-            <div className="flex flex-1 flex-col gap-2 p-4 pb-2">
-                <div className="flex items-center gap-2">
-                    <ItemMeta
-                        item={item}
-                        showSource={showSource}
-                        className="flex-1"
-                    />
-                    <UnreadDot item={item} />
+        <article className="group relative flex h-full flex-col gap-2 rounded-lg border bg-card p-4 pb-2 hover:border-input">
+            <CardMeta item={item} showSource={showSource} />
+            <div className="flex items-start gap-4">
+                <div className="min-w-0 flex-1 space-y-2">
+                    <ItemTitle item={item} search={query.search} />
+                    {item.summary && (
+                        <ItemSummary
+                            text={item.summary}
+                            search={query.search}
+                            className="line-clamp-3"
+                        />
+                    )}
                 </div>
-                <ItemTitle item={item} search={query.search} />
-                {item.summary && (
-                    <ItemSummary
-                        text={item.summary}
-                        search={query.search}
-                        className={
-                            item.imageUrl ? 'line-clamp-3' : 'line-clamp-6'
-                        }
+                {item.imageUrl && (
+                    <ItemImage
+                        key={item.imageUrl}
+                        url={item.imageUrl}
+                        className="mt-1 size-18 shrink-0 rounded-md border"
                     />
                 )}
-                <div className="mt-auto -mr-2 flex items-center gap-3">
-                    <ReadHere item={item} query={query} />
-                    <div className="ml-auto flex">
-                        <SaveToggle item={item} />
-                        <ReadToggle item={item} />
-                    </div>
+            </div>
+            <CardActions item={item} query={query} />
+        </article>
+    );
+}
+
+/**
+ * The newest article of a day, over the full width of the cards. A picture is next to the text when there is room.
+ */
+function LeadItem({ item, query, showSource }: LayoutProps) {
+    return (
+        <article className="group @container relative overflow-hidden rounded-lg border bg-card hover:border-input">
+            <div className="flex flex-col @2xl:flex-row-reverse">
+                {item.imageUrl && (
+                    <ItemImage
+                        key={item.imageUrl}
+                        url={item.imageUrl}
+                        className="aspect-video w-full border-b @2xl:w-2/5 @2xl:border-b-0 @2xl:border-l"
+                    />
+                )}
+                <div className="flex min-w-0 flex-1 flex-col gap-2 p-4 pb-2 @2xl:gap-3 @2xl:p-6 @2xl:pb-4">
+                    <CardMeta item={item} showSource={showSource} />
+                    <ItemTitle
+                        item={item}
+                        search={query.search}
+                        className="max-w-content font-editorial text-xl text-balance @2xl:text-2xl"
+                    />
+                    {item.summary && (
+                        <ItemSummary
+                            text={item.summary}
+                            search={query.search}
+                            className="line-clamp-4 max-w-content @2xl:text-base"
+                        />
+                    )}
+                    <CardActions item={item} query={query} />
                 </div>
             </div>
         </article>
+    );
+}
+
+function CardMeta({ item, showSource }: Omit<LayoutProps, 'query'>) {
+    return (
+        <div className="flex items-center gap-2">
+            <ItemMeta item={item} showSource={showSource} className="flex-1" />
+            <UnreadDot item={item} />
+        </div>
+    );
+}
+
+function CardActions({ item, query }: Omit<LayoutProps, 'showSource'>) {
+    return (
+        <div className="mt-auto -mr-2 flex items-center gap-3">
+            <ReadHere item={item} query={query} />
+            <div className="ml-auto flex">
+                <SaveToggle item={item} />
+                <ReadToggle item={item} />
+            </div>
+        </div>
     );
 }
 

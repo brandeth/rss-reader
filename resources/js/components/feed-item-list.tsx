@@ -10,6 +10,9 @@ import { findRows, findSelectedRow, selectRow } from '@/lib/item-rows';
 import { cn } from '@/lib/utils';
 import type { FeedItem, ItemLayout, ListQuery } from '@/types';
 
+/** A day with fewer articles does not fill the row below its lead. */
+const MIN_ITEMS_WITH_LEAD = 3;
+
 function groupByDay(
     items: FeedItem[],
     isBySavedDate: boolean,
@@ -38,6 +41,8 @@ export function FeedItemList({
 }) {
     const list = useRef<HTMLDivElement>(null);
     const isBySavedDate = query.list === 'saved' && query.sort !== 'published';
+    // The newest article is not more important than the other results of a search.
+    const hasLeads = layout === 'cards' && !query.search;
     const focusIndex = useRef<number | null>(null);
 
     // Continue from the first new article instead of leaving keyboard users below all of them.
@@ -112,29 +117,38 @@ export function FeedItemList({
                             role="list"
                             className={cn(
                                 layout === 'cards'
-                                    ? 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,17rem),1fr))] gap-4 px-4 py-4 md:px-6'
+                                    ? 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4 px-4 py-4 md:px-6'
                                     : 'divide-y border-b',
                             )}
                         >
-                            {dayItems.map((item) => (
-                                <li
-                                    key={item.id}
-                                    data-item={item.id}
-                                    tabIndex={-1}
-                                    className={cn(
-                                        'scroll-mt-2 scroll-mb-16',
-                                        layout === 'cards'
-                                            ? 'rounded-lg'
-                                            : '-outline-offset-2!',
-                                    )}
-                                >
-                                    <FeedItemCard
-                                        item={item}
-                                        layout={layout}
-                                        query={query}
-                                    />
-                                </li>
-                            ))}
+                            {dayItems.map((item, index) => {
+                                const isLead =
+                                    hasLeads &&
+                                    index === 0 &&
+                                    dayItems.length >= MIN_ITEMS_WITH_LEAD;
+
+                                return (
+                                    <li
+                                        key={item.id}
+                                        data-item={item.id}
+                                        tabIndex={-1}
+                                        className={cn(
+                                            'scroll-mt-2 scroll-mb-16',
+                                            layout === 'cards'
+                                                ? 'rounded-lg'
+                                                : '-outline-offset-2!',
+                                            isLead && 'col-span-full',
+                                        )}
+                                    >
+                                        <FeedItemCard
+                                            item={item}
+                                            layout={layout}
+                                            query={query}
+                                            isLead={isLead}
+                                        />
+                                    </li>
+                                );
+                            })}
                         </ul>
                     </section>
                 ))}
