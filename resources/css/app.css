@@ -1002,6 +1002,8 @@ html:has([data-page-bar]) {
         --sky-height: 480;
         --dusk: 55.6% 40%;
         view-transition-name: landing-hero;
+        /* An edge between two pixels lets the day through the night, which shows as a line while the theme changes. */
+        clip-path: inset(1px 0);
 
         .sun {
             --top: 243;
@@ -1127,7 +1129,7 @@ html:has([data-page-bar]) {
             inset: 0;
             opacity: 0;
             background: radial-gradient(
-                ellipse 48% 46% at var(--dusk),
+                ellipse 48% 40% at var(--dusk),
                 #ff8a45,
                 #f0785a 35%,
                 rgb(196 92 128 / 0.6) 65%,
