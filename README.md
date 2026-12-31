@@ -8,6 +8,14 @@ A cove is a small, sheltered bay: the sea still comes in, but the water is calm.
 
 It is built as a [Frontend Mentor](https://www.frontendmentor.io) Product Challenge.
 
+<!--
+TODO before submitting: add the live address and a screenshot, then remove this comment.
+
+**[Try Cove as a guest](https://YOUR-ADDRESS/guest)**
+
+![The article list in Cove](docs/screenshot.png)
+-->
+
 ## What it does
 
 - **Follow any site:** paste a website address and Cove finds its RSS or Atom feed. You can also pick from suggested feeds.
@@ -18,6 +26,60 @@ It is built as a [Frontend Mentor](https://www.frontendmentor.io) Product Challe
 - **Know when a feed breaks:** see which feeds stopped updating, and why.
 - **Use the keyboard:** press `?` to see the shortcuts, or `Ctrl+K` to jump anywhere.
 - **Read comfortably:** choose the font, text size, spacing and contrast. The app's Accessibility page explains what is supported.
+
+## Design decisions
+
+The challenge left three features open. This is what Cove does, and why.
+
+### Finding the first feeds
+
+**The problem:** a new reader is empty, and most people do not know the feed addresses of the sites they like.
+
+**What Cove does:**
+
+- After signing up, you pick topics instead of addresses. Choosing a topic selects all its feeds, and you can leave out the ones you don't want.
+- People who come from another reader can import their feeds from the same page. Anyone can skip it.
+- Later, Discover offers the same 41 suggested feeds with a search, topic filters and a preview of the latest headlines. It also finds the feed of any website you enter.
+- Guests skip this step. They start with 19 feeds in five categories, so there is something to read right away.
+
+**The trade-off:** the suggestions are chosen by hand. That keeps them short and described in plain words, but they only cover technology and design, and there are no personal recommendations.
+
+### The digest
+
+**The problem:** in a list sorted by date, a site that posts fifty times a day hides one that posts once a month.
+
+**What Cove does:**
+
+- It picks a few articles per category from the last day or week, with at most two from each feed. The newest article of each feed comes first, starting with the feeds that post less.
+- Each pick says why it is there, such as "Only post today" or "First post in 3 weeks".
+- Articles you have read stay in the digest. It does not fill up again while you work through it, so you can finish it.
+
+**The trade-off:** the rules are simple enough to explain in one line, but they do not know what you find interesting. The digest covers a fixed period, not the time since your last visit, and its size cannot be changed.
+
+### List layouts
+
+**The problem:** some people scan titles, and others choose by summary or picture.
+
+**What Cove does:**
+
+- There are three layouts. **List** is the default and shows a short summary, **Cards** gives room to pictures and longer summaries, and **Compact** fits the most articles on a screen.
+- Many feeds have no pictures, so a card without one shows more of the summary instead of an empty box.
+- On small screens, cards become one column. Compact rows move the source below the title, which can then take two lines.
+- You switch layouts above the list or from the command palette.
+
+**The trade-off:** your choice applies to every list and is saved with your account, so it follows you to other devices. You cannot give each category its own layout. The digest always uses the list, because it needs room for the reason next to each article.
+
+## Accessibility first
+
+The challenge also suggests picking an extra to go deeper on. Cove's is accessibility, because reading is all the app is for.
+
+- **Reading settings:** choose the font, text size, line spacing and line length. Lexend, a font with wide and simple letters, can be used for the whole app.
+- **High contrast:** both themes have a high contrast version, which follows your device by default. Its text meets the strictest contrast level of the accessibility guidelines (WCAG AAA).
+- **Keyboard:** everything works without a mouse. Shortcuts that use a single key can be turned off, because they can get in the way of assistive technology.
+- **Not only color:** unread articles, feed problems and the current page also use text, an icon or a line.
+- **Less motion:** the app's animations stop when your device asks for reduced motion. Animated pictures inside articles keep moving.
+
+Cove has not been tested with a screen reader or by people with disabilities yet. The Accessibility page in the app says so too, and lists the other known limits.
 
 ## Built with
 
@@ -101,6 +163,28 @@ Each topic points to the code where it happens.
 - **Searching with PostgreSQL:** an index makes search quick without a separate search service. See [`ItemSearch`](app/Actions/Feeds/ItemSearch.php).
 - **Counting efficiently:** one query counts the unread articles of all feeds at once, instead of feed by feed. See [`BuildSidebar`](app/Actions/Feeds/BuildSidebar.php).
 - **Testing accessibility:** a small test checks that the text colors of every theme have enough contrast. See [`contrast.test.ts`](resources/js/lib/contrast.test.ts).
+
+<!--
+TODO before submitting: run Lighthouse on the live guest page, fill in the scores and remove this comment.
+
+## Lighthouse scores
+
+Measured on the live site on DATE.
+
+| Category       | Score | Target       |
+| -------------- | ----- | ------------ |
+| Performance    |       | more than 85 |
+| Accessibility  |       | more than 90 |
+| Best practices |       | more than 90 |
+-->
+
+## Known limits
+
+- **Quiet hosting:** on Railway's free plan, feeds are only updated while someone uses the app. After a quiet period, new articles take a moment to appear.
+- **Email:** password resets and email verification need a host that can send email. Set `AUTH_EMAILS_ENABLED=false` to turn them off when it can't.
+- **Short articles:** some feeds only share a summary. Cove links to the website for the rest.
+- **Large feeds:** at most 200 articles are read from a feed at a time. An account can follow up to 500 feeds.
+- **Settings per device:** the theme and reading settings are kept in the browser, so you choose them again on another device.
 
 ## How AI was used
 
