@@ -1199,6 +1199,14 @@ html:has([data-page-bar]) {
     body {
         @apply bg-background text-foreground;
     }
+
+    /* Browsers only show the hand for links, so buttons get it too. Disabled ones keep the arrow. */
+    :is(a[href], button, summary, [role='button']):not(
+        :disabled,
+        [aria-disabled='true']
+    ) {
+        @apply cursor-pointer;
+    }
 }
 
 /*
