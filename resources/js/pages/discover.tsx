@@ -2,6 +2,7 @@ import { Head, router, useHttp, useRemember } from '@inertiajs/react';
 import {
     BrainCircuit,
     Check,
+    ChevronRight,
     Code,
     Cpu,
     Layers,
@@ -9,6 +10,7 @@ import {
     PenTool,
     Plus,
     SearchX,
+    SlidersHorizontal,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -19,10 +21,17 @@ import { FoundFeed } from '@/components/found-feed';
 import InputError from '@/components/input-error';
 import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { addressHost } from '@/lib/address';
+import { cn } from '@/lib/utils';
 import { findSuggestedFeeds, followedUrls } from '@/lib/suggested-feeds';
 import type { TopicMatch } from '@/lib/suggested-feeds';
 import { lookup, store } from '@/routes/discover';
@@ -144,35 +153,48 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                         <Button
                             aria-disabled={search.processing}
                             onClick={findFeed}
-                            className="h-11 shrink-0 px-5!"
+                            className="h-11 shrink-0 px-5! max-md:hidden"
                         >
-                            Find
-                            <span className="-ml-1 max-sm:sr-only"> feeds</span>
+                            Find feeds
                         </Button>
+                        <FilterMenu isHiding={isHiding} onChange={setHiding} />
                     </div>
-                    <div
-                        id="search-message"
-                        role="status"
-                        className="text-sm text-muted-foreground empty:hidden"
-                    >
-                        {search.errors.url ? (
-                            <InputError message={search.errors.url} />
-                        ) : search.processing ? (
-                            <p className="flex items-center gap-2">
-                                <Spinner aria-hidden="true" />
-                                Looking for a feed at {host}…
-                            </p>
-                        ) : found ? (
-                            <p>Found “{found.title}”.</p>
-                        ) : needsAddress ? (
-                            <p>
-                                To find a feed that is not listed here, enter
-                                the address of its website, such as example.com.
-                            </p>
-                        ) : (
-                            host !== null && (
-                                <p>Ready to look for a feed at {host}.</p>
-                            )
+                    <div className="flex items-center justify-between gap-3 has-[>:first-child:empty]:hidden">
+                        <div
+                            id="search-message"
+                            role="status"
+                            className="min-w-0 text-sm break-words text-muted-foreground"
+                        >
+                            {search.errors.url ? (
+                                <InputError message={search.errors.url} />
+                            ) : search.processing ? (
+                                <p className="flex items-center gap-2">
+                                    <Spinner aria-hidden="true" />
+                                    Looking for a feed at {host}…
+                                </p>
+                            ) : found ? (
+                                <p>Found “{found.title}”.</p>
+                            ) : needsAddress ? (
+                                <p>
+                                    To find a feed that is not listed here,
+                                    enter the address of its website, such as
+                                    example.com.
+                                </p>
+                            ) : (
+                                host !== null && (
+                                    <p>Ready to look for a feed at {host}.</p>
+                                )
+                            )}
+                        </div>
+                        {/* The list is filtered while someone types, so small screens only have this button for an address. */}
+                        {host !== null && (
+                            <Button
+                                aria-disabled={search.processing}
+                                onClick={findFeed}
+                                className="h-11 shrink-0 px-5! md:hidden"
+                            >
+                                Find feed
+                            </Button>
                         )}
                     </div>
                     <div className="flex flex-col gap-x-6 gap-y-3 xl:flex-row xl:items-center xl:justify-between">
@@ -184,7 +206,7 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                         <Switch
                             checked={isHiding}
                             onCheckedChange={setHiding}
-                            className="self-start xl:self-auto"
+                            className="self-start max-md:hidden xl:self-auto"
                         >
                             Hide following
                         </Switch>
@@ -231,6 +253,43 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                 )}
             </div>
         </>
+    );
+}
+
+/**
+ * Small screens have this menu instead of a switch, which needs a row of its own there.
+ */
+function FilterMenu({
+    isHiding,
+    onChange,
+}: {
+    isHiding: boolean;
+    onChange: (isHiding: boolean) => void;
+}) {
+    return (
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button
+                    variant="outline"
+                    size="icon"
+                    aria-label="Filter feeds"
+                    className="size-11 shrink-0 md:hidden"
+                >
+                    <SlidersHorizontal aria-hidden="true" />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+                align="end"
+                className="min-w-48 pointer-coarse:**:[[role^=menuitem]]:min-h-11"
+            >
+                <DropdownMenuCheckboxItem
+                    checked={isHiding}
+                    onCheckedChange={onChange}
+                >
+                    Hide following
+                </DropdownMenuCheckboxItem>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
 
@@ -356,12 +415,13 @@ function TopicSection({ topic }: { topic: TopicMatch }) {
                         }
                         followedLabel="Following all"
                         description={`in ${topic.name}`}
+                        className="max-md:border-transparent! max-md:bg-transparent max-md:px-0! max-md:underline max-md:shadow-none max-md:aria-disabled:no-underline"
                     />
                 )}
             </div>
             <ul
                 role="list"
-                className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-4"
+                className="max-md:divide-y max-md:overflow-hidden max-md:rounded-lg max-md:border max-md:bg-card md:grid md:grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] md:gap-4"
             >
                 {topic.feeds.map((feed) => (
                     <FeedCard key={feed.url} feed={feed} />
@@ -371,6 +431,9 @@ function TopicSection({ topic }: { topic: TopicMatch }) {
     );
 }
 
+/**
+ * A card, or a row that opens the preview on small screens.
+ */
 function FeedCard({ feed }: { feed: SuggestedFeed }) {
     const followButton = (
         <FollowButton
@@ -378,13 +441,23 @@ function FeedCard({ feed }: { feed: SuggestedFeed }) {
             label="Follow"
             followedLabel="Following"
             description={feed.title}
+            className="relative z-10"
         />
     );
 
     return (
-        <li className="flex flex-col rounded-lg border bg-card px-4 pt-4 pb-3">
-            <FeedIntro feed={feed} />
-            <div className="flex items-center justify-between gap-3 border-t pt-3">
+        <li className="relative flex max-md:items-center max-md:gap-3 max-md:p-3 md:flex-col md:rounded-lg md:border md:bg-card md:px-4 md:pt-4 md:pb-3">
+            <FeedIntro
+                feed={feed}
+                hint={
+                    <ChevronRight
+                        aria-hidden="true"
+                        className="ml-0.5 inline size-4 text-muted-foreground md:hidden"
+                    />
+                }
+                className="min-w-0 max-md:items-center max-md:gap-3 max-md:pb-0"
+            />
+            <div className="flex shrink-0 items-center justify-between gap-3 md:border-t md:pt-3">
                 <FeedHeadlines feed={feed}>{followButton}</FeedHeadlines>
                 {followButton}
             </div>
@@ -400,11 +473,13 @@ function FollowButton({
     label,
     followedLabel,
     description,
+    className,
 }: {
     feeds: SuggestedFeed[];
     label: string;
     followedLabel: string;
     description: string;
+    className?: string;
 }) {
     const [isSaving, setIsSaving] = useState(false);
     const isFollowed = feeds.length === 0;
@@ -429,14 +504,17 @@ function FollowButton({
             size="sm"
             aria-disabled={isFollowed || isSaving}
             onClick={() => !isFollowed && !isSaving && follow()}
-            className="shrink-0 not-aria-disabled:border-primary not-aria-disabled:text-primary aria-disabled:cursor-default aria-disabled:text-muted-foreground aria-disabled:hover:bg-transparent"
+            className={cn(
+                'shrink-0 not-aria-disabled:border-primary not-aria-disabled:text-primary aria-disabled:cursor-default aria-disabled:text-muted-foreground aria-disabled:hover:bg-transparent',
+                className,
+            )}
         >
             {isSaving ? (
                 <Spinner />
             ) : isFollowed ? (
-                <Check aria-hidden="true" />
+                <Check aria-hidden="true" className="max-md:hidden" />
             ) : (
-                <Plus aria-hidden="true" />
+                <Plus aria-hidden="true" className="max-md:hidden" />
             )}
             {isFollowed ? followedLabel : label}
             <span className="sr-only"> {description}</span>
