@@ -997,6 +997,13 @@
     }
 }
 
+@keyframes entrance-leave {
+    to {
+        visibility: hidden;
+        opacity: 0;
+    }
+}
+
 @keyframes layer-drift {
     from {
         transform: translateX(var(--from));
@@ -1279,6 +1286,40 @@
  */
 .landing-horizon {
     isolation: isolate;
+
+    /* The paper for the pencil, in the color of the page. The script removes it. If that does not work, it goes away by itself. */
+    .entrance {
+        display: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        --paper: #fdf1e1;
+        --paper-top: var(--paper);
+        background: linear-gradient(var(--paper-top), var(--paper) 50%);
+
+        .dark & {
+            --paper: #07141c;
+
+            /* Phones have more sky above it. */
+            @media (width < 48rem) {
+                --paper-top: #0b1a24;
+            }
+        }
+
+        [data-entrance] & {
+            display: block;
+        }
+
+        [data-entrance='wait'] & {
+            animation: entrance-leave 0.3s 6s forwards;
+        }
+
+        /* The script has painted the paper on it. */
+        [data-entrance='play'] & {
+            background: none;
+        }
+    }
 
     .sky {
         position: absolute;

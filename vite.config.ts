@@ -85,6 +85,7 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
         ignorePatterns: [
+            'resources/images/**',
             '.github/**',
             'design-reference/**',
             'composer.json',
