@@ -1,5 +1,6 @@
 import InputError from '@/components/input-error';
 import { Label } from '@/components/ui/label';
+import { NativeSelect } from '@/components/ui/native-select';
 import type { CategoryOption } from '@/types';
 
 export function CategoryField({
@@ -14,13 +15,12 @@ export function CategoryField({
     return (
         <div className="grid gap-2">
             <Label htmlFor="category_id">Category</Label>
-            <select
+            <NativeSelect
                 id="category_id"
                 name="category_id"
                 defaultValue={defaultValue ?? ''}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? 'category_id-error' : undefined}
-                className="h-9 w-full rounded-md border border-input bg-background px-3 text-base shadow-xs md:text-sm pointer-coarse:h-11"
             >
                 <option value="">Uncategorized</option>
                 {categories.map((category) => (
@@ -28,7 +28,7 @@ export function CategoryField({
                         {category.name}
                     </option>
                 ))}
-            </select>
+            </NativeSelect>
             <InputError id="category_id-error" message={error} />
         </div>
     );
