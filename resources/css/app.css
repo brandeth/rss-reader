@@ -941,6 +941,165 @@
     }
 }
 
+/*
+ * What moves in the paintings of the landing page. Each layer has its place in its file, with distances relative to its own size. The ones inside a flock or a sail also move along with it.
+ */
+.landing-layers {
+    > *,
+    > g > svg {
+        position: absolute;
+    }
+
+    > g {
+        inset: 0;
+    }
+
+    > .clouds {
+        animation: layer-drift 49s ease-in-out infinite alternate;
+    }
+
+    > .flock {
+        animation: layer-fly 22s ease-in-out infinite alternate;
+    }
+
+    .gull {
+        animation: layer-flap 5s ease-in-out infinite;
+    }
+
+    > .light {
+        animation: layer-shine 4.8s ease-in-out infinite alternate;
+    }
+
+    > .ripple {
+        animation: layer-ripple 3s ease-in-out infinite alternate;
+    }
+
+    > .sail {
+        --from: -1%;
+        --to: 1%;
+        animation: layer-drift 13s ease-in-out infinite alternate;
+    }
+
+    .boat {
+        animation: layer-bob 3s ease-in-out infinite alternate;
+    }
+
+    > .grass {
+        animation: layer-sway 4s ease-in-out infinite alternate;
+    }
+
+    > .steam {
+        animation: layer-rise 6s ease-in-out infinite;
+    }
+
+    :is([data-paused], [data-theme-changing]) & * {
+        animation-play-state: paused !important;
+    }
+}
+
+@keyframes layer-drift {
+    from {
+        transform: translateX(var(--from));
+    }
+
+    to {
+        transform: translateX(var(--to));
+    }
+}
+
+@keyframes layer-fly {
+    0% {
+        transform: translate(-3.1%, 0.8%);
+    }
+
+    50% {
+        transform: translate(0.5%, -1.6%);
+    }
+
+    100% {
+        transform: translate(4.9%, 0.4%);
+    }
+}
+
+@keyframes layer-flap {
+    0%,
+    60%,
+    100% {
+        transform: scaleY(1);
+    }
+
+    71%,
+    89% {
+        transform: scaleY(0.38);
+    }
+
+    80% {
+        transform: scaleY(1.1);
+    }
+}
+
+@keyframes layer-shine {
+    from {
+        opacity: 0.16;
+    }
+
+    to {
+        opacity: 0.88;
+    }
+}
+
+@keyframes layer-ripple {
+    from {
+        opacity: 0.07;
+        transform: translate(calc(var(--x) * -1), 0);
+    }
+
+    55% {
+        opacity: 0.67;
+    }
+
+    to {
+        opacity: 0.19;
+        transform: translate(var(--x), var(--y));
+    }
+}
+
+@keyframes layer-bob {
+    from {
+        transform: translateY(0.9%) rotate(-1deg);
+    }
+
+    to {
+        transform: translateY(-1.8%) rotate(1deg);
+    }
+}
+
+@keyframes layer-sway {
+    from {
+        transform: skewX(-2deg);
+    }
+
+    to {
+        transform: skewX(3deg);
+    }
+}
+
+@keyframes layer-rise {
+    0% {
+        opacity: 0;
+        transform: translate(1px, 1px);
+    }
+
+    35% {
+        opacity: 0.59;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(var(--x), var(--y));
+    }
+}
+
 [data-scene-changing] .landing :is(a, button) {
     transition: none;
 }
@@ -990,11 +1149,54 @@
 }
 
 /*
+ * The plain parts of the landing page. The night lies over the day and only its opacity changes.
+ */
+[data-ground] {
+    background: var(--day);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--night);
+        opacity: 0;
+        transition: opacity var(--change) ease-in-out;
+    }
+
+    .dark &::before {
+        opacity: 1;
+    }
+
+    &[data-ground='page'] {
+        --day: #fdf1e1;
+        --night: #07141c;
+    }
+
+    &[data-ground='sidebar'] {
+        --day: #deefe5;
+        --night: #0b222b;
+    }
+
+    &[data-ground='card'] {
+        --day: #fffaf2;
+        --night: #0c1e28;
+    }
+}
+
+/* Text takes its new color at once while it is out of sight. What is not on the screen does not have to change slowly. */
+[data-theme-fading] .landing :is(a, button),
+[data-theme-plain] .landing *,
+[data-theme-plain] .landing *::before,
+.landing .day-and-night:not([data-ready]) *,
+.landing .day-and-night:not([data-ready]) *::before {
+    transition: none !important;
+}
+
+/*
  * It has the colors of the painting where that fades into it, which is 8rem above its end. The glow of the moon is the part that the painting cuts off.
  */
 .landing-sky {
     isolation: isolate;
-    view-transition-name: landing-sky;
 
     [data-theme='light'] {
         --cloud: #f6c8a9;
@@ -1022,9 +1224,9 @@
     &.day-and-night .dusk::before {
         background: radial-gradient(
             ellipse 110cqw 26rem at 27cqw calc(100% - 7rem),
-            rgb(196 92 128 / 0.6),
-            rgb(196 92 128 / 0.42) 30%,
-            rgb(196 92 128 / 0.15) 65%,
+            rgb(196 92 128 / 0.3),
+            rgb(196 92 128 / 0.22) 30%,
+            rgb(196 92 128 / 0.08) 65%,
             transparent
         );
     }
@@ -1071,7 +1273,6 @@
         --sky-width: 640;
         --sky-height: 480;
         --dusk: 55.6% 40%;
-        view-transition-name: landing-hero;
         /* An edge between two pixels lets the day through the night, which shows as a line while the theme changes. */
         clip-path: inset(1px 0);
 
@@ -1123,7 +1324,6 @@
         --sky-width: 900;
         --sky-height: 480;
         --dusk: 36.3% 76%;
-        view-transition-name: landing-sunset;
 
         .sun {
             --top: 465;
@@ -1192,7 +1392,6 @@
     .dusk {
         position: absolute;
         inset: 0;
-        mix-blend-mode: overlay;
         transition: opacity 0.45s ease-in-out;
 
         &::before {
@@ -1202,9 +1401,9 @@
             opacity: 0;
             background: radial-gradient(
                 ellipse 48% 40% at var(--dusk),
-                #ff8a45,
-                #f0785a 35%,
-                rgb(196 92 128 / 0.6) 65%,
+                rgb(255 138 69 / 0.55),
+                rgb(240 120 90 / 0.42) 35%,
+                rgb(196 92 128 / 0.22) 65%,
                 transparent
             );
             transition: opacity 0.45s 0.45s ease-in-out;
@@ -1223,7 +1422,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    :is(.landing-horizon, .day-and-night, .sun-and-moon) :is(*, ::before) {
+    :is(.landing-horizon, .day-and-night, .sun-and-moon) *,
+    :is(.landing-horizon, .day-and-night) *::before,
+    [data-ground]::before {
         transition: none !important;
     }
 }
@@ -1242,27 +1443,10 @@
     }
 }
 
-/* The same goes for the pictures of the landing page. What is in front of them fades like the page. */
-:root:has(.landing) {
-    &::view-transition-old(*),
-    &::view-transition-new(*) {
-        animation-duration: 0.9s;
-        animation-timing-function: ease-in-out;
-    }
-}
-
-::view-transition-old(landing-sky),
-::view-transition-old(landing-hero),
-::view-transition-old(landing-sunset),
-::view-transition-old(landing-nook),
 ::view-transition-old(banner) {
     display: none;
 }
 
-:root::view-transition-new(landing-sky),
-:root::view-transition-new(landing-hero),
-:root::view-transition-new(landing-sunset),
-:root::view-transition-new(landing-nook),
 :root::view-transition-new(banner) {
     animation: none !important;
 }

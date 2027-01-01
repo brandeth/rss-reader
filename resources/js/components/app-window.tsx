@@ -12,6 +12,7 @@ import day from '../../images/hero/day/banner.svg';
 import night from '../../images/hero/night/banner.svg';
 import AppLogo from '@/components/app-logo';
 import { LandingThumbnail } from '@/components/landing-picture';
+import { LandingGround } from '@/components/landing-ground';
 import { SunAndMoon } from '@/components/sun-and-moon';
 import { mainNavItems } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -67,10 +68,14 @@ export function AppWindow({ className }: { className?: string }) {
             role="img"
             aria-label="Cove with its list of all items: three articles from three sites, below a picture of a harbor."
             className={cn(
-                'flex overflow-hidden rounded-2xl border bg-card text-left font-sans text-card-foreground shadow-2xl select-none',
+                'relative flex overflow-hidden rounded-2xl border bg-card text-left font-sans text-card-foreground shadow-2xl select-none',
                 className,
             )}
         >
+            <LandingGround
+                of="card"
+                className="absolute inset-0 z-10 opacity-0"
+            />
             <Sidebar />
             <div className="@container min-w-0 flex-1">
                 <Banner />
@@ -166,11 +171,11 @@ function Count({ value }: { value?: number }) {
 
 function Banner() {
     return (
-        <div className="relative isolate flex h-30 flex-col justify-center overflow-hidden rounded-t-[calc(1rem-1px)] px-4 pb-4 [view-transition-name:banner] in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 lg:rounded-tl-none forced-colors:h-auto forced-colors:py-4">
-            <p className="font-display text-3xl leading-tight transition-colors duration-900 md:text-4xl md:leading-tight">
+        <div className="relative isolate flex h-30 flex-col justify-center overflow-hidden rounded-t-[calc(1rem-1px)] px-4 pb-4 in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 lg:rounded-tl-none forced-colors:h-auto forced-colors:py-4">
+            <p className="font-display text-3xl leading-tight md:text-4xl md:leading-tight">
                 All Items
             </p>
-            <p className="text-sm transition-colors duration-900 md:text-base dark:text-foreground/85">
+            <p className="text-sm md:text-base dark:text-foreground/85">
                 12 unread · <span className="max-sm:hidden">Updated </span>2m
                 ago
             </p>

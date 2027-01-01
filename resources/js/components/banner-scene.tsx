@@ -5,30 +5,19 @@ import { SunAndMoon } from '@/components/sun-and-moon';
 import { ThemeSwitch } from '@/components/theme-switch';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { onAppearanceChange, useAppearance } from '@/hooks/use-appearance';
+import { useIsVisible } from '@/hooks/use-is-visible';
 import { useMovingScenery } from '@/hooks/use-moving-scenery';
 import { fadePage, isReady, nextFrames } from '@/hooks/use-scene-change';
+import { findLayers, loadLayers } from '@/lib/scene-layers';
 
 const pictures = { light: day, dark: night };
-const loadedLayers: Partial<Record<ResolvedAppearance, string>> = {};
 
-/**
- * The browser already has the file of the still picture. Without the element around them, its layers can move one by one. Their size rules have to follow the header instead of the window.
- */
-async function loadLayers(theme: ResolvedAppearance): Promise<void> {
-    if (loadedLayers[theme]) {
-        return;
-    }
-
-    const response = await fetch(pictures[theme]);
-
-    if (!response.ok) {
-        throw new Error(`The scene failed to load: ${response.status}`);
-    }
-
-    loadedLayers[theme] = (await response.text())
-        .replace(/^<svg[^>]*>/, '')
-        .replace(/<\/svg>\s*$/, '')
-        .replaceAll('@media (', '@container (');
+/** The layers of both themes that are there already. */
+function findAll(): Record<ResolvedAppearance, string | undefined> {
+    return {
+        light: findLayers(pictures.light),
+        dark: findLayers(pictures.dark),
+    };
 }
 
 async function loadPicture(theme: ResolvedAppearance): Promise<void> {
@@ -44,31 +33,15 @@ export function BannerScene() {
     const container = useRef<HTMLDivElement>(null);
     const { resolvedAppearance } = useAppearance();
     const canMove = useMovingScenery('(prefers-reduced-motion: no-preference)');
-    const [layers, setLayers] = useState({ ...loadedLayers });
-    const [isVisible, setIsVisible] = useState(false);
+    const [layers, setLayers] = useState(findAll);
+    // This is also never the case with high contrast, which hides it.
+    const isVisible = useIsVisible(container);
     const [hasBothScenes, setHasBothScenes] = useState(false);
 
     useEffect(() => {
-        let isInView = false;
-        const update = () => setIsVisible(isInView && !document.hidden);
-        // This is also never in view with high contrast, which hides it.
-        const observer = new IntersectionObserver((entries) => {
-            isInView = entries.at(-1)!.isIntersecting;
-            update();
-        });
-        observer.observe(container.current!);
-        document.addEventListener('visibilitychange', update);
-
-        return () => {
-            observer.disconnect();
-            document.removeEventListener('visibilitychange', update);
-        };
-    }, []);
-
-    useEffect(() => {
         if (canMove && isVisible) {
-            loadLayers(resolvedAppearance).then(
-                () => setLayers({ ...loadedLayers }),
+            loadLayers(pictures[resolvedAppearance]).then(
+                () => setLayers(findAll()),
                 () => {},
             );
         }
@@ -79,8 +52,8 @@ export function BannerScene() {
         const other = document.documentElement.classList.contains('dark')
             ? 'light'
             : 'dark';
-        await (canMove ? loadLayers(other) : loadPicture(other));
-        setLayers({ ...loadedLayers });
+        await (canMove ? loadLayers(pictures[other]) : loadPicture(other));
+        setLayers(findAll());
         setHasBothScenes(true);
     }, [canMove]);
 
@@ -123,32 +96,36 @@ export function BannerScene() {
                 className="banner-scene @container pointer-events-none absolute inset-x-0 top-0 -z-10 h-30 overflow-hidden select-none in-data-[contrast=high]:hidden forced-colors:hidden"
             >
                 {/* The styles choose the scene, because the server does not know the theme. The browser only loads the one it shows. */}
-                {(['light', 'dark'] as const).map((theme) => (
-                    <div
-                        key={theme}
-                        data-scene={theme}
-                        data-paused={
-                            isVisible && theme === resolvedAppearance
-                                ? undefined
-                                : ''
-                        }
-                    >
-                        {canMove && layers[theme] ? (
-                            <div
-                                dangerouslySetInnerHTML={{
-                                    __html: layers[theme],
-                                }}
-                            />
-                        ) : (
-                            <img
-                                src={pictures[theme]}
-                                alt=""
-                                loading="lazy"
-                                className="h-30 w-full max-w-none"
-                            />
-                        )}
-                    </div>
-                ))}
+                {(['light', 'dark'] as const).map((theme) => {
+                    const content = canMove ? layers[theme] : undefined;
+
+                    return (
+                        <div
+                            key={theme}
+                            data-scene={theme}
+                            data-paused={
+                                isVisible && theme === resolvedAppearance
+                                    ? undefined
+                                    : ''
+                            }
+                        >
+                            {content ? (
+                                <div
+                                    dangerouslySetInnerHTML={{
+                                        __html: content,
+                                    }}
+                                />
+                            ) : (
+                                <img
+                                    src={pictures[theme]}
+                                    alt=""
+                                    loading="lazy"
+                                    className="h-30 w-full max-w-none"
+                                />
+                            )}
+                        </div>
+                    );
+                })}
             </div>
             <div className="@container pointer-events-none absolute inset-x-0 top-0 h-30 in-data-[contrast=high]:hidden forced-colors:hidden">
                 <div className="banner-sky group absolute inset-0">
