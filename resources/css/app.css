@@ -990,6 +990,54 @@
 }
 
 /*
+ * It has the colors of the painting where that fades into it, which is 8rem above its end. The glow of the moon is the part that the painting cuts off.
+ */
+.landing-sky {
+    isolation: isolate;
+    view-transition-name: landing-sky;
+
+    [data-theme='light'] {
+        --cloud: #f6c8a9;
+        background: linear-gradient(
+            #fbe5d0,
+            #fdf0e0 calc(100% - 14rem),
+            #fdf2e2 calc(100% - 9rem)
+        );
+    }
+
+    [data-theme='dark'] {
+        --cloud: #22333f;
+        background:
+            radial-gradient(
+                circle 34.4cqw at 27cqw calc(100% - 9.5rem + 21cqw),
+                rgb(127 155 176 / 0.2) 42%,
+                rgb(127 155 176 / 0.1) 58%,
+                rgb(127 155 176 / 0.04) 76%,
+                transparent
+            ),
+            linear-gradient(#040e15, #0b1a24 calc(100% - 9rem));
+    }
+
+    /* The glow of the painting goes on upward while the theme changes. */
+    &.day-and-night .dusk::before {
+        background: radial-gradient(
+            ellipse 110cqw 26rem at 27cqw calc(100% - 7rem),
+            rgb(196 92 128 / 0.6),
+            rgb(196 92 128 / 0.42) 30%,
+            rgb(196 92 128 / 0.15) 65%,
+            transparent
+        );
+    }
+
+    .cloud {
+        position: absolute;
+        aspect-ratio: 414 / 88;
+        background: var(--cloud);
+        mask-size: 100% 100%;
+    }
+}
+
+/*
  * The numbers are pixels of the painting. The sky is the part of it where the sun and the moon move, and its mask has the shape of the hills.
  */
 .landing-horizon {
@@ -1137,8 +1185,10 @@
     .moonlight {
         opacity: 0;
     }
+}
 
-    /* A warm glow over the horizon halfway through. One of the two is always out of sight, except during the change. */
+/* A warm glow over the horizon halfway through. One of the two is always out of sight, except during the change. */
+:is(.landing-horizon, .landing-sky) {
     .dusk {
         position: absolute;
         inset: 0;
@@ -1201,6 +1251,7 @@
     }
 }
 
+::view-transition-old(landing-sky),
 ::view-transition-old(landing-hero),
 ::view-transition-old(landing-sunset),
 ::view-transition-old(landing-nook),
@@ -1208,6 +1259,7 @@
     display: none;
 }
 
+:root::view-transition-new(landing-sky),
 :root::view-transition-new(landing-hero),
 :root::view-transition-new(landing-sunset),
 :root::view-transition-new(landing-nook),

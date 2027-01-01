@@ -5,6 +5,7 @@ import AppLogo from '@/components/app-logo';
 import { AppWindow } from '@/components/app-window';
 import { LandingHorizon } from '@/components/landing-horizon';
 import { LandingNook } from '@/components/landing-nook';
+import { LandingSky } from '@/components/landing-sky';
 import { LandingPicture } from '@/components/landing-picture';
 import { SkipLink } from '@/components/skip-link';
 import { ThemeSwitch } from '@/components/theme-switch';
@@ -212,68 +213,73 @@ export default function Welcome() {
                             aria-labelledby="intro"
                             className="relative pb-4 [--head:5.25rem] [--sky:max(0rem,5.75rem-6.3cqw,25.5rem-33cqw)] md:not-in-data-[contrast=high]:min-h-[calc(var(--sky)+64cqw-var(--head))]"
                         >
-                            <div className="relative z-10 mx-auto max-w-page px-4 pt-6 [view-transition-name:landing-intro] md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8">
-                                <Eyebrow>
-                                    <Rss
-                                        aria-hidden="true"
-                                        className="size-4"
-                                    />
-                                    Personal RSS reader
-                                </Eyebrow>
-                                <h1
-                                    id="intro"
-                                    className="mt-4 font-editorial text-[clamp(2.75rem,5.4cqw,5.25rem)] leading-[1.02] font-semibold tracking-tight"
-                                >
-                                    <span className="block">Your feeds. </span>
-                                    <span className="block italic">
-                                        At your pace.
-                                    </span>
-                                </h1>
-                                <p className="mt-4 max-w-sm text-lg text-balance">
-                                    New articles from the sites you love,
-                                    without ads or noise.
-                                </p>
-                                {/* Phones have two equal buttons in a row, or below each other when they do not fit. Larger screens have the note above them, where the sea is not behind it. */}
-                                <div
-                                    className={cn(
-                                        'mt-7 flex flex-col gap-3',
-                                        !auth.user && 'md:mt-4',
-                                    )}
-                                >
+                            <div className="relative">
+                                <LandingSky />
+                                <div className="relative z-10 mx-auto max-w-page px-4 pt-6 [view-transition-name:landing-intro] md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8">
+                                    <Eyebrow>
+                                        <Rss
+                                            aria-hidden="true"
+                                            className="size-4"
+                                        />
+                                        Personal RSS reader
+                                    </Eyebrow>
+                                    <h1
+                                        id="intro"
+                                        className="mt-4 font-editorial text-[clamp(2.75rem,5.4cqw,5.25rem)] leading-[1.02] font-semibold tracking-tight"
+                                    >
+                                        <span className="block">
+                                            Your feeds.{' '}
+                                        </span>
+                                        <span className="block italic">
+                                            At your pace.
+                                        </span>
+                                    </h1>
+                                    <p className="mt-4 max-w-sm text-lg text-balance">
+                                        New articles from the sites you love,
+                                        without ads or noise.
+                                    </p>
+                                    {/* Phones have two equal buttons in a row, or below each other when they do not fit. Larger screens have the note above them, where the sea is not behind it. */}
                                     <div
                                         className={cn(
-                                            'flex flex-wrap gap-3',
-                                            !auth.user &&
-                                                'max-sm:grid max-sm:max-w-md max-sm:grid-cols-[repeat(auto-fit,minmax(9.75rem,1fr))]',
+                                            'mt-7 flex flex-col gap-3',
+                                            !auth.user && 'md:mt-4',
                                         )}
                                     >
-                                        <StartButton />
+                                        <div
+                                            className={cn(
+                                                'flex flex-wrap gap-3',
+                                                !auth.user &&
+                                                    'max-sm:grid max-sm:max-w-md max-sm:grid-cols-[repeat(auto-fit,minmax(9.75rem,1fr))]',
+                                            )}
+                                        >
+                                            <StartButton />
+                                            {!auth.user && (
+                                                <TryAsGuest
+                                                    size="lg"
+                                                    variant="outline"
+                                                    className={cn(
+                                                        buttonClass,
+                                                        'border-primary',
+                                                    )}
+                                                >
+                                                    <Compass aria-hidden="true" />
+                                                    Try the demo
+                                                </TryAsGuest>
+                                            )}
+                                        </div>
                                         {!auth.user && (
-                                            <TryAsGuest
-                                                size="lg"
-                                                variant="outline"
-                                                className={cn(
-                                                    buttonClass,
-                                                    'border-primary',
-                                                )}
-                                            >
-                                                <Compass aria-hidden="true" />
-                                                Try the demo
-                                            </TryAsGuest>
+                                            <p className="text-sm md:order-first">
+                                                No account needed for the demo.
+                                            </p>
                                         )}
                                     </div>
-                                    {!auth.user && (
-                                        <p className="text-sm md:order-first">
-                                            No account needed for the demo.
-                                        </p>
-                                    )}
                                 </div>
                             </div>
                             <LandingHorizon
                                 name="hero"
                                 sizes="(min-width: 48rem) 100vw, 165vw"
                                 isFirst
-                                className="relative mt-2 -ml-[65%] aspect-3/2 w-[165%] md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full"
+                                className="relative -mt-4 -ml-[65%] aspect-3/2 w-[165%] max-md:mask-t-from-90% max-md:mask-t-to-97% md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full"
                             />
                             <div className="relative z-10 mx-auto max-w-6xl px-4 [view-transition-name:landing-window] max-md:mt-10 not-in-data-[contrast=high]:max-md:-mt-[34cqw] md:px-10">
                                 <AppWindow />
