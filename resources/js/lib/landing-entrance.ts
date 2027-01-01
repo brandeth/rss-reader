@@ -1,4 +1,16 @@
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
+import type { Place, Sheet } from '@/lib/pencil';
+import {
+    addPaper,
+    clearSheet,
+    createLine,
+    createSheet,
+    drawBlot,
+    drawSheet,
+    pencils,
+} from '@/lib/pencil';
+import type { BannerSketch } from '@/lib/window-sketch';
+import { sketchFrame, sketchRow } from '@/lib/window-sketch';
 
 /** Times are in milliseconds from the start, and places are in pixels of the painting. */
 type Sketch = {
@@ -28,29 +40,15 @@ type SketchLine = [
     points: number[],
 ];
 
-type Line = {
-    color: string;
-    width: number;
-    opacity: number;
-    start: number;
-    duration: number;
-    points: { x: number; y: number; distance: number }[];
-    /** How far it is drawn already. */
-    drawn: number;
-};
-
-const size = { width: 1536, height: 1024 };
-/** Sharp enough for soft lines, and much faster than all pixels of a sharp screen. */
-const widestCanvas = 1600;
+/** The width of the painting. */
+const paintingWidth = 1536;
 const fade = { start: 2150, duration: 600 };
-
-const pencils = {
-    light: ['#398088', '#155550', '#287566', '#a55b24', '#bd722b'],
-    dark: ['#86aebb', '#c4dcd4', '#8fbdb3', '#c99f72', '#d9b384'],
-};
+/** When the articles that are on the screen already start. */
+const firstRow = 1450;
 
 const waiting = new Set<() => void>();
 let finish: (() => void) | null = null;
+let showRows: (() => void) | null = null;
 
 /** Run something that would slow down the entrance once it is over, or right away when there is none. */
 export function afterEntrance(run: () => void): () => void {
@@ -70,16 +68,25 @@ export function isDrawing(): boolean {
     return document.documentElement.dataset.entrance === 'play';
 }
 
-/** Show the painting soon, such as when the theme is about to change. */
+/** Show everything soon, such as when the theme is about to change. */
 export function endEntrance(): void {
     finish?.();
+    showRows?.();
 }
 
-function close(canvas: HTMLCanvasElement): void {
+function findSheets(): HTMLCanvasElement[] {
+    return [
+        ...document.querySelectorAll<HTMLCanvasElement>('.landing .entrance'),
+    ];
+}
+
+function close(): void {
     delete document.documentElement.dataset.entrance;
-    // This frees its memory.
-    canvas.width = 0;
-    canvas.height = 0;
+
+    for (const canvas of findSheets()) {
+        clearSheet(canvas);
+        canvas.style.removeProperty('height');
+    }
 
     const runs = [...waiting];
     waiting.clear();
@@ -89,105 +96,24 @@ function close(canvas: HTMLCanvasElement): void {
 function readLine(
     [color, width, opacity, start, duration, values]: SketchLine,
     theme: ResolvedAppearance,
-): Line {
-    const points: Line['points'] = [];
+) {
+    const places: Place[] = [];
     let x = 0;
     let y = 0;
-    let distance = 0;
 
     for (let index = 0; index < values.length; index += 2) {
         x += values[index] / 2;
         y += values[index + 1] / 2;
-        distance +=
-            index > 0 ? Math.hypot(values[index], values[index + 1]) / 2 : 0;
-        points.push({ x, y, distance });
+        places.push([x, y]);
     }
 
-    return {
+    return createLine(places, {
         color: pencils[theme][color],
         width,
         opacity,
         start,
         duration,
-        points,
-        drawn: 0,
-    };
-}
-
-/** Only add what is new since the last frame. */
-function drawLine(
-    context: CanvasRenderingContext2D,
-    line: Line,
-    time: number,
-): void {
-    const { points, drawn } = line;
-    const length = points[points.length - 1].distance;
-    const reached =
-        length * Math.min(1, Math.max(0, time - line.start) / line.duration);
-
-    if (reached <= drawn) {
-        return;
-    }
-
-    context.strokeStyle = line.color;
-    context.globalAlpha = line.opacity;
-    context.lineWidth = line.width;
-    context.beginPath();
-
-    for (let index = 1; index < points.length; index++) {
-        const from = points[index - 1];
-        const to = points[index];
-
-        if (to.distance <= drawn || to.distance === from.distance) {
-            continue;
-        }
-
-        const place = (distance: number) => {
-            const part =
-                (distance - from.distance) / (to.distance - from.distance);
-
-            return [
-                from.x + (to.x - from.x) * part,
-                from.y + (to.y - from.y) * part,
-            ] as const;
-        };
-
-        if (from.distance <= drawn) {
-            context.moveTo(...place(drawn));
-        }
-
-        if (to.distance >= reached) {
-            context.lineTo(...place(reached));
-            break;
-        }
-
-        context.lineTo(to.x, to.y);
-    }
-
-    context.stroke();
-    line.drawn = reached;
-}
-
-/** A blot with a soft edge, as a small picture, because that is fast to draw at any size. */
-function drawBlot(outline: number[]): HTMLCanvasElement {
-    const blot = document.createElement('canvas');
-    blot.width = 256;
-    blot.height = 256;
-    const context = blot.getContext('2d')!;
-    context.translate(128, 128);
-    context.globalAlpha = 0.16;
-
-    for (let scale = 1.12; scale > 0.7; scale -= 0.035) {
-        context.beginPath();
-
-        for (let index = 0; index < outline.length; index += 2) {
-            context.lineTo(outline[index] * scale, outline[index + 1] * scale);
-        }
-
-        context.fill();
-    }
-
-    return blot;
+    });
 }
 
 /** Resolves with nothing when it takes too long. */
@@ -201,42 +127,13 @@ function inTime<T>(loading: Promise<T>, longest: number): Promise<T | null> {
 }
 
 /**
- * Draw the painting with a pencil and let the color flow in. The canvas is a sheet of paper over the painting: the lines are drawn on it, and the color is the painting below, where the paper is washed away.
+ * Draw the painting with a pencil and let the color flow in. Each canvas is a sheet of paper over the finished page: the lines are drawn on it, and the color is what is below, where the paper is washed away.
  */
-function play(
-    canvas: HTMLCanvasElement,
-    sketch: Sketch,
-    theme: ResolvedAppearance,
-): void {
-    const context = canvas.getContext('2d');
-
-    if (!context) {
-        close(canvas);
-
-        return;
-    }
-
-    const width = Math.min(
-        widestCanvas,
-        Math.round(canvas.clientWidth * Math.min(2, window.devicePixelRatio)),
-    );
-    canvas.width = width;
-    canvas.height = Math.round((width / size.width) * size.height);
-    const style = getComputedStyle(canvas);
-    const paper = context.createLinearGradient(0, 0, 0, canvas.height / 2);
-    paper.addColorStop(0, style.getPropertyValue('--paper-top').trim());
-    paper.addColorStop(1, style.getPropertyValue('--paper').trim());
-    context.fillStyle = paper;
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.scale(width / size.width, width / size.width);
-    context.lineJoin = 'round';
+function play(sheets: Sheet[]): void {
+    const canvases = findSheets();
+    sheets.forEach(addPaper);
     document.documentElement.dataset.entrance = 'play';
 
-    const blots = sketch.blots.map(drawBlot);
-    let lines = [...sketch.lines, ...(theme === 'light' ? sketch.sun : [])].map(
-        (line) => readLine(line, theme),
-    );
-    let washes = sketch.washes;
     let start = 0;
     let last = 0;
     let slow = 0;
@@ -246,20 +143,20 @@ function play(
     const leave = (duration: number) => {
         if (!isFading) {
             isFading = true;
-            const over = () => {
-                isOver = true;
-                finish = null;
-                close(canvas);
-            };
-            canvas
-                .animate(
+            const fades = canvases.map((canvas) =>
+                canvas.animate(
                     { opacity: [1, 0] },
                     { duration, easing: 'ease-in-out', fill: 'forwards' },
-                )
-                .finished.then((animation) => {
-                    over();
-                    animation.cancel();
-                }, over);
+                ),
+            );
+            void Promise.allSettled(fades.map(({ finished }) => finished)).then(
+                () => {
+                    isOver = true;
+                    finish = null;
+                    close();
+                    fades.forEach((animation) => animation.cancel());
+                },
+            );
         }
     };
     finish = () => leave(200);
@@ -274,37 +171,11 @@ function play(
         // A device that cannot keep up gets the painting instead.
         slow = last && now - last > 30 ? slow + 1 : Math.max(0, slow - 0.5);
         last = now;
-
-        context.globalCompositeOperation = 'source-over';
-        lines = lines.filter((line) => {
-            if (line.start < time) {
-                drawLine(context, line, time);
-            }
-
-            return time < line.start + line.duration;
-        });
-
-        context.globalCompositeOperation = 'destination-out';
-        context.globalAlpha = 1;
-        washes = washes.filter(([blot, x, y, scaleX, scaleY, from, length]) => {
-            const progress = Math.min(1, Math.max(0, time - from) / length);
-
-            if (progress > 0) {
-                const reach = 128 * (1 - (1 - progress) ** 2);
-                context.drawImage(
-                    blots[blot],
-                    x - reach * scaleX,
-                    y - reach * scaleY,
-                    2 * reach * scaleX,
-                    2 * reach * scaleY,
-                );
-            }
-
-            return progress < 1;
-        });
+        sheets.forEach((sheet) => drawSheet(sheet, time));
 
         if (slow > 8) {
             leave(300);
+            showRows?.();
         } else if (time > fade.start) {
             leave(fade.duration);
         }
@@ -314,10 +185,129 @@ function play(
     requestAnimationFrame(draw);
 }
 
+/** Put the frame of the window on a sheet, as far as it is on the screen. */
+function createFrame(
+    canvas: HTMLCanvasElement,
+    banner: BannerSketch,
+    theme: ResolvedAppearance,
+    blots: HTMLCanvasElement[],
+): Sheet | null {
+    const { top, width, height } = canvas.getBoundingClientRect();
+    const visibleHeight = Math.min(height, window.innerHeight - top + 80);
+
+    if (width === 0 || visibleHeight <= 80) {
+        canvas.style.height = '0';
+
+        return null;
+    }
+
+    const content = sketchFrame(
+        canvas.parentElement!,
+        banner,
+        theme,
+        visibleHeight,
+    );
+    canvas.style.height = `${visibleHeight}px`;
+
+    return createSheet(canvas, width, { ...content, blots });
+}
+
+/** Write one row of the list, and then let its text appear. */
+function writeRow(row: HTMLElement): void {
+    const duration = 380;
+    const theme = document.documentElement.classList.contains('dark')
+        ? 'dark'
+        : 'light';
+    const canvas = document.createElement('canvas');
+    canvas.className = 'row-sheet';
+    row.append(canvas);
+    const sheet = createSheet(canvas, canvas.clientWidth, {
+        lines: sketchRow(row, theme, duration),
+        washes: [],
+        blots: [],
+    });
+    let start = 0;
+
+    const draw = (now: number) => {
+        start ||= now;
+
+        if (sheet && canvas.isConnected && now - start < duration) {
+            drawSheet(sheet, now - start);
+            requestAnimationFrame(draw);
+
+            return;
+        }
+
+        if (sheet) {
+            drawSheet(sheet, duration);
+        }
+
+        delete row.dataset.hidden;
+        const remove = () => canvas.remove();
+        canvas
+            .animate(
+                { opacity: [1, 0] },
+                { duration: 350, easing: 'ease-in-out', fill: 'forwards' },
+            )
+            .finished.then(remove, remove);
+    };
+    requestAnimationFrame(draw);
+}
+
+/** Hide the articles until someone sees them, and then write them one after the other. */
+function prepareRows(): void {
+    const rows = [
+        ...document.querySelectorAll<HTMLElement>('.landing [data-row]'),
+    ];
+    const queue: HTMLElement[] = [];
+    let timer: number | undefined;
+
+    const writeNext = () => {
+        const row = queue.shift();
+        timer = row && window.setTimeout(writeNext, 110);
+
+        if (row?.isConnected && 'hidden' in row.dataset) {
+            writeRow(row);
+        }
+    };
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const { target, isIntersecting } of entries) {
+                if (isIntersecting) {
+                    observer.unobserve(target);
+                    queue.push(target as HTMLElement);
+                }
+            }
+
+            timer ??= window.setTimeout(writeNext);
+        },
+        { threshold: 0.4 },
+    );
+    rows.forEach((row) => (row.dataset.hidden = ''));
+    const first = window.setTimeout(
+        () => rows.forEach((row) => observer.observe(row)),
+        firstRow,
+    );
+
+    showRows = () => {
+        showRows = null;
+        clearTimeout(first);
+        clearTimeout(timer);
+        observer.disconnect();
+        rows.forEach((row) => delete row.dataset.hidden);
+    };
+}
+
+async function load<T>(url: string): Promise<T> {
+    const response = await fetch(url);
+
+    return response.json() as Promise<T>;
+}
+
 /** Start the entrance once the painting is there. The page decides before it shows anything whether there is one. */
 export function startEntrance(
     canvas: HTMLCanvasElement,
-    sketchUrl: string,
+    urls: { painting: string; banner: string },
 ): () => void {
     const root = document.documentElement;
     let isCancelled = false;
@@ -331,7 +321,8 @@ export function startEntrance(
         `[data-theme='${theme}']:not(.details) img, .${theme === 'dark' ? 'moon' : 'sun'}`,
     );
     const loading = Promise.all([
-        fetch(sketchUrl).then((response) => response.json() as Promise<Sketch>),
+        load<Sketch>(urls.painting),
+        load<BannerSketch>(urls.banner),
         ...[...pictures].map((image) => image.decode()),
     ]);
 
@@ -349,15 +340,49 @@ export function startEntrance(
         const { bottom, height } = canvas.getBoundingClientRect();
 
         // It would be over before anyone scrolls back to it.
-        if (loaded && height > 0 && bottom > 0) {
-            play(canvas, loaded[0], theme);
-        } else {
-            close(canvas);
+        if (!loaded || height === 0 || bottom <= 0) {
+            close();
+
+            return;
         }
+
+        const [sketch, banner] = loaded;
+        const blots = sketch.blots.map(drawBlot);
+        const painting = createSheet(canvas, paintingWidth, {
+            lines: [
+                ...sketch.lines,
+                ...(theme === 'light' ? sketch.sun : []),
+            ].map((line) => readLine(line, theme)),
+            washes: sketch.washes.map(
+                ([blot, x, y, scaleX, scaleY, start, duration]) => ({
+                    blot,
+                    x,
+                    y,
+                    scaleX,
+                    scaleY,
+                    start,
+                    duration,
+                }),
+            ),
+            blots,
+        });
+
+        if (!painting) {
+            close();
+
+            return;
+        }
+
+        const frames = findSheets()
+            .filter((sheet) => sheet !== canvas)
+            .map((sheet) => createFrame(sheet, banner, theme, blots))
+            .filter((sheet) => sheet !== null);
+        prepareRows();
+        play([painting, ...frames]);
     });
 
     return () => {
         isCancelled = true;
-        finish?.();
+        endEntrance();
     };
 }

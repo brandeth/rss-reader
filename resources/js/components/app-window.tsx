@@ -66,6 +66,7 @@ export function AppWindow({ className }: { className?: string }) {
     return (
         <div
             role="img"
+            data-window=""
             aria-label="Cove with its list of all items: three articles from three sites, below a picture of a harbor."
             className={cn(
                 'relative isolate flex overflow-hidden rounded-2xl p-px text-left font-sans text-card-foreground shadow-2xl select-none',
@@ -79,34 +80,53 @@ export function AppWindow({ className }: { className?: string }) {
                 of="edge"
                 className="absolute inset-0 z-10 rounded-[inherit]"
             />
+            {/* The paper of the entrance. The articles are above it, because a pencil writes them later. */}
+            <canvas
+                aria-hidden="true"
+                className="entrance pointer-events-none z-20"
+            />
             <Sidebar />
             <div className="@container min-w-0 flex-1">
                 <Banner />
                 <div data-blends="">
-                    <div className="flex h-14 items-center border-b px-4 md:px-6">
-                        <p className="flex h-full items-center border-y-3 border-transparent border-b-primary px-3 font-semibold text-selected-foreground">
+                    <div
+                        data-pencil="bottom"
+                        className="flex h-14 items-center border-b px-4 md:px-6"
+                    >
+                        <p
+                            data-pencil="words bottom"
+                            className="flex h-full items-center border-y-3 border-transparent border-b-primary px-3 font-semibold text-selected-foreground"
+                        >
                             All
                         </p>
-                        <p className="px-4 font-medium text-muted-foreground">
+                        <p
+                            data-pencil="words"
+                            className="px-4 font-medium text-muted-foreground"
+                        >
                             Unread
                         </p>
                         <div className="ml-auto hidden gap-2 text-sm font-medium @xl:flex">
-                            <p className={buttonClass}>
+                            <p data-pencil="box words" className={buttonClass}>
                                 <RefreshCw className="size-4" />
                                 Refresh
                             </p>
-                            <p className={buttonClass}>
+                            <p data-pencil="box words" className={buttonClass}>
                                 <CheckCheck className="size-4" />
                                 Mark all read
                             </p>
                         </div>
-                        <p className={cn(buttonClass, 'ml-auto @xl:hidden')}>
+                        <p
+                            data-pencil="box"
+                            className={cn(buttonClass, 'ml-auto @xl:hidden')}
+                        >
                             <Ellipsis className="size-4" />
                         </p>
                     </div>
-                    <p className="flex items-center gap-4 px-4 pt-5 pb-2 text-xs font-semibold tracking-widest text-selected-foreground uppercase after:h-px after:flex-1 after:bg-border md:px-6">
-                        Today
-                    </p>
+                    <div data-row="" className="relative z-30">
+                        <p className="flex items-center gap-4 px-4 pt-5 pb-2 text-xs font-semibold tracking-widest text-selected-foreground uppercase after:h-px after:flex-1 after:bg-border md:px-6">
+                            Today
+                        </p>
+                    </div>
                     <ul className="divide-y">
                         {articles.map((article) => (
                             <Article key={article.title} {...article} />
@@ -125,13 +145,17 @@ function Sidebar() {
     return (
         <div
             data-blends=""
+            data-pencil="right"
             className="hidden w-52 shrink-0 border-r bg-sidebar text-sm text-sidebar-foreground lg:block"
         >
             <div className="p-2">
                 <p className="flex h-12 items-center gap-2 px-2">
                     <AppLogo />
                 </p>
-                <p className="mt-1 flex h-9 items-center justify-center gap-2 rounded-md bg-primary font-semibold text-primary-foreground">
+                <p
+                    data-pencil="box words"
+                    className="mt-1 flex h-9 items-center justify-center gap-2 rounded-md bg-primary font-semibold text-primary-foreground"
+                >
                     <Plus className="size-4" />
                     Add feed
                 </p>
@@ -140,6 +164,7 @@ function Sidebar() {
                 {mainNavItems.map(({ title, icon: Icon }, index) => (
                     <li
                         key={title}
+                        data-pencil="words"
                         className={cn(
                             'flex h-8 items-center gap-2 rounded-md px-2',
                             index === 0 &&
@@ -152,13 +177,20 @@ function Sidebar() {
                     </li>
                 ))}
             </ul>
-            <div className="border-t px-2 pt-4">
-                <p className="px-2 text-xs font-semibold tracking-widest text-muted-foreground uppercase">
+            <div data-pencil="top" className="border-t px-2 pt-4">
+                <p
+                    data-pencil="words"
+                    className="px-2 text-xs font-semibold tracking-widest text-muted-foreground uppercase"
+                >
                     Categories
                 </p>
                 <ul className="mt-2">
                     {categories.map(({ title, count }) => (
-                        <li key={title} className="flex h-8 items-center px-2">
+                        <li
+                            key={title}
+                            data-pencil="words"
+                            className="flex h-8 items-center px-2"
+                        >
                             {title}
                             <Count value={count} />
                         </li>
@@ -179,12 +211,21 @@ function Count({ value }: { value?: number }) {
 
 function Banner() {
     return (
-        <div className="relative isolate flex h-30 flex-col justify-center overflow-hidden rounded-t-[calc(1rem-1px)] px-4 pb-4 in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 lg:rounded-tl-none forced-colors:h-auto forced-colors:py-4">
+        <div
+            data-pencil="banner"
+            className="relative isolate flex h-30 flex-col justify-center overflow-hidden rounded-t-[calc(1rem-1px)] px-4 pb-4 in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 lg:rounded-tl-none forced-colors:h-auto forced-colors:py-4"
+        >
             <div data-blends="">
-                <p className="font-display text-3xl leading-tight md:text-4xl md:leading-tight">
+                <p
+                    data-pencil="words"
+                    className="font-display text-3xl leading-tight md:text-4xl md:leading-tight"
+                >
                     All Items
                 </p>
-                <p className="text-sm md:text-base dark:text-foreground/85">
+                <p
+                    data-pencil="words"
+                    className="text-sm md:text-base dark:text-foreground/85"
+                >
                     12 unread · <span className="max-sm:hidden">Updated </span>
                     2m ago
                 </p>
@@ -239,7 +280,10 @@ function Article({
     const ReadIcon = isRead ? Circle : CircleCheck;
 
     return (
-        <li className="flex gap-3 px-4 py-3 md:px-6">
+        <li
+            data-row="line"
+            className="relative z-30 flex gap-3 px-4 py-3 md:px-6"
+        >
             <span
                 className={cn(
                     'mt-1.5 size-2 shrink-0 rounded-full',
