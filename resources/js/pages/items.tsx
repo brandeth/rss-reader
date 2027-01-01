@@ -86,7 +86,14 @@ export default function Items({
                 <PageBar
                     key={path}
                     title={title}
-                    icon={feed && <FeedIcon url={feed.iconUrl} />}
+                    icon={
+                        feed && (
+                            <FeedIcon
+                                url={feed.iconUrl}
+                                className="max-md:hidden"
+                            />
+                        )
+                    }
                     count={unreadCount}
                 >
                     <PageTabs
