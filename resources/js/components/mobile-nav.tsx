@@ -1,8 +1,10 @@
 import { Link } from '@inertiajs/react';
 import { Rss } from 'lucide-react';
+import { FeedsPanel } from '@/components/feeds-panel';
 import { useSidebar } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { mobileNavItems } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
 import { discover } from '@/routes';
 import { index as manageFeeds } from '@/routes/subscriptions';
 import type { NavItem } from '@/types';
@@ -13,26 +15,38 @@ const itemClassName =
 const middle = mobileNavItems.length / 2;
 
 /**
- * The menu at the bottom of phones. Feeds opens the sidebar, which has no other button there.
+ * The menu at the bottom of phones. Feeds opens a panel with what larger screens have in the sidebar.
  */
 export function MobileNav() {
+    const { openMobile } = useSidebar();
+
     return (
-        <nav
-            aria-label="Main"
-            className="fixed inset-x-0 bottom-0 z-20 border-t bg-sidebar md:hidden"
-        >
-            <ul className="grid grid-cols-5">
-                {mobileNavItems.slice(0, middle).map((item) => (
-                    <MobileNavLink key={item.title} item={item} />
-                ))}
-                <li>
-                    <FeedsButton />
-                </li>
-                {mobileNavItems.slice(middle).map((item) => (
-                    <MobileNavLink key={item.title} item={item} />
-                ))}
-            </ul>
-        </nav>
+        <>
+            {/* This dims the page behind the panel, but not the menu. */}
+            <div
+                aria-hidden="true"
+                className={cn(
+                    'fixed inset-0 z-30 touch-none bg-black/70 transition-opacity duration-300 md:hidden',
+                    !openMobile && 'pointer-events-none opacity-0',
+                )}
+            />
+            <nav
+                aria-label="Main"
+                className="fixed inset-x-0 bottom-0 z-40 md:hidden"
+            >
+                <ul className="grid grid-cols-5 border-t bg-sidebar">
+                    {mobileNavItems.slice(0, middle).map((item) => (
+                        <MobileNavLink key={item.title} item={item} />
+                    ))}
+                    <li>
+                        <FeedsButton />
+                    </li>
+                    {mobileNavItems.slice(middle).map((item) => (
+                        <MobileNavLink key={item.title} item={item} />
+                    ))}
+                </ul>
+            </nav>
+        </>
     );
 }
 
@@ -57,7 +71,6 @@ function MobileNavLink({ item }: { item: NavItem }) {
 }
 
 function FeedsButton() {
-    const { openMobile, toggleSidebar } = useSidebar();
     const { isCurrentUrl, isCurrentOrParentUrl } = useCurrentUrl();
     const isCurrent =
         isCurrentOrParentUrl(manageFeeds()) ||
@@ -65,17 +78,20 @@ function FeedsButton() {
         isCurrentUrl(discover());
 
     return (
-        <button
-            type="button"
-            data-sidebar="mobile-trigger"
-            aria-haspopup="dialog"
-            aria-expanded={openMobile}
-            aria-current={isCurrent ? 'true' : undefined}
-            onClick={toggleSidebar}
-            className={itemClassName}
-        >
-            <Rss aria-hidden="true" className="size-5" />
-            Feeds
-        </button>
+        <FeedsPanel
+            trigger={
+                <button
+                    type="button"
+                    aria-current={isCurrent ? 'true' : undefined}
+                    className={cn(
+                        itemClassName,
+                        'data-[state=open]:text-selected-foreground',
+                    )}
+                >
+                    <Rss aria-hidden="true" className="size-5" />
+                    Feeds
+                </button>
+            }
+        />
     );
 }
