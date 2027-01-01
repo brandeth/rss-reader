@@ -149,13 +149,14 @@ function copyPart(part: HTMLElement): HTMLElement {
     copy.removeAttribute('data-blends');
     copy.ariaHidden = 'true';
     copy.inert = true;
+    const { width, height } = part.getBoundingClientRect();
     Object.assign(copy.style, {
         position: 'absolute',
         zIndex: getComputedStyle(part).zIndex,
         top: `${part.offsetTop}px`,
         left: `${part.offsetLeft}px`,
-        width: `${part.offsetWidth}px`,
-        height: `${part.offsetHeight}px`,
+        width: `${width}px`,
+        height: `${height}px`,
         minHeight: '0',
         maxWidth: 'none',
         margin: '0',
@@ -166,19 +167,36 @@ function copyPart(part: HTMLElement): HTMLElement {
     return copy;
 }
 
+/** The offsets are whole pixels, but a part can start between two of them. Without this, the new colors would show along one side. */
+function alignCopies(parts: HTMLElement[], copies: HTMLElement[]): void {
+    const shifts = parts.map((part, index) => {
+        const original = part.getBoundingClientRect();
+        const copy = copies[index].getBoundingClientRect();
+
+        return { x: original.left - copy.left, y: original.top - copy.top };
+    });
+
+    shifts.forEach(({ x, y }, index) => {
+        copies[index].style.left = `${parts[index].offsetLeft + x}px`;
+        copies[index].style.top = `${parts[index].offsetTop + y}px`;
+    });
+}
+
 /**
  * Change the theme below a copy of the text and the small pictures, which fades away. The paintings and the plain backgrounds fade by themselves. Only opacity and transforms change, because the browser would have to draw everything else again in every frame.
  */
 function blendTheme(apply: () => void): void {
     const root = document.documentElement;
     const parts = findOnScreen('.landing [data-blends]');
-    const copies = parts.map(copyPart);
-    parts.forEach((part, index) => part.after(copies[index]));
 
     // The boats and birds wait, which leaves more time for the fade.
     root.dataset.themeChanging = '';
     root.toggleAttribute('data-theme-simple', isSlow);
     root.dataset.themeFading = '';
+
+    const copies = parts.map(copyPart);
+    parts.forEach((part, index) => part.after(copies[index]));
+    alignCopies(parts, copies);
     flushSync(apply);
 
     if (!isSlow) {

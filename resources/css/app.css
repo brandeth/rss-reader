@@ -1181,6 +1181,30 @@
         --day: #fffaf2;
         --night: #0c1e28;
     }
+
+    /* Each color fades by itself, because the day would show around the night in the round corners. */
+    &[data-ground='edge'] {
+        background: none;
+
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid #28434f;
+            border-radius: inherit;
+            background: none;
+            transition: opacity var(--change) ease-in-out;
+        }
+
+        &::after {
+            border-color: #e3d3bb;
+        }
+
+        .dark &::after {
+            opacity: 0;
+        }
+    }
 }
 
 /* On a slow device, the sun and the moon still move, but without the glow, and the boats and birds change halfway. */
@@ -1189,6 +1213,11 @@
         transition: visibility 0s calc(var(--change) / 2);
         opacity: 1 !important;
     }
+}
+
+/* The box behind the icon would show around its copy. It comes back after the change, if the mouse is still there. */
+[data-theme-changing] .landing header button {
+    background-color: transparent !important;
 }
 
 /* Text takes its new color at once, below a copy with the old one. What is not on the screen does not have to change slowly. */
@@ -1410,7 +1439,8 @@
 @media (prefers-reduced-motion: reduce) {
     :is(.landing-horizon, .day-and-night, .sun-and-moon) *,
     :is(.landing-horizon, .day-and-night) *::before,
-    [data-ground]::before {
+    [data-ground]::before,
+    [data-ground]::after {
         transition: none !important;
     }
 }

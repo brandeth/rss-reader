@@ -1,13 +1,13 @@
 import { cn } from '@/lib/utils';
 
 /**
- * A plain background that fades from day to night. Only its opacity changes, which is much cheaper than a color that changes. High contrast leaves it out.
+ * A plain background, or the edge of one, that fades from day to night. Only its opacity changes, which is much cheaper than a color that changes. High contrast leaves it out.
  */
 export function LandingGround({
     of,
     className,
 }: {
-    of: 'page' | 'sidebar' | 'card';
+    of: 'page' | 'sidebar' | 'card' | 'edge';
     className?: string;
 }) {
     return (

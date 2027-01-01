@@ -68,11 +68,17 @@ export function AppWindow({ className }: { className?: string }) {
             role="img"
             aria-label="Cove with its list of all items: three articles from three sites, below a picture of a harbor."
             className={cn(
-                'relative isolate flex overflow-hidden rounded-2xl border bg-card text-left font-sans text-card-foreground shadow-2xl select-none',
+                'relative isolate flex overflow-hidden rounded-2xl p-px text-left font-sans text-card-foreground shadow-2xl select-none',
+                // Otherwise, the ground and the edge below have its colors.
+                'in-data-[contrast=high]:border in-data-[contrast=high]:bg-card in-data-[contrast=high]:p-0 forced-colors:border forced-colors:bg-card forced-colors:p-0',
                 className,
             )}
         >
             <LandingGround of="card" className="absolute inset-0 -z-10" />
+            <LandingGround
+                of="edge"
+                className="absolute inset-0 z-10 rounded-[inherit]"
+            />
             <Sidebar />
             <div className="@container min-w-0 flex-1">
                 <Banner />

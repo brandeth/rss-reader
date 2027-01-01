@@ -188,7 +188,7 @@ export default function Welcome() {
                             className="flex shrink-0 items-center gap-0.5 max-lg:ml-auto sm:gap-2"
                         >
                             <ThemeSwitch
-                                className="max-sm:w-9"
+                                className="transition-colors max-sm:w-9"
                                 onPointerEnter={prepareThemeFade}
                                 onFocus={prepareThemeFade}
                             />
