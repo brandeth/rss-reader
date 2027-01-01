@@ -7,6 +7,8 @@ export type AppLayoutProps = {
     children: ReactNode;
     breadcrumbs?: BreadcrumbItem[];
     title?: string;
+    /** Shown before the title, but not in a picture of the sea. */
+    icon?: ReactNode;
     /** A line below the title. */
     summary?: ReactNode;
     /** Show the title in a picture of the sea. */

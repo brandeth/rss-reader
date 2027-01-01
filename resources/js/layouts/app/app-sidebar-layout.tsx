@@ -14,6 +14,7 @@ export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
     title,
+    icon,
     summary,
     hasBanner = false,
     backTo,
@@ -38,6 +39,7 @@ export default function AppSidebarLayout({
                         key={title}
                         breadcrumbs={breadcrumbs}
                         title={title}
+                        icon={icon}
                         summary={summary}
                         backTo={backTo}
                     />

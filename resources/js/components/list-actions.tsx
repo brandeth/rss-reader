@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { CheckCheck, Ellipsis, RefreshCw } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { LayoutSwitch } from '@/components/layout-switch';
 import { Button } from '@/components/ui/button';
 import {
@@ -22,10 +23,13 @@ export function ListActions({
     onRefresh,
     onMarkAllRead,
     hasUnread = false,
+    children,
 }: {
     onRefresh?: () => void;
     onMarkAllRead?: () => void;
     hasUnread?: boolean;
+    /** More items for the end of the menu. */
+    children?: ReactNode;
 }) {
     const { layout } = usePage().props.auth.user;
 
@@ -58,7 +62,7 @@ export function ListActions({
                         <Button
                             variant="outline"
                             size="icon"
-                            aria-label="List options"
+                            aria-label="More options"
                         >
                             <Ellipsis aria-hidden="true" />
                         </Button>
@@ -101,6 +105,7 @@ export function ListActions({
                                 Mark all read
                             </DropdownMenuItem>
                         )}
+                        {children}
                     </DropdownMenuContent>
                 </DropdownMenu>
             </div>

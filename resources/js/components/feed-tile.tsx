@@ -21,7 +21,15 @@ function colorOf(title: string): string {
 /**
  * The icon of a feed on a large tile, or its initials when the website has no icon.
  */
-export function FeedTile({ title, url }: { title: string; url: string }) {
+export function FeedTile({
+    title,
+    url,
+    className,
+}: {
+    title: string;
+    url: string;
+    className?: string;
+}) {
     /** The width of the icon, or 0 when it could not be loaded. */
     const [width, setWidth] = useState<number | null>(null);
 
@@ -40,6 +48,7 @@ export function FeedTile({ title, url }: { title: string; url: string }) {
                 width === 0
                     ? `border-transparent ${colorOf(title)}`
                     : 'bg-white dark:bg-[#ece9df]',
+                className,
             )}
         >
             {width === 0 ? (

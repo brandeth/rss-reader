@@ -16,12 +16,12 @@ import {
     useSidebar,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import { mainNavItems } from '@/lib/navigation';
+import { mainNavItems, mobileSidebarItems } from '@/lib/navigation';
 import { dashboard } from '@/routes';
 import { create, index as manageFeeds } from '@/routes/subscriptions';
 
 export function AppSidebar() {
-    const { setOpenMobile } = useSidebar();
+    const { isMobile, setOpenMobile } = useSidebar();
     const { sidebar } = usePage().props;
     const { isCurrentUrl } = useCurrentUrl();
     const problemCount = sidebar?.problemCount ?? 0;
@@ -63,7 +63,7 @@ export function AppSidebar() {
             <SidebarContent>
                 <nav aria-label="Main">
                     <NavMain
-                        items={mainNavItems}
+                        items={isMobile ? mobileSidebarItems : mainNavItems}
                         unreadCount={sidebar?.unreadCount}
                         savedCount={sidebar?.savedCount}
                     />

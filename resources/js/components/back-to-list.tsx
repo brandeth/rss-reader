@@ -6,7 +6,12 @@ import type { BackLink } from '@/types';
 
 export function BackToList({ title, url }: BackLink) {
     return (
-        <Button variant="ghost" size="sm" asChild className="min-w-0">
+        <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="min-w-0 max-md:-ml-2.5"
+        >
             <Link
                 href={url}
                 onClick={(event) => {
