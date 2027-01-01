@@ -16,4 +16,18 @@ return [
 
     'proxies' => env('TRUSTED_PROXIES'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Visitor Address Header
+    |--------------------------------------------------------------------------
+    |
+    | The header in which the host puts the address of the visitor. It must be
+    | one that the host always replaces. Otherwise visitors can send their own
+    | and get around limits, such as the one for login attempts. Railway uses
+    | X-Real-IP, and Render uses CF-Connecting-IP.
+    |
+    */
+
+    'visitor_header' => env('VISITOR_ADDRESS_HEADER', 'X-Real-IP'),
+
 ];

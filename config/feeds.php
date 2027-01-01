@@ -33,8 +33,8 @@ return [
     | Last Visit File
     |--------------------------------------------------------------------------
     |
-    | A file that is touched on every visit. The start script for Railway sets
-    | it, and only updates feeds while the app is used. Leave it empty when a
+    | A file that is touched on every visit. The start scripts for Railway and
+    | Render set it, and only update feeds while the app is used. Leave it empty when a
     | queue worker and the scheduler run all the time.
     |
     */

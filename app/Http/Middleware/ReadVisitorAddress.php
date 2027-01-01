@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Railway puts the address of the visitor in X-Real-IP, while Laravel reads X-Forwarded-For.
+ * Hosts put the address of the visitor in a header of their own, while Laravel reads X-Forwarded-For.
  */
 class ReadVisitorAddress
 {
@@ -16,8 +16,10 @@ class ReadVisitorAddress
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (config('trustedproxy.proxies') !== null && $request->headers->has('X-Real-IP')) {
-            $request->headers->set('X-Forwarded-For', $request->headers->get('X-Real-IP'));
+        $header = config('trustedproxy.visitor_header');
+
+        if (config('trustedproxy.proxies') !== null && $request->headers->has($header)) {
+            $request->headers->set('X-Forwarded-For', $request->headers->get($header));
         }
 
         return $next($request);

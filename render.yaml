@@ -1,0 +1,33 @@
+# Render's settings for Cove. Render reads this file when you choose New > Blueprint.
+
+services:
+    - type: web
+      name: cove
+      runtime: docker
+      plan: free
+      # Next to us-east-1, where the Supabase project is. It can't change once the service exists.
+      region: virginia
+      branch: main
+      autoDeployTrigger: checksPass
+      healthCheckPath: /up
+      envVars:
+          - key: APP_KEY
+            generateValue: true
+          # The free plan can't send email the usual way.
+          - key: AUTH_EMAILS_ENABLED
+            value: 'false'
+          # The session pooler of Supabase. Render asks for the values marked with "sync: false".
+          - key: DB_HOST
+            sync: false
+          - key: DB_PORT
+            value: '5432'
+          - key: DB_DATABASE
+            value: postgres
+          - key: DB_USERNAME
+            sync: false
+          - key: DB_PASSWORD
+            sync: false
+          - key: DB_SCHEMA
+            value: rss_reader
+          - key: DB_SSLMODE
+            value: require
