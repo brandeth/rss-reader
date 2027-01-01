@@ -135,7 +135,7 @@ export default function Discover({ topics }: { topics: Topic[] }) {
     return (
         <>
             <Head title="Discover" />
-            <div className="flex w-full max-w-page flex-1 flex-col px-4 md:px-6">
+            <div className="mx-auto flex w-full max-w-page flex-1 flex-col px-4 md:px-6">
                 <div className="flex flex-col gap-4 border-b pt-6 pb-5 md:gap-3 md:py-4">
                     <div className="flex gap-3">
                         <SearchField

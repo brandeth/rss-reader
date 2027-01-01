@@ -22,7 +22,7 @@ export function ReaderHeader({
         <header
             data-reader-header
             className={cn(
-                'flex min-h-14 shrink-0 items-center gap-2 border-b bg-background px-4 py-2 motion-reduce:transition-none max-md:sticky max-md:-top-16 max-md:z-20 max-md:transition-[top] max-md:duration-300',
+                'flex min-h-14 shrink-0 items-center gap-2 border-b bg-background px-4 py-2 motion-reduce:transition-none max-md:sticky max-md:-top-16 max-md:z-20 max-md:transition-[top] max-md:duration-300 md:px-6',
                 visibility === 'shown' && 'max-md:top-0',
                 // In place before the browser looks for the focus, which would move the page otherwise.
                 !hasFocus &&
@@ -30,7 +30,7 @@ export function ReaderHeader({
             )}
             {...focusHandlers}
         >
-            <SidebarTrigger className="-ml-1 max-md:hidden" />
+            <SidebarTrigger className="-ml-1.5 max-md:hidden" />
             <BackToList {...backTo} />
             {actions && (
                 <div className="-mr-2 ml-auto flex shrink-0 items-center md:hidden">

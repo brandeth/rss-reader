@@ -50,7 +50,7 @@ export function PageBar({
                     isStuck && 'shadow-md',
                 )}
             >
-                <div className="@container max-w-page px-4 md:px-6">
+                <div className="@container mx-auto max-w-page px-4 md:px-6">
                     <div className="flex h-16 items-center gap-3 md:gap-4">
                         {isStuck && (
                             <div className="relative min-w-0 animate-in fade-in motion-reduce:animate-none md:flex md:items-center md:gap-4">

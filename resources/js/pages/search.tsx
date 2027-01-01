@@ -186,7 +186,7 @@ export default function Search({
     return (
         <>
             <Head title={search === '' ? 'Search' : `Search: ${search}`} />
-            <div className="flex w-full max-w-page flex-1 flex-col">
+            <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
                 <div
                     data-search-bar
                     className="flex items-center gap-2 px-4 max-md:sticky max-md:top-0 max-md:z-20 max-md:border-b max-md:bg-background max-md:py-2 md:flex-wrap md:gap-3 md:px-6 md:pt-4"

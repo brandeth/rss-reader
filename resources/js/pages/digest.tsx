@@ -60,7 +60,7 @@ export default function Digest({
                     }))}
                 />
             </PageBar>
-            <div className="flex w-full max-w-page flex-1 flex-col pb-8">
+            <div className="mx-auto flex w-full max-w-page flex-1 flex-col pb-8">
                 {sections.length > 0 ? (
                     <Selection period={period} sections={sections} />
                 ) : (

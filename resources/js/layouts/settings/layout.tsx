@@ -45,7 +45,7 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
         : sidebarNavItems;
 
     return (
-        <div className="px-4 py-6">
+        <div className="mx-auto w-full max-w-page px-4 py-6 md:px-6">
             <Heading
                 level="h1"
                 title="Settings"
