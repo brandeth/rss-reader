@@ -22,6 +22,7 @@ TODO before submitting: add the live address and a screenshot, then remove this 
 - **Read in one place:** browse all articles, one category or one feed, as a list, cards or compact rows.
 - **Catch up quickly:** the digest picks a short selection from the last day or week.
 - **Keep and find articles:** save them for later, or search through everything.
+- **Browse lists without being followed:** the logos of feeds come from Cove instead of each site, so those sites don't learn who reads them. Pictures in articles still come from the sites.
 - **Move your feeds:** import and export them as an OPML file, the format most feed readers use.
 - **Know when a feed breaks:** see which feeds stopped updating, and why.
 - **Use the keyboard:** press `?` to see the shortcuts, or `Ctrl+K` to jump anywhere.

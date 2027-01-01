@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -24,6 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property string|null $site_url
  * @property string|null $icon_url
+ * @property int|null $feed_icon_id The stored copy of the icon.
  * @property FeedStatus $status
  * @property FeedError|null $last_error
  * @property int $failure_count
@@ -52,6 +54,13 @@ class Feed extends Model
     private const SCHEDULE_SLACK_MINUTES = 1;
 
     /**
+     * Feeds are almost always shown with their icon.
+     *
+     * @var list<string>
+     */
+    protected $with = ['icon'];
+
+    /**
      * @var array<string, mixed>
      */
     protected $attributes = [
@@ -76,9 +85,25 @@ class Feed extends Model
     }
 
     /**
-     * Get the feed's own icon, or the usual address of its website's icon.
+     * @return BelongsTo<FeedIcon, $this>
      */
-    public function iconUrl(): string
+    public function icon(): BelongsTo
+    {
+        return $this->belongsTo(FeedIcon::class, 'feed_icon_id')->select(FeedIcon::LISTED);
+    }
+
+    /**
+     * Get the address of the stored icon, or null when there is none yet.
+     */
+    public function iconUrl(): ?string
+    {
+        return $this->icon?->copyUrl();
+    }
+
+    /**
+     * Get the address of the feed's own icon, or the usual address of its website's icon.
+     */
+    public function iconSource(): string
     {
         return $this->icon_url ?? rtrim((string) preg_replace('#^(https?://[^/?\#]+).*$#is', '$1', $this->site_url ?? $this->url), '/').'/favicon.ico';
     }

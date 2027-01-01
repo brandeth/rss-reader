@@ -63,7 +63,7 @@ test('feed health is reported', function (FeedStatus $status, int $daysSinceLate
 test('feeds use their own icon or the icon of their website', function (?string $iconUrl, ?string $siteUrl, string $expected) {
     $feed = Feed::factory()->make(['url' => 'https://feeds.example.com/x.xml', 'icon_url' => $iconUrl, 'site_url' => $siteUrl]);
 
-    expect($feed->iconUrl())->toBe($expected);
+    expect($feed->iconSource())->toBe($expected);
 })->with([
     'own icon' => ['https://example.com/icon.png', 'https://example.com/blog', 'https://example.com/icon.png'],
     'website' => [null, 'https://example.com/blog?x=1', 'https://example.com/favicon.ico'],

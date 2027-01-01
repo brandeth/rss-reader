@@ -18,6 +18,8 @@ class DownloadFeed
 {
     public const MAX_BYTES = 8 * 1024 * 1024;
 
+    private const FEED_TYPES = 'application/atom+xml, application/rss+xml, application/rdf+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5';
+
     private const MAX_REDIRECTS = 5;
 
     private const TIMEOUT_SECONDS = 10;
@@ -33,21 +35,26 @@ class DownloadFeed
      *
      * @throws FeedException
      */
-    public function handle(string $url, ?string $etag = null, ?string $lastModified = null): DownloadedFeed
-    {
+    public function handle(
+        string $url,
+        ?string $etag = null,
+        ?string $lastModified = null,
+        string $accept = self::FEED_TYPES,
+        int $maxBytes = self::MAX_BYTES,
+    ): DownloadedFeed {
         $deadline = microtime(true) + self::TIMEOUT_SECONDS;
         $movedTo = null;
         $hasOnlyMoved = true;
 
         for ($redirects = 0; $redirects <= self::MAX_REDIRECTS; $redirects++) {
             $target = $this->checkUrl->handle($url);
-            $response = $this->send($target, $etag, $lastModified, $deadline);
+            $response = $this->send($target, $etag, $lastModified, $accept, $maxBytes, $deadline);
 
             if (! in_array($response->status(), [301, 302, 303, 307, 308], true)) {
                 $this->ensureSuccessful($response);
 
                 return new DownloadedFeed(
-                    body: $response->status() === 304 ? null : $this->body($response),
+                    body: $response->status() === 304 ? null : $this->body($response, $maxBytes),
                     contentType: $response->header('Content-Type') ?: null,
                     url: $target->url,
                     movedTo: $movedTo,
@@ -68,7 +75,7 @@ class DownloadFeed
     /**
      * @throws FeedException
      */
-    private function send(PublicUrl $target, ?string $etag, ?string $lastModified, float $deadline): Response
+    private function send(PublicUrl $target, ?string $etag, ?string $lastModified, string $accept, int $maxBytes, float $deadline): Response
     {
         $remaining = $deadline - microtime(true);
 
@@ -79,7 +86,7 @@ class DownloadFeed
         try {
             return Http::withUserAgent(config()->string('feeds.user_agent'))
                 ->withHeaders(array_filter([
-                    'Accept' => 'application/atom+xml, application/rss+xml, application/rdf+xml, application/xml;q=0.9, text/xml;q=0.9, */*;q=0.5',
+                    'Accept' => $accept,
                     'Accept-Encoding' => 'gzip',
                     'If-None-Match' => $etag,
                     'If-Modified-Since' => $lastModified,
@@ -90,8 +97,8 @@ class DownloadFeed
                 ->withOptions([
                     'curl' => [CURLOPT_RESOLVE => [$target->host.':'.$target->port.':'.implode(',', $target->addresses)]],
                     'decode_content' => false,
-                    'progress' => function (int $total, int $downloaded): void {
-                        if (max($total, $downloaded) > self::MAX_BYTES) {
+                    'progress' => function (int $total, int $downloaded) use ($maxBytes): void {
+                        if (max($total, $downloaded) > $maxBytes) {
                             throw new FeedException(FeedError::TooLarge);
                         }
                     },
@@ -128,15 +135,15 @@ class DownloadFeed
      *
      * @throws FeedException
      */
-    private function body(Response $response): string
+    private function body(Response $response, int $maxBytes): string
     {
         $body = $response->body();
 
         if (str_starts_with($body, "\x1F\x8B")) {
-            $body = @gzdecode($body, self::MAX_BYTES) ?: throw new FeedException(FeedError::TooLarge);
+            $body = @gzdecode($body, $maxBytes) ?: throw new FeedException(FeedError::TooLarge);
         }
 
-        if (strlen($body) > self::MAX_BYTES) {
+        if (strlen($body) > $maxBytes) {
             throw new FeedException(FeedError::TooLarge);
         }
 

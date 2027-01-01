@@ -21,7 +21,7 @@ class RefreshFeed
 
     private const DEAD_RETRY_DAYS = 7;
 
-    public function __construct(private DownloadFeed $download, private ParseFeed $parse) {}
+    public function __construct(private DownloadFeed $download, private ParseFeed $parse, private QueueFeedIcons $icons) {}
 
     /**
      * Fetch a feed, store its items and record when it may be fetched again.
@@ -89,6 +89,8 @@ class RefreshFeed
             'last_succeeded_at' => now(),
             'next_fetch_at' => now()->addSeconds(min($download->maxAge ?? 0, self::MAX_WAIT_MINUTES * 60)),
         ])->save();
+
+        $this->icons->link($feed);
     }
 
     /**
