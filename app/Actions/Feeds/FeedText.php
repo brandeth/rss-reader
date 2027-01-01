@@ -44,9 +44,21 @@ class FeedText
      */
     public function excerpt(string $plain, int $length): string
     {
-        $plain = (string) preg_replace('/\s*The post .{1,300}? (?:appeared first|first appeared) on .{1,100}$/su', '', $plain);
+        return Str::limit($this->withoutLinkText($plain), $length, '…', preserveWords: true);
+    }
 
-        return Str::limit($plain, $length, '…', preserveWords: true);
+    /**
+     * Leave out text that only points to the article or its comments, which the title already does.
+     */
+    public function withoutLinkText(string $plain): string
+    {
+        $plain = (string) preg_replace([
+            '/\s*The post .{1,300}? (?:appeared first|first appeared) on .{1,100}$/su',
+            '/(?:^|\s+)Continue reading on [^»]{1,100}»$/u',
+            '/(?:^|\s+)(?:Article URL: \S+\s+)?Comments URL: https?:\/\/\S+(?:\s+(?:Points:|#).{0,40})?$/u',
+        ], '', $plain);
+
+        return preg_match('/^(?:https?:\/\/\S++\s*+)++$/u', $plain) === 1 ? '' : $plain;
     }
 
     /**

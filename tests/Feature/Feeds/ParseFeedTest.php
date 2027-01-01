@@ -175,3 +175,23 @@ test('only articles that are more than a teaser are kept', function (string $end
     'named website' => ['Continue reading on Example »', false],
     'cut off' => ['And then…', false],
 ]);
+
+test('summaries leave out text that only links to the article or its comments', function (string $description, ?string $summary) {
+    $item = parseFeed(rssWithItem('<title>A</title><description><![CDATA['.$description.']]></description>'))->items[0];
+
+    expect($item->summary)->toBe($summary);
+})->with([
+    'article and comments' => [
+        '<p>Article URL: <a href="https://example.com/a">https://example.com/a</a></p><p>Comments URL: <a href="https://news.example.com/item?id=1">https://news.example.com/item?id=1</a></p><p>Points: 645</p><p># Comments: 263</p>',
+        null,
+    ],
+    'text before the comments' => [
+        '<p>Which books are short?</p><p>Comments URL: https://news.example.com/item?id=1</p><p>Points: 5</p><p># Comments: 2</p>',
+        'Which books are short?',
+    ],
+    'only addresses' => ['https://example.com/a, https://example.com/b https://example.com/c...', null],
+    'only an invitation to read on' => ['Continue reading on Example »', null],
+    'text before the invitation' => ['<p>A short intro.</p><p>Continue reading on Example »</p>', 'A short intro.'],
+    'text with an address' => ['The source is at https://example.com/a for everyone.', 'The source is at https://example.com/a for everyone.'],
+    'text about comments' => ['Comments URL: what it means', 'Comments URL: what it means'],
+]);

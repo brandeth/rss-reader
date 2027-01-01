@@ -1,87 +1,77 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import {
-    BookOpen,
-    ChevronDown,
-    CircleAlert,
-    ListOrdered,
-    Plus,
-} from 'lucide-react';
+import { ArrowRight, Compass, Minus, Plus, Rss } from 'lucide-react';
+import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
-import { FeedPreview } from '@/components/feed-preview';
-import { HeroScene } from '@/components/hero-scene';
-import { prepareSceneChange } from '@/hooks/use-scene-change';
+import { AppWindow } from '@/components/app-window';
+import { LandingHorizon } from '@/components/landing-horizon';
+import { LandingNook } from '@/components/landing-nook';
+import { LandingPicture } from '@/components/landing-picture';
 import { SkipLink } from '@/components/skip-link';
-import TextLink from '@/components/text-link';
 import { ThemeSwitch } from '@/components/theme-switch';
 import { TryAsGuest } from '@/components/try-as-guest';
 import { Button } from '@/components/ui/button';
 import { useHeaderVisibility } from '@/hooks/use-header-visibility';
+import { prepareThemeFade, useThemeFade } from '@/hooks/use-theme-fade';
 import { cn } from '@/lib/utils';
 import { accessibility, dashboard, login, register } from '@/routes';
-import type { PreviewArticle, StarterCategory } from '@/types';
 
 const features = [
     {
-        icon: ListOrdered,
-        title: 'Every source, in date order',
-        text: 'Articles from all your feeds in one list, newest first. Narrow it down to a category, a single feed or what you haven’t read.',
+        picture: 'mailbox',
+        title: 'All your feeds together',
+        text: 'Follow the sites you love in one place, newest first.',
     },
     {
-        icon: BookOpen,
-        title: 'Read without the clutter',
-        text: 'When a feed shares the full article, read it right here. Ads, trackers and share buttons are left out.',
+        picture: 'open-book',
+        title: 'Read without distractions',
+        text: 'Settle into a clean reader, without ads and trackers.',
     },
     {
-        icon: Plus,
-        title: 'Add any site you like',
-        text: 'Paste the address of a website, and Cove finds its RSS or Atom feed for you.',
-    },
-    {
-        icon: CircleAlert,
-        title: 'Know when a feed breaks',
-        text: 'See which feeds stopped updating, why, and when they are checked again. Nothing goes missing quietly.',
+        picture: 'stacked-books',
+        title: 'Save for later',
+        text: 'Keep good stories close at hand.',
     },
 ];
 
 const steps = [
     {
-        title: 'Start with good feeds',
-        text: 'Open Cove as a guest and read right away, or sign up and choose the topics you care about.',
+        title: 'Find a feed',
+        text: 'Pick from our suggestions, or paste the address of any site.',
     },
     {
-        title: 'Make it your own',
-        text: 'Add any site by its address, sort feeds into categories, or import your list from another reader.',
+        title: 'Follow your favorites',
+        text: 'Group them into categories as you go.',
     },
     {
         title: 'Read at your pace',
-        text: 'Browse everything in one place, let the digest pick a few articles, and save the rest for later.',
+        text: 'Catch up today, or save a story for later.',
     },
 ];
 
 const questions = [
     {
-        question: 'Why is it called Cove?',
-        answer: 'A cove is a small, sheltered bay. The sea still comes in, but the water is calm. Cove does the same for reading: everything you follow arrives, without the ads, trackers and noise around it.',
+        question: 'What is an RSS reader?',
+        answer: 'It brings new posts from the websites you follow into one place. Many sites publish a list of their newest articles that apps can read, called an RSS or Atom feed. Cove checks those lists for you.',
     },
     {
-        question: 'What is a feed?',
-        answer: 'Many websites publish a list of their newest articles that apps can read, called an RSS or Atom feed. Cove checks the feeds you follow and brings the new articles to you.',
+        question: 'Can I try Cove without an account?',
+        answer: 'Yes. The demo starts with a set of good feeds, and everything works. It is deleted after a while without activity. Sign up before that, and your feeds and reading progress come with you.',
     },
     {
-        question: 'Do I need an account?',
-        answer: 'No. Guests can use everything. An account keeps your feeds and reading progress, and lets you use them on any device.',
+        question: 'How do I add a feed?',
+        answer: 'Paste the address of a website, and Cove looks for its feed. You can also pick from the suggestions in Discover.',
     },
     {
-        question: 'What happens to my guest session?',
-        answer: 'It is deleted after a while without activity. Sign up before that, and your feeds, categories and reading progress move to your account.',
-    },
-    {
-        question: 'Can I bring my feeds from another reader?',
-        answer: 'Yes. Export them there as an OPML file, the format most feed readers use, and import it here. You can export your feeds from Cove the same way.',
+        question: 'Can I import my subscriptions?',
+        answer: 'Yes. Export them from your other reader as an OPML file, the format most feed readers use, and import it here. You can export your feeds from Cove the same way.',
     },
     {
         question: 'Can I read whole articles here?',
         answer: 'That depends on the site. Some feeds share the full article, others only a summary. There is always a link to the original.',
+    },
+    {
+        question: 'Why is it called Cove?',
+        answer: 'A cove is a small, sheltered bay. The sea still comes in, but the water is calm. Cove does the same for reading: everything you follow arrives, without the noise around it.',
     },
 ];
 
@@ -92,7 +82,9 @@ const sections = [
 ];
 
 const headingClass =
-    'max-w-3xl poster-[2.75rem] text-balance md:poster-[3.75rem]';
+    'font-editorial text-4xl leading-[1.1] font-semibold tracking-tight text-balance md:text-5xl';
+
+const buttonClass = 'h-12 px-6 text-base font-semibold pointer-coarse:h-12';
 
 function SectionLinks({ className }: { className?: string }) {
     return (
@@ -111,73 +103,55 @@ function SectionLinks({ className }: { className?: string }) {
     );
 }
 
-function Actions() {
-    const { auth } = usePage().props;
-    const buttonClass = 'h-13 px-7 text-lg font-bold pointer-coarse:h-13';
-    const linkClass =
-        'h-13 px-2 text-lg font-bold text-foreground underline decoration-2 underline-offset-[6px] hover:decoration-4 pointer-coarse:h-13';
-
-    if (auth.user) {
-        return (
-            <div className="flex flex-wrap gap-3">
-                <Button size="lg" className={buttonClass} asChild>
-                    <Link href={dashboard()} prefetch>
-                        Open your feeds
-                    </Link>
-                </Button>
-                {auth.guestLifetime && (
-                    <Button
-                        size="lg"
-                        variant="link"
-                        className={linkClass}
-                        asChild
-                    >
-                        <Link href={register()}>Sign up</Link>
-                    </Button>
-                )}
-            </div>
-        );
-    }
-
+function Eyebrow({ children }: { children: ReactNode }) {
     return (
-        <div className="flex flex-wrap gap-3">
-            <TryAsGuest size="lg" className={buttonClass} />
-            <Button size="lg" variant="link" className={linkClass} asChild>
-                <Link href={register()}>Sign up</Link>
-            </Button>
-        </div>
+        <p className="flex items-center gap-2.5 text-sm font-semibold tracking-[0.18em] text-primary uppercase">
+            {children}
+        </p>
     );
 }
 
-export default function Welcome({
-    articles,
-    categories,
-}: {
-    articles: PreviewArticle[];
-    categories: StarterCategory[];
-}) {
-    const { auth, name } = usePage().props;
-    const header = useHeaderVisibility();
-    const feedCount = categories.reduce(
-        (count, category) => count + category.feeds.length,
-        0,
+/** The main button of the page, which goes on where people left off. */
+function StartButton() {
+    const { auth } = usePage().props;
+
+    return (
+        <Button size="lg" className={buttonClass} asChild>
+            {auth.user ? (
+                <Link href={dashboard()} prefetch>
+                    Open your feeds
+                    <ArrowRight aria-hidden="true" />
+                </Link>
+            ) : (
+                <Link href={register()}>
+                    Start reading free
+                    <ArrowRight aria-hidden="true" />
+                </Link>
+            )}
+        </Button>
     );
+}
+
+export default function Welcome() {
+    const { auth } = usePage().props;
+    const header = useHeaderVisibility();
+    useThemeFade();
 
     return (
         <>
-            <Head title="A calm place to read the web">
+            <Head title="Your feeds, at your pace">
                 <meta
                     head-key="description"
                     name="description"
-                    content="Follow the blogs, newsletters and changelogs you care about in one calm reading list. Try it without an account."
+                    content="Follow your favorite blogs and news sites in one quiet place. Try it without an account."
                 />
             </Head>
             <SkipLink />
-            <div className="landing overflow-x-clip bg-background font-park">
+            <div className="landing overflow-x-clip bg-background font-sans">
                 {/* It sticks out of view, just above the screen, so it scrolls away with the page and slides in from there. */}
                 <header
                     className={cn(
-                        'sticky -top-24 z-40 -mb-px border-b border-transparent transition-[top,border-color] duration-300',
+                        'sticky -top-24 z-40 -mb-px border-b border-transparent transition-[top,border-color] duration-300 [view-transition-name:landing-header]',
                         header.visibility !== 'top' && 'bg-background',
                         header.visibility === 'shown' && 'top-0 border-border',
                         // In place before the browser looks for the focus, which would move the page otherwise.
@@ -193,246 +167,256 @@ export default function Welcome({
                         </p>
                         <nav
                             aria-label="Page sections"
-                            className="ml-auto max-lg:hidden"
+                            className="mx-auto max-lg:hidden"
                         >
-                            <SectionLinks className="flex gap-8 font-bold" />
+                            <SectionLinks className="flex gap-8 font-medium" />
                         </nav>
                         <nav
                             aria-label="Account"
-                            className="flex shrink-0 items-center gap-0.5 max-lg:ml-auto sm:gap-2 lg:ml-6"
+                            className="flex shrink-0 items-center gap-0.5 max-lg:ml-auto sm:gap-2"
                         >
                             <ThemeSwitch
                                 className="max-sm:w-9"
-                                onPointerEnter={prepareSceneChange}
-                                onFocus={prepareSceneChange}
+                                onPointerEnter={prepareThemeFade}
+                                onFocus={prepareThemeFade}
                             />
                             {(!auth.user || auth.guestLifetime) && (
-                                <>
-                                    <Button
-                                        variant="ghost"
-                                        className="font-bold max-sm:px-2 sm:text-base"
-                                        asChild
-                                    >
-                                        <Link href={login()}>Log in</Link>
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        className="text-base font-bold max-sm:hidden"
-                                        asChild
-                                    >
-                                        <Link href={register()}>Sign up</Link>
-                                    </Button>
-                                </>
-                            )}
-                            {auth.user ? (
                                 <Button
-                                    className="font-bold max-sm:px-3 sm:text-base"
+                                    variant="ghost"
+                                    className="max-sm:px-2 sm:text-base"
                                     asChild
                                 >
+                                    <Link href={login()}>Log in</Link>
+                                </Button>
+                            )}
+                            <Button
+                                className="max-sm:px-3 sm:text-base"
+                                asChild
+                            >
+                                {auth.user ? (
                                     <Link href={dashboard()} prefetch>
                                         Your feeds
                                     </Link>
-                                </Button>
-                            ) : (
-                                <TryAsGuest className="font-bold max-sm:px-3 sm:text-base" />
-                            )}
+                                ) : (
+                                    <Link href={register()}>Get started</Link>
+                                )}
+                            </Button>
                         </nav>
                     </div>
                 </header>
 
                 <main id="main-content" tabIndex={-1} className="outline-none">
                     <div className="@container">
-                        {/* On large screens the text is in the sky, so the sky grows when the picture is too small for it. When the picture is too tall for the screen, it moves up behind the header. */}
-                        <div className="relative overflow-hidden lg:-mt-(--lift) lg:h-[min(var(--full),max(100svh-5.25rem+var(--lift),36rem))] lg:[--full:calc(var(--sky)+54.6cqw)] lg:[--lift:clamp(0rem,var(--full)-100svh+5.25rem,4rem)] lg:[--sky:max(0rem,6rem-4.5cqw)]">
-                            <div className="relative z-10 px-4 pt-6 text-center md:pt-10 lg:absolute lg:top-[calc(var(--lift)/2)] lg:left-[44.5%] lg:flex lg:h-[calc(var(--sky)+19.7cqw)] lg:w-[46cqw] lg:-translate-x-1/2 lg:flex-col lg:justify-center-safe lg:p-0">
-                                <h1 className="sweep poster-[min(14.6cqw,6.5rem)] lg:poster-[7.3cqw]">
-                                    <span className="block">
-                                        The web you follow{' '}
-                                    </span>
-                                    <span className="block text-signal">
-                                        in calmer water
+                        {/* The picture starts behind the header, and lower when the text needs more sky. The window rises when the screen is too short to show it. */}
+                        <section
+                            aria-labelledby="intro"
+                            className="relative pb-4 [--head:5.25rem] [--sky:max(0rem,5.75rem-6.3cqw,25.5rem-33cqw)] md:not-in-data-[contrast=high]:min-h-[calc(var(--sky)+64cqw-var(--head))]"
+                        >
+                            <div className="relative z-10 mx-auto max-w-page px-4 pt-6 [view-transition-name:landing-intro] md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8">
+                                <Eyebrow>
+                                    <Rss
+                                        aria-hidden="true"
+                                        className="size-4"
+                                    />
+                                    Personal RSS reader
+                                </Eyebrow>
+                                <h1
+                                    id="intro"
+                                    className="mt-4 font-editorial text-[clamp(2.75rem,5.4cqw,5.25rem)] leading-[1.02] font-semibold tracking-tight"
+                                >
+                                    <span className="block">Your feeds. </span>
+                                    <span className="block italic">
+                                        At your pace.
                                     </span>
                                 </h1>
+                                <p className="mt-4 max-w-sm text-lg">
+                                    Follow your favorite blogs and news sites in
+                                    one quiet place.
+                                </p>
+                                <div className="mt-7 flex flex-wrap gap-3">
+                                    <StartButton />
+                                    {!auth.user && (
+                                        <TryAsGuest
+                                            size="lg"
+                                            variant="outline"
+                                            className={cn(
+                                                buttonClass,
+                                                'border-primary',
+                                            )}
+                                        >
+                                            <Compass aria-hidden="true" />
+                                            Explore demo
+                                        </TryAsGuest>
+                                    )}
+                                </div>
                             </div>
-                            <HeroScene className="max-lg:mt-10 lg:absolute lg:inset-x-0 lg:top-(--sky)" />
-                        </div>
+                            <LandingHorizon
+                                name="hero"
+                                sizes="(min-width: 48rem) 100vw, 165vw"
+                                isFirst
+                                className="relative mt-2 -ml-[65%] aspect-3/2 w-[165%] md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full"
+                            />
+                            <div className="relative z-10 mx-auto max-w-6xl px-4 [view-transition-name:landing-window] max-md:mt-10 not-in-data-[contrast=high]:max-md:-mt-[34cqw] md:px-10">
+                                <AppWindow />
+                            </div>
+                        </section>
                     </div>
 
                     <section
-                        aria-labelledby="preview"
-                        className="border-t bg-sidebar"
+                        aria-labelledby="features"
+                        className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20"
                     >
-                        <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20">
-                            <h2 id="preview" className={headingClass}>
-                                Today’s articles, already waiting
-                            </h2>
-                            <p className="mt-4 mb-10 max-w-2xl text-muted-foreground">
-                                This is what Cove looks like, with recent
-                                articles from the starter feeds.
-                            </p>
-                            <FeedPreview
-                                articles={articles}
-                                categories={categories}
-                            />
-                        </div>
-                    </section>
-
-                    <section aria-labelledby="features" className="border-t">
-                        <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20">
+                        <div className="flex flex-col items-center gap-4 text-center">
+                            <Eyebrow>Features</Eyebrow>
                             <h2 id="features" className={headingClass}>
-                                A place for everything you want to read
+                                A quieter way to read
                             </h2>
-                            <ul
-                                role="list"
-                                className="mt-10 grid gap-x-12 gap-y-10 sm:grid-cols-2"
-                            >
-                                {features.map((feature) => (
-                                    <li
-                                        key={feature.title}
-                                        className="flex gap-4"
-                                    >
-                                        <feature.icon
-                                            aria-hidden="true"
-                                            className="mt-0.5 size-6 shrink-0 text-primary"
-                                        />
-                                        <div>
-                                            <h3 className="text-lg font-bold">
-                                                {feature.title}
-                                            </h3>
-                                            <p className="mt-1 max-w-md text-muted-foreground">
-                                                {feature.text}
-                                            </p>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
                         </div>
+                        <ul
+                            role="list"
+                            className="mt-10 grid gap-x-10 gap-y-12 text-center md:grid-cols-3"
+                        >
+                            {features.map((feature) => (
+                                <li key={feature.title}>
+                                    <LandingPicture
+                                        name={feature.picture}
+                                        width={720}
+                                        height={540}
+                                        className="mx-auto h-auto w-full max-w-88"
+                                    />
+                                    <h3 className="mt-4 font-editorial text-2xl font-semibold text-balance">
+                                        {feature.title}
+                                    </h3>
+                                    <p className="mx-auto mt-2 max-w-64 text-muted-foreground">
+                                        {feature.text}
+                                    </p>
+                                </li>
+                            ))}
+                        </ul>
                     </section>
 
                     <section
                         aria-labelledby="how-it-works"
-                        className="border-t bg-sidebar"
+                        className="@container bg-sidebar"
                     >
-                        <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20">
-                            <h2 id="how-it-works" className={headingClass}>
-                                Reading in three steps
-                            </h2>
-                            <ol
-                                role="list"
-                                className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-3"
-                            >
-                                {steps.map((step, index) => (
-                                    <li key={step.title}>
-                                        <span
-                                            aria-hidden="true"
-                                            className="poster-[4rem] text-signal"
-                                        >
-                                            {index + 1}
-                                        </span>
-                                        <h3 className="mt-3 text-lg font-bold">
-                                            {step.title}
-                                        </h3>
-                                        <p className="mt-1 text-muted-foreground">
-                                            {step.text}
-                                        </p>
-                                    </li>
-                                ))}
-                            </ol>
-                        </div>
-                    </section>
-
-                    <section
-                        aria-labelledby="starter-feeds"
-                        className="border-t"
-                    >
-                        <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20">
-                            <h2 id="starter-feeds" className={headingClass}>
-                                {feedCount} feeds to explore as a guest
-                            </h2>
-                            <p className="mt-4 max-w-2xl text-muted-foreground">
-                                Keep the ones you like, remove the rest and add
-                                your own.
-                            </p>
-                            <dl className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
-                                {categories.map((category) => (
-                                    <div
-                                        key={category.name}
-                                        className="border-t-2 border-foreground pt-3"
+                        <div className="relative md:flex md:min-h-[min(50cqw,46rem)] md:items-center">
+                            <div className="relative z-10 mx-auto w-full max-w-page px-4 py-16 md:px-8">
+                                <div className="md:max-w-[36cqw] lg:max-w-sm">
+                                    <Eyebrow>How it works</Eyebrow>
+                                    <h2
+                                        id="how-it-works"
+                                        className={cn(headingClass, 'mt-4')}
                                     >
-                                        <dt className="text-lg font-bold">
-                                            {category.name}
-                                        </dt>
-                                        {category.feeds.map((feed) => (
-                                            <dd
-                                                key={feed}
-                                                className="mt-2 text-sm text-muted-foreground"
+                                        Make Cove your own
+                                    </h2>
+                                    <ol
+                                        role="list"
+                                        className="mt-10 grid gap-8"
+                                    >
+                                        {steps.map((step, index) => (
+                                            <li
+                                                key={step.title}
+                                                className="flex gap-4"
                                             >
-                                                {feed}
-                                            </dd>
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground"
+                                                >
+                                                    {index + 1}
+                                                </span>
+                                                <div>
+                                                    <h3 className="font-editorial text-xl font-semibold">
+                                                        {step.title}
+                                                    </h3>
+                                                    <p className="mt-1 text-muted-foreground">
+                                                        {step.text}
+                                                    </p>
+                                                </div>
+                                            </li>
                                         ))}
-                                    </div>
-                                ))}
-                            </dl>
+                                    </ol>
+                                </div>
+                            </div>
+                            <LandingNook
+                                sizes="(min-width: 48rem) 60vw, 100vw"
+                                className="relative aspect-square w-full max-md:-mt-8 md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[min(58cqw,54rem)] md:max-xl:mask-l-from-80% xl:mask-l-from-97%"
+                            />
                         </div>
                     </section>
 
                     <section
                         aria-labelledby="faq"
-                        className="border-t bg-sidebar"
+                        className="mx-auto max-w-4xl px-4 py-16 md:px-8 md:py-24"
                     >
-                        <div className="mx-auto grid max-w-page gap-x-16 gap-y-8 px-4 py-16 md:px-8 md:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                            <h2 id="faq" className={headingClass}>
-                                Questions and answers
-                            </h2>
-                            <div className="divide-y border-y">
-                                {questions.map(({ question, answer }) => (
-                                    <details key={question} className="group">
-                                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">
-                                            {question}
-                                            <ChevronDown
-                                                aria-hidden="true"
-                                                className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                                            />
-                                        </summary>
-                                        <p className="max-w-2xl pb-5 text-muted-foreground">
-                                            {answer}
-                                        </p>
-                                    </details>
-                                ))}
-                            </div>
+                        <h2
+                            id="faq"
+                            className={cn(headingClass, 'text-center')}
+                        >
+                            Frequently asked questions
+                        </h2>
+                        <div className="mt-10 divide-y divide-input border-b border-input">
+                            {questions.map(({ question, answer }, index) => (
+                                <details
+                                    key={question}
+                                    className="group"
+                                    open={index === 0}
+                                >
+                                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-editorial text-xl font-semibold [&::-webkit-details-marker]:hidden">
+                                        {question}
+                                        <Plus
+                                            aria-hidden="true"
+                                            className="size-5 shrink-0 group-open:hidden"
+                                        />
+                                        <Minus
+                                            aria-hidden="true"
+                                            className="hidden size-5 shrink-0 group-open:block"
+                                        />
+                                    </summary>
+                                    <p className="max-w-2xl pb-5 text-muted-foreground">
+                                        {answer}
+                                    </p>
+                                </details>
+                            ))}
                         </div>
                     </section>
 
-                    <section aria-labelledby="start" className="border-t">
-                        <div className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20">
-                            <h2 id="start" className={headingClass}>
-                                Look around first, sign&nbsp;up when it’s useful
-                            </h2>
-                            <p className="mt-4 mb-8 max-w-2xl text-muted-foreground">
-                                Guests can use everything. An account keeps your
-                                feeds, categories and reading progress, on every
-                                device. Sign up during a guest session and it
-                                all comes with you.
-                            </p>
-                            <Actions />
+                    <section aria-labelledby="start" className="@container">
+                        {/* As tall as the picture, with enough room below the text for the lighthouse on small screens. */}
+                        <div className="relative overflow-hidden px-4 pt-10 text-center not-in-data-[contrast=high]:min-h-[max(33.4cqw,26rem)] in-data-[contrast=high]:pb-24 md:pt-[min(7cqw,8rem)]">
+                            <div className="relative z-10 flex flex-col items-center gap-7 [view-transition-name:landing-start]">
+                                <h2
+                                    id="start"
+                                    className={cn(headingClass, 'md:text-6xl')}
+                                >
+                                    Find your quiet place.
+                                </h2>
+                                <StartButton />
+                            </div>
+                            <LandingHorizon
+                                name="sunset"
+                                sizes="(min-width: 60rem) 100vw, 60rem"
+                                className="absolute right-0 bottom-0 aspect-3/1 w-full min-w-240 mask-t-from-75%"
+                            />
                         </div>
                     </section>
                 </main>
 
-                <footer className="border-t">
-                    <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-8 text-sm text-muted-foreground md:px-8">
-                        <p>
-                            Articles belong to their publishers. {name} links to
-                            the original of each one.
+                <footer className="bg-primary text-primary-foreground dark:bg-background dark:text-foreground">
+                    <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 md:px-8">
+                        <p className="flex items-center gap-2 [&_svg]:text-primary-foreground dark:[&_svg]:text-brand">
+                            <AppLogo />
                         </p>
                         <nav
                             aria-label="Footer"
-                            className="flex flex-wrap items-center gap-x-6"
+                            className="flex flex-wrap items-center gap-x-6 text-sm"
                         >
                             <SectionLinks className="flex gap-x-6 lg:hidden" />
-                            <TextLink href={accessibility()}>
+                            <Link
+                                href={accessibility()}
+                                className="inline-flex min-h-9 items-center underline-offset-4 hover:underline pointer-coarse:min-h-11"
+                            >
                                 Accessibility
-                            </TextLink>
+                            </Link>
                         </nav>
                     </div>
                 </footer>

@@ -296,7 +296,13 @@ export function SaveToggle({
 /**
  * Pictures only decorate the title. One that does not load is left out.
  */
-export function ItemImage({ url }: { url: string }) {
+export function ItemImage({
+    url,
+    className,
+}: {
+    url: string;
+    className?: string;
+}) {
     const [hasFailed, setHasFailed] = useState(false);
 
     if (hasFailed) {
@@ -311,7 +317,7 @@ export function ItemImage({ url }: { url: string }) {
             decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setHasFailed(true)}
-            className="aspect-video w-full border-b bg-muted object-cover"
+            className={cn('bg-muted object-cover', className)}
         />
     );
 }

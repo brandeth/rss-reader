@@ -62,8 +62,9 @@ The challenge left three features open. This is what Cove does, and why.
 
 **What Cove does:**
 
-- There are three layouts. **List** is the default and shows a short summary, **Cards** gives room to pictures and longer summaries, and **Compact** fits the most articles on a screen.
-- Many feeds have no pictures, so a card without one shows more of the summary instead of an empty box.
+- There are three layouts. **List** is the default and shows a short summary, **Cards** looks like a front page, and **Compact** fits the most articles on a screen.
+- In Cards, each day opens with its newest article in a large card. The pictures of the other articles are small and next to the text, because many feeds have none and a large one would leave empty space in the cards beside it. The order stays newest first, also for the keyboard.
+- Some feeds send only links as the summary. Those are left out, so the article shows just its title.
 - On small screens, cards become one column. Compact rows move the source below the title, which can then take two lines.
 - You switch layouts above the list or from the command palette.
 
