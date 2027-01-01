@@ -294,8 +294,8 @@ export default function Search({
                 ) : search === '' ? (
                     <EmptyState
                         icon={SearchIcon}
-                        title="Search your feeds"
-                        description="Find articles by the words in their title or description."
+                        title="What are you looking for?"
+                        description="Type a word from a title or description."
                     />
                 ) : total === 0 ? (
                     <EmptyState
@@ -494,7 +494,9 @@ function ScopeSelect({
     );
 }
 
-Search.layout = ({ sidebar }: { sidebar: SidebarData | null }) => ({
+Search.layout = ({ search }: SearchPageProps) => ({
     title: 'Search',
-    isTitleHidden: hasFeeds(sidebar),
+    hasBanner: true,
+    isBannerFolded: search !== '',
+    summary: 'Find articles in your feeds',
 });

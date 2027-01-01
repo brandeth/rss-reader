@@ -15,10 +15,10 @@ export default function AppSidebarLayout({
     children,
     breadcrumbs = [],
     title,
-    isTitleHidden,
     icon,
     summary,
     hasBanner = false,
+    isBannerFolded,
     backTo,
     actions,
 }: AppLayoutProps) {
@@ -36,7 +36,12 @@ export default function AppSidebarLayout({
             >
                 {/* Another page has another header, so that its summary is not announced as a change. */}
                 {hasBanner && title ? (
-                    <PageBanner key={title} title={title} summary={summary} />
+                    <PageBanner
+                        key={title}
+                        title={title}
+                        summary={summary}
+                        isFolded={isBannerFolded}
+                    />
                 ) : backTo ? (
                     <ReaderHeader backTo={backTo} actions={actions} />
                 ) : (
@@ -44,7 +49,6 @@ export default function AppSidebarLayout({
                         key={title}
                         breadcrumbs={breadcrumbs}
                         title={title}
-                        isTitleHidden={isTitleHidden}
                         icon={icon}
                         summary={summary}
                     />

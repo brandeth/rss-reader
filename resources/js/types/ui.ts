@@ -12,14 +12,14 @@ export type AppLayoutProps = {
     children: ReactNode;
     breadcrumbs?: BreadcrumbItem[];
     title?: string;
-    /** Phones have the page's own bar at the top instead of the title, which is then only for screen readers. */
-    isTitleHidden?: boolean;
     /** Shown before the title, but not in a picture of the sea. */
     icon?: ReactNode;
     /** A line below the title. */
     summary?: ReactNode;
     /** Show the title in a picture of the sea. */
     hasBanner?: boolean;
+    /** Phones leave the picture out to make room, and keep the title for screen readers. */
+    isBannerFolded?: boolean;
     /** Shown instead of the title. The page then needs its own h1. */
     backTo?: BackLink;
     /** Shown on phones at the other end of the header with the link back. */
