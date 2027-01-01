@@ -472,14 +472,19 @@
 }
 
 /*
- * What gets the keyboard focus stops below the bar that stays at the top of a list.
+ * What gets the keyboard focus stops below the bar that stays at the top of a list. This is not a padding of the whole page,
+ * because the page would then also move for the controls in the bar itself.
  */
-html:has([data-page-bar]) {
-    scroll-padding-top: 4.5rem;
+[data-page-bar] ~ * :is(a, button, input, summary) {
+    scroll-margin-top: 4.5rem;
+}
+
+[data-page-bar] ~ * [data-item] {
+    scroll-margin-top: 5rem;
 }
 
 /*
- * The same for an article on phones. Only its own links and targets, because the page would also move for the buttons in the header.
+ * The same for the links and targets in an article, which has such a bar on phones.
  */
 @media (width < 48rem) {
     [data-reader-header] ~ * :is(a, button, summary, [id]) {
