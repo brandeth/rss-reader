@@ -2,8 +2,10 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ArrowUp, CheckCheck, RefreshCw, Rss } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { EmptyState } from '@/components/empty-state';
+import { FeedIcon } from '@/components/feed-icon';
 import { FeedItemList } from '@/components/feed-item-list';
-import { FeedSummary } from '@/components/feed-summary';
+import { FeedMenuItems, FeedSummary } from '@/components/feed-summary';
+import { FeedTile } from '@/components/feed-tile';
 import { ListActions } from '@/components/list-actions';
 import { PageBar, PageTabs } from '@/components/page-bar';
 import { RelativeTime } from '@/components/relative-time';
@@ -81,7 +83,12 @@ export default function Items({
             <Head title={title} />
             {feed && <FeedSummary key={feed.id} feed={feed} />}
             {followsFeeds && (
-                <PageBar key={path} title={title} count={unreadCount}>
+                <PageBar
+                    key={path}
+                    title={title}
+                    icon={feed && <FeedIcon url={feed.iconUrl} />}
+                    count={unreadCount}
+                >
                     <PageTabs
                         label="Filter"
                         tabs={[
@@ -101,7 +108,9 @@ export default function Items({
                         onRefresh={scope.type === 'feed' ? undefined : refresh}
                         onMarkAllRead={() => markAllAsRead(scope, latestItemId)}
                         hasUnread={unreadCount > 0}
-                    />
+                    >
+                        {feed && <FeedMenuItems feed={feed} />}
+                    </ListActions>
                 </PageBar>
             )}
             <div className="flex w-full max-w-page flex-1 flex-col">
@@ -229,6 +238,14 @@ function UnreadSummary({
 
 Items.layout = (props: ItemsPageProps) => ({
     title: props.title,
+    icon: props.feed && (
+        <FeedTile
+            key={props.feed.iconUrl}
+            title={props.title}
+            url={props.feed.iconUrl}
+            className="size-10"
+        />
+    ),
     hasBanner: props.scope.type === 'all',
     summary: props.followsFeeds && <UnreadSummary {...props} />,
 });

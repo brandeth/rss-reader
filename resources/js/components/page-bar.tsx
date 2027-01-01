@@ -9,10 +9,12 @@ import { cn } from '@/lib/utils';
  */
 export function PageBar({
     title,
+    icon,
     count,
     children,
 }: {
     title: string;
+    icon?: ReactNode;
     /** Only shown when the sidebar, which has the same number, is out of view. */
     count?: number;
     children: ReactNode;
@@ -52,6 +54,7 @@ export function PageBar({
                     <div className="flex h-16 items-center gap-3 md:gap-4">
                         {isStuck && (
                             <div className="flex min-w-0 animate-in items-center gap-3 fade-in motion-reduce:animate-none md:gap-4">
+                                {icon}
                                 <button
                                     type="button"
                                     onClick={backToTop}
