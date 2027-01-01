@@ -15,6 +15,7 @@ import { FeedItemList } from '@/components/feed-item-list';
 import { LayoutSwitch } from '@/components/layout-switch';
 import { SearchField } from '@/components/search-field';
 import { Button } from '@/components/ui/button';
+import { NativeSelect } from '@/components/ui/native-select';
 import { useRecentSearches } from '@/hooks/use-recent-searches';
 import { useSearchText } from '@/hooks/use-search-text';
 import { discover, search as searchRoute } from '@/routes';
@@ -35,8 +36,7 @@ const periods: { value: SearchPeriod; label: string }[] = [
 /** Someone stays this long with the results of a search that they meant, and not while they still type it. */
 const REMEMBER_AFTER_MS = 3000;
 
-const selectClassName =
-    'h-9 min-w-0 truncate rounded-md border border-input bg-background px-3 text-base shadow-xs max-md:w-full md:max-w-56 md:text-sm pointer-coarse:h-11';
+const selectClassName = 'md:max-w-56';
 
 const everywhere: ItemScope = { type: 'all', id: null };
 
@@ -162,7 +162,7 @@ export default function Search({
     );
 
     const periodSelect = (
-        <select
+        <NativeSelect
             aria-label="Published"
             value={period ?? ''}
             onChange={(event) =>
@@ -180,7 +180,7 @@ export default function Search({
                     {label}
                 </option>
             ))}
-        </select>
+        </NativeSelect>
     );
 
     return (
@@ -466,7 +466,7 @@ function ScopeSelect({
     ].filter((group) => group.feeds.length > 0);
 
     return (
-        <select
+        <NativeSelect
             aria-label="Search in"
             value={scope.id === null ? scope.type : `${scope.type} ${scope.id}`}
             onChange={(event) => {
@@ -490,7 +490,7 @@ function ScopeSelect({
                     ))}
                 </optgroup>
             ))}
-        </select>
+        </NativeSelect>
     );
 }
 
