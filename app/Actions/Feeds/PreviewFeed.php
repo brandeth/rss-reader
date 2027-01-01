@@ -5,11 +5,10 @@ namespace App\Actions\Feeds;
 use App\Enums\FeedStatus;
 use App\Exceptions\FeedException;
 use App\Models\Feed;
-use App\Models\FeedItem;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * @phpstan-type Headline array{title: string, url: string|null, date: string|null}
+ * @phpstan-import-type Headline from ListHeadlines
  */
 class PreviewFeed
 {
@@ -19,12 +18,12 @@ class PreviewFeed
 
     private const CACHE_MINUTES = 30;
 
-    public function __construct(private FindFeed $findFeed) {}
+    public function __construct(private FindFeed $findFeed, private ListHeadlines $headlines) {}
 
     /**
      * Get the latest headlines of a curated feed, so that a user can decide whether to follow it.
      *
-     * Articles without a date come last, because nothing shows that they are new. Feeds that are not kept up to date for anyone are read from their website, and the result is kept for a while.
+     * Feeds that are not kept up to date for anyone are read from their website, and the result is kept for a while.
      *
      * @return list<Headline>
      *
@@ -54,19 +53,7 @@ class PreviewFeed
             return null;
         }
 
-        return array_values($feed->items()
-            ->select(['id', 'title', 'url', 'published_at'])
-            ->orderByRaw('published_at is null')
-            ->orderByDesc('sort_at')
-            ->orderByDesc('id')
-            ->limit(self::SIZE)
-            ->get()
-            ->map(fn (FeedItem $item): array => [
-                'title' => $item->title,
-                'url' => $item->url,
-                'date' => $item->published_at?->toIso8601ZuluString(),
-            ])
-            ->all());
+        return $this->headlines->stored($feed, self::SIZE);
     }
 
     /**
@@ -76,14 +63,6 @@ class PreviewFeed
      */
     private function read(string $url): array
     {
-        return array_values(collect($this->findFeed->handle($url)->parsed->items)
-            ->sortByDesc(fn (ParsedItem $item): int => $item->publishedAt?->getTimestamp() ?? PHP_INT_MIN)
-            ->take(self::SIZE)
-            ->map(fn (ParsedItem $item): array => [
-                'title' => $item->title,
-                'url' => $item->url,
-                'date' => $item->publishedAt?->toIso8601ZuluString(),
-            ])
-            ->all());
+        return $this->headlines->parsed($this->findFeed->handle($url)->parsed, self::SIZE);
     }
 }

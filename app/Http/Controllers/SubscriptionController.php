@@ -48,11 +48,9 @@ class SubscriptionController extends Controller
     /**
      * Show the form to add a feed.
      */
-    public function create(Request $request): Response
+    public function create(): Response
     {
-        return Inertia::render('feeds/create', [
-            'categories' => $this->categories($request->user()),
-        ]);
+        return Inertia::render('feeds/create');
     }
 
     /**

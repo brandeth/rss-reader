@@ -7,21 +7,39 @@ use App\Models\Feed;
 use App\Models\FeedIcon;
 use App\Models\User;
 
+/**
+ * @phpstan-import-type Headline from ListHeadlines
+ */
 class LookUpFeed
 {
-    public function __construct(private FindFeed $findFeed, private NormalizeFeedUrl $normalizeUrl) {}
+    private const HEADLINES = 3;
+
+    public function __construct(
+        private FindFeed $findFeed,
+        private ListHeadlines $headlines,
+        private NormalizeFeedUrl $normalizeUrl,
+    ) {}
 
     /**
      * Describe the feed of a website, so that a user can decide whether to follow it. Nothing is saved.
      *
-     * @return array{url: string, siteUrl: string, title: string, description: string, iconUrl: string|null, subscriptionId: int|null}
+     * @return array{url: string, siteUrl: string, title: string, description: string, iconUrl: string|null, subscriptionId: int|null, headlines: list<Headline>}
      *
      * @throws FeedException
      */
     public function handle(User $user, string $url): array
     {
         $url = $this->normalizeUrl->handle($url);
-        $feed = Feed::where('url', $url)->whereNotNull('last_succeeded_at')->first() ?? $this->read($url);
+        $feed = Feed::where('url', $url)->whereNotNull('last_succeeded_at')->first();
+
+        if ($feed === null) {
+            $found = $this->findFeed->handle($url);
+            $feed = $this->describe($found);
+            $headlines = $this->headlines->parsed($found->parsed, self::HEADLINES);
+        } else {
+            $headlines = $this->headlines->stored($feed, self::HEADLINES);
+        }
+
         $siteUrl = $feed->site_url ?? $feed->url;
 
         return [
@@ -31,16 +49,12 @@ class LookUpFeed
             'description' => $feed->description ?? '',
             'iconUrl' => FeedIcon::query()->where('url', $feed->iconSource())->first(FeedIcon::LISTED)?->copyUrl(),
             'subscriptionId' => $user->subscriptions()->whereRelation('feed', 'url', $feed->url)->value('id'),
+            'headlines' => $headlines,
         ];
     }
 
-    /**
-     * @throws FeedException
-     */
-    private function read(string $url): Feed
+    private function describe(FoundFeed $found): Feed
     {
-        $found = $this->findFeed->handle($url);
-
         return new Feed([
             'url' => $found->url,
             'title' => $found->parsed->title,

@@ -3,6 +3,7 @@
 use App\Actions\Feeds\HostResolver;
 use App\Enums\FeedError;
 use App\Models\Feed;
+use App\Models\FeedItem;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
@@ -36,6 +37,7 @@ test('the feed of a website is described and nothing is saved', function () {
             'description' => 'All about examples',
             'iconUrl' => null,
             'subscriptionId' => null,
+            'headlines' => [['title' => 'Hello', 'url' => null, 'date' => null]],
         ]]);
 
     $this->assertDatabaseEmpty(Feed::class);
@@ -62,6 +64,23 @@ test('a known feed is not fetched again and only shows the subscription of the u
 
     Http::assertNothingSent();
 });
+
+test('the three latest headlines are shown, also of a known feed', function (bool $isKnown) {
+    $items = implode('', array_map(fn (int $day): string => "<item><title>Day {$day}</title><pubDate>0{$day} Jan 2025 10:00:00 GMT</pubDate></item>", [2, 4, 1, 3]));
+    Http::fake(['https://example.com/feed' => Http::response("<rss version=\"2.0\"><channel>{$items}</channel></rss>")]);
+
+    if ($isKnown) {
+        $feed = Feed::factory()->create(['url' => 'https://example.com/feed', 'last_succeeded_at' => now()]);
+
+        foreach ([2, 4, 1, 3] as $day) {
+            FeedItem::factory()->for($feed)->create(['title' => "Day {$day}", 'published_at' => "2025-01-0{$day} 10:00:00", 'sort_at' => "2025-01-0{$day} 10:00:00"]);
+        }
+    }
+
+    $this->actingAs(User::factory()->create())->postJson(route('discover.lookup'), ['url' => 'https://example.com/feed'])
+        ->assertJsonPath('feed.headlines.*.title', ['Day 4', 'Day 3', 'Day 2'])
+        ->assertJsonPath('feed.headlines.0.date', '2025-01-04T10:00:00Z');
+})->with(['new feed' => false, 'known feed' => true]);
 
 test('an address without a readable feed is explained', function (string $url, string $message) {
     Http::fake(['https://example.com/page' => Http::response('<html><body>Hi</body></html>')]);
