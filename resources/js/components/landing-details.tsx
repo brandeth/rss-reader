@@ -1,10 +1,10 @@
 import type { RefObject } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { landingUrl, themes } from '@/components/landing-picture';
 import { useIsVisible } from '@/hooks/use-is-visible';
 import { useMovingScenery } from '@/hooks/use-moving-scenery';
-import { afterEntrance } from '@/lib/landing-entrance';
-import { findLayers, loadLayers } from '@/lib/scene-layers';
+import { afterEntrance, isDrawing } from '@/lib/landing-entrance';
+import { findLayers, loadLayers, startLayers } from '@/lib/scene-layers';
 
 /** The layers of both themes that are there already. */
 function findAll(name: string): Record<string, string | undefined> {
@@ -37,19 +37,42 @@ export function LandingDetails({
 
     useEffect(() => {
         if (canMove && isVisible) {
-            return afterEntrance(() => {
-                // Both themes, so that nothing has to be added while one fades into the other.
-                Promise.all(
-                    themes.map(({ folder }) =>
-                        loadLayers(landingUrl(`${folder}/${name}-details.svg`)),
-                    ),
-                ).then(
-                    () => setLayers(findAll(name)),
-                    () => {},
-                );
-            });
+            const show = () => setLayers(findAll(name));
+
+            // Both themes, so that nothing has to be added while one fades into the other.
+            Promise.all(
+                themes.map(({ folder }) =>
+                    loadLayers(landingUrl(`${folder}/${name}-details.svg`)),
+                ),
+            ).then(
+                () => {
+                    // They fit under the paper before the pencil starts, but not while it draws.
+                    if (isDrawing()) {
+                        afterEntrance(show);
+                    } else {
+                        show();
+                    }
+                },
+                () => {},
+            );
         }
     }, [canMove, isVisible, name]);
+
+    const hasLayers = canMove && Object.values(layers).some(Boolean);
+
+    useLayoutEffect(() => {
+        if (hasLayers) {
+            let stop = () => {};
+            const stopWaiting = afterEntrance(() => {
+                stop = startLayers(scene.current!);
+            });
+
+            return () => {
+                stopWaiting();
+                stop();
+            };
+        }
+    }, [hasLayers, scene]);
 
     return themes.map(({ theme, folder }) => {
         const url = landingUrl(`${folder}/${name}-details.svg`);

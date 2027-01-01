@@ -39,3 +39,38 @@ export function loadLayers(url: string): Promise<string> {
 export function findLayers(url: string): string | undefined {
     return loaded.get(url);
 }
+
+/**
+ * Let the layers start slowly, like a breeze that picks up. They start where the still picture shows them, so a full speed from the first moment would look like a jump.
+ */
+export function startLayers(scene: HTMLElement): () => void {
+    const duration = 1800;
+    const animations = scene
+        .getAnimations({ subtree: true })
+        .filter(
+            ({ effect }) =>
+                effect instanceof KeyframeEffect &&
+                effect.target?.closest('.landing-layers'),
+        );
+    const setSpeed = (speed: number) => {
+        for (const animation of animations) {
+            animation.playbackRate = speed;
+        }
+    };
+    let start = 0;
+    let frame = requestAnimationFrame(function speedUp(now) {
+        start ||= now;
+        const progress = Math.min(1, (now - start) / duration);
+        setSpeed(progress ** 2 * (3 - 2 * progress));
+
+        if (progress < 1) {
+            frame = requestAnimationFrame(speedUp);
+        }
+    });
+    setSpeed(0);
+
+    return () => {
+        cancelAnimationFrame(frame);
+        setSpeed(1);
+    };
+}
