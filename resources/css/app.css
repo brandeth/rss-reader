@@ -484,9 +484,17 @@
 }
 
 /*
- * The same for the links and targets in an article, which has such a bar on phones.
+ * The same for search results and articles, which have such a bar on phones.
  */
 @media (width < 48rem) {
+    [data-search-bar] ~ * :is(a, button, summary) {
+        scroll-margin-top: 4.5rem;
+    }
+
+    [data-search-bar] ~ * [data-item] {
+        scroll-margin-top: 5rem;
+    }
+
     [data-reader-header] ~ * :is(a, button, summary, [id]) {
         scroll-margin-top: 4.5rem;
     }

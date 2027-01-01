@@ -30,9 +30,10 @@ export function useSearchText(
         timeout.current = window.setTimeout(() => find(value), SEARCH_DELAY_MS);
     };
 
-    const clearText = () => {
-        setText('');
-        find('');
+    /** Search for this right away, as someone who picks it instead of typing it expects. */
+    const searchFor = (value: string) => {
+        setText(value);
+        find(value);
     };
 
     /** Get the text for a search that starts now, instead of the one that would follow the pause. */
@@ -45,7 +46,8 @@ export function useSearchText(
     return {
         text,
         changeText,
-        clearText,
+        searchFor,
+        clearText: () => searchFor(''),
         submitText: () => find(text),
         takeText,
     };

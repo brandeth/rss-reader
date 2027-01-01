@@ -12,6 +12,8 @@ export type AppLayoutProps = {
     children: ReactNode;
     breadcrumbs?: BreadcrumbItem[];
     title?: string;
+    /** Phones have the page's own bar at the top instead of the title, which is then only for screen readers. */
+    isTitleHidden?: boolean;
     /** Shown before the title, but not in a picture of the sea. */
     icon?: ReactNode;
     /** A line below the title. */

@@ -6,7 +6,7 @@ import {
     Ellipsis,
     ExternalLink,
 } from 'lucide-react';
-import { useRef } from 'react';
+import { BottomPanel } from '@/components/bottom-panel';
 import { ReadingControls } from '@/components/display-controls';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,14 +15,6 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-    Sheet,
-    SheetContent,
-    SheetDescription,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
-} from '@/components/ui/sheet';
 import { setArticleRead } from '@/lib/read-state';
 import { setArticleSaved } from '@/lib/saved-state';
 import type { ReaderPageProps } from '@/types';
@@ -97,46 +89,18 @@ export function ReaderActions({
     );
 }
 
-/** The article stays visible and can scroll while the settings are open, to see what they change. */
 function TextSettings() {
-    const trigger = useRef<HTMLButtonElement>(null);
-
-    // The header can be out of view by now, and the page would scroll up to it.
-    const returnFocus = (event: Event) => {
-        event.preventDefault();
-
-        if (document.activeElement === document.body) {
-            trigger.current?.focus({ preventScroll: true });
-        }
-    };
-
     return (
-        <Sheet modal={false}>
-            <SheetTrigger asChild>
-                <Button
-                    ref={trigger}
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Text settings"
-                >
+        <BottomPanel
+            title="Text settings"
+            description="Changes show in the article right away."
+            trigger={
+                <Button variant="ghost" size="icon" aria-label="Text settings">
                     <ALargeSmall aria-hidden="true" className="size-5" />
                 </Button>
-            </SheetTrigger>
-            <SheetContent
-                side="bottom"
-                onCloseAutoFocus={returnFocus}
-                className="max-h-[55svh] gap-0 rounded-t-xl md:hidden [&>button]:top-1 [&>button]:right-1 [&>button]:flex [&>button]:size-11 [&>button]:items-center [&>button]:justify-center [&>button]:opacity-100"
-            >
-                <SheetHeader className="pb-3">
-                    <SheetTitle>Text settings</SheetTitle>
-                    <SheetDescription className="sr-only">
-                        Changes show in the article right away.
-                    </SheetDescription>
-                </SheetHeader>
-                <div className="overflow-y-auto overscroll-contain px-4 pb-6">
-                    <ReadingControls />
-                </div>
-            </SheetContent>
-        </Sheet>
+            }
+        >
+            <ReadingControls />
+        </BottomPanel>
     );
 }

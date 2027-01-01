@@ -19,9 +19,9 @@ export function selectRow(row: HTMLElement): void {
 /** Rows can be on the screen and still be behind the bar above the list. */
 export function isOnScreen(row: HTMLElement): boolean {
     const { top } = row.getBoundingClientRect();
-    const start =
-        document.querySelector('[data-page-bar]')?.getBoundingClientRect()
-            .bottom ?? 0;
+    const bar = document.querySelector('[data-page-bar], [data-search-bar]');
+    // Larger screens have a search bar that scrolls away.
+    const start = Math.max(0, bar?.getBoundingClientRect().bottom ?? 0);
 
     return top >= Math.floor(start) && top < window.innerHeight;
 }
