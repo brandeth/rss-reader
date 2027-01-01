@@ -54,13 +54,16 @@ export function prepareSceneChange(): void {
 }
 
 /** Wait for what a change of the theme needs, but never for long. */
-export function isReady(loading: Promise<unknown>): Promise<boolean> {
+export function isReady(
+    loading: Promise<unknown>,
+    longest = longestWait,
+): Promise<boolean> {
     return Promise.race([
         loading.then(
             () => true,
             () => false,
         ),
-        wait(longestWait).then(() => false),
+        wait(longest).then(() => false),
     ]);
 }
 

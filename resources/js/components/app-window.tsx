@@ -12,6 +12,7 @@ import day from '../../images/hero/day/banner.svg';
 import night from '../../images/hero/night/banner.svg';
 import AppLogo from '@/components/app-logo';
 import { LandingThumbnail } from '@/components/landing-picture';
+import { LandingGround } from '@/components/landing-ground';
 import { SunAndMoon } from '@/components/sun-and-moon';
 import { mainNavItems } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
@@ -67,42 +68,51 @@ export function AppWindow({ className }: { className?: string }) {
             role="img"
             aria-label="Cove with its list of all items: three articles from three sites, below a picture of a harbor."
             className={cn(
-                'flex overflow-hidden rounded-2xl border bg-card text-left font-sans text-card-foreground shadow-2xl select-none',
+                'relative isolate flex overflow-hidden rounded-2xl p-px text-left font-sans text-card-foreground shadow-2xl select-none',
+                // Otherwise, the ground and the edge below have its colors.
+                'in-data-[contrast=high]:border in-data-[contrast=high]:bg-card in-data-[contrast=high]:p-0 forced-colors:border forced-colors:bg-card forced-colors:p-0',
                 className,
             )}
         >
+            <LandingGround of="card" className="absolute inset-0 -z-10" />
+            <LandingGround
+                of="edge"
+                className="absolute inset-0 z-10 rounded-[inherit]"
+            />
             <Sidebar />
             <div className="@container min-w-0 flex-1">
                 <Banner />
-                <div className="flex h-14 items-center border-b px-4 md:px-6">
-                    <p className="flex h-full items-center border-y-3 border-transparent border-b-primary px-3 font-semibold text-selected-foreground">
-                        All
-                    </p>
-                    <p className="px-4 font-medium text-muted-foreground">
-                        Unread
-                    </p>
-                    <div className="ml-auto hidden gap-2 text-sm font-medium @xl:flex">
-                        <p className={buttonClass}>
-                            <RefreshCw className="size-4" />
-                            Refresh
+                <div data-blends="">
+                    <div className="flex h-14 items-center border-b px-4 md:px-6">
+                        <p className="flex h-full items-center border-y-3 border-transparent border-b-primary px-3 font-semibold text-selected-foreground">
+                            All
                         </p>
-                        <p className={buttonClass}>
-                            <CheckCheck className="size-4" />
-                            Mark all read
+                        <p className="px-4 font-medium text-muted-foreground">
+                            Unread
+                        </p>
+                        <div className="ml-auto hidden gap-2 text-sm font-medium @xl:flex">
+                            <p className={buttonClass}>
+                                <RefreshCw className="size-4" />
+                                Refresh
+                            </p>
+                            <p className={buttonClass}>
+                                <CheckCheck className="size-4" />
+                                Mark all read
+                            </p>
+                        </div>
+                        <p className={cn(buttonClass, 'ml-auto @xl:hidden')}>
+                            <Ellipsis className="size-4" />
                         </p>
                     </div>
-                    <p className={cn(buttonClass, 'ml-auto @xl:hidden')}>
-                        <Ellipsis className="size-4" />
+                    <p className="flex items-center gap-4 px-4 pt-5 pb-2 text-xs font-semibold tracking-widest text-selected-foreground uppercase after:h-px after:flex-1 after:bg-border md:px-6">
+                        Today
                     </p>
+                    <ul className="divide-y">
+                        {articles.map((article) => (
+                            <Article key={article.title} {...article} />
+                        ))}
+                    </ul>
                 </div>
-                <p className="flex items-center gap-4 px-4 pt-5 pb-2 text-xs font-semibold tracking-widest text-selected-foreground uppercase after:h-px after:flex-1 after:bg-border md:px-6">
-                    Today
-                </p>
-                <ul className="divide-y">
-                    {articles.map((article) => (
-                        <Article key={article.title} {...article} />
-                    ))}
-                </ul>
             </div>
         </div>
     );
@@ -113,7 +123,10 @@ const buttonClass =
 
 function Sidebar() {
     return (
-        <div className="hidden w-52 shrink-0 border-r bg-sidebar text-sm text-sidebar-foreground lg:block">
+        <div
+            data-blends=""
+            className="hidden w-52 shrink-0 border-r bg-sidebar text-sm text-sidebar-foreground lg:block"
+        >
             <div className="p-2">
                 <p className="flex h-12 items-center gap-2 px-2">
                     <AppLogo />
@@ -166,14 +179,16 @@ function Count({ value }: { value?: number }) {
 
 function Banner() {
     return (
-        <div className="relative isolate flex h-30 flex-col justify-center overflow-hidden rounded-t-[calc(1rem-1px)] px-4 pb-4 [view-transition-name:banner] in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 lg:rounded-tl-none forced-colors:h-auto forced-colors:py-4">
-            <p className="font-display text-3xl leading-tight transition-colors duration-900 md:text-4xl md:leading-tight">
-                All Items
-            </p>
-            <p className="text-sm transition-colors duration-900 md:text-base dark:text-foreground/85">
-                12 unread · <span className="max-sm:hidden">Updated </span>2m
-                ago
-            </p>
+        <div className="relative isolate flex h-30 flex-col justify-center overflow-hidden rounded-t-[calc(1rem-1px)] px-4 pb-4 in-data-[contrast=high]:h-auto in-data-[contrast=high]:py-4 md:px-6 md:pb-0 lg:rounded-tl-none forced-colors:h-auto forced-colors:py-4">
+            <div data-blends="">
+                <p className="font-display text-3xl leading-tight md:text-4xl md:leading-tight">
+                    All Items
+                </p>
+                <p className="text-sm md:text-base dark:text-foreground/85">
+                    12 unread · <span className="max-sm:hidden">Updated </span>
+                    2m ago
+                </p>
+            </div>
             <div className="day-and-night pointer-events-none absolute inset-0 -z-10 in-data-[contrast=high]:hidden forced-colors:hidden">
                 {/* The styles choose the picture, because the server does not know the theme. */}
                 <div data-theme="light">

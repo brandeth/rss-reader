@@ -1,5 +1,6 @@
+import { useRef } from 'react';
+import { LandingDetails } from '@/components/landing-details';
 import { landingUrl, themes } from '@/components/landing-picture';
-import { useMovingScenery } from '@/hooks/use-moving-scenery';
 import { cn } from '@/lib/utils';
 
 const scenes = {
@@ -23,13 +24,14 @@ export function LandingHorizon({
     isFirst?: boolean;
     className?: string;
 }) {
-    const canMove = useMovingScenery('(prefers-reduced-motion: no-preference)');
+    const ref = useRef<HTMLDivElement>(null);
     const { small, ...size } = scenes[name];
     const loading = isFirst ? undefined : 'lazy';
     const sky = { maskImage: `url(${landingUrl(`${name}-sky.webp`)})` };
 
     return (
         <div
+            ref={ref}
             aria-hidden="true"
             data-scene={name}
             className={cn(
@@ -53,7 +55,7 @@ export function LandingHorizon({
                 </div>
             ))}
             <div className="dusk" />
-            <div className="sky mix-blend-screen" style={sky}>
+            <div className="sky" style={sky}>
                 <div className="moonlight" />
             </div>
             <div className="sky" style={sky}>
@@ -70,19 +72,7 @@ export function LandingHorizon({
                     className="moon"
                 />
             </div>
-            {themes.map(({ theme, folder }) => (
-                <div key={theme} data-theme={theme} className="details">
-                    <img
-                        loading="lazy"
-                        src={landingUrl(
-                            `${folder}/${name}-${canMove ? 'motion' : 'still'}.svg`,
-                        )}
-                        {...size}
-                        alt=""
-                        className={imageClass}
-                    />
-                </div>
-            ))}
+            <LandingDetails name={name} scene={ref} {...size} />
         </div>
     );
 }

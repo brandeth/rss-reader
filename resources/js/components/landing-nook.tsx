@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { LandingDetails } from '@/components/landing-details';
 import { landingUrl, themes } from '@/components/landing-picture';
 import { useBreeze } from '@/hooks/use-breeze';
 import { useMovingScenery } from '@/hooks/use-moving-scenery';
@@ -24,7 +25,7 @@ export function LandingNook({
             ref={ref}
             aria-hidden="true"
             className={cn(
-                'day-and-night pointer-events-none isolate select-none [view-transition-name:landing-nook] in-data-[contrast=high]:hidden forced-colors:hidden',
+                'day-and-night pointer-events-none isolate select-none in-data-[contrast=high]:hidden forced-colors:hidden',
                 className,
             )}
         >
@@ -57,19 +58,7 @@ export function LandingNook({
                     )}
                 </div>
             ))}
-            {themes.map(({ theme, folder }) => (
-                <div key={theme} data-theme={theme} className="details">
-                    <img
-                        loading="lazy"
-                        src={landingUrl(
-                            `${folder}/nook-${canMove ? 'motion' : 'still'}.svg`,
-                        )}
-                        {...size}
-                        alt=""
-                        className={imageClass}
-                    />
-                </div>
-            ))}
+            <LandingDetails name="nook" scene={ref} {...size} />
         </div>
     );
 }

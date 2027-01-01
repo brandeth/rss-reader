@@ -3,6 +3,7 @@ import { ArrowRight, Compass, Minus, Plus, Rss } from 'lucide-react';
 import type { ReactNode } from 'react';
 import AppLogo from '@/components/app-logo';
 import { AppWindow } from '@/components/app-window';
+import { LandingGround } from '@/components/landing-ground';
 import { LandingHorizon } from '@/components/landing-horizon';
 import { LandingNook } from '@/components/landing-nook';
 import { LandingSky } from '@/components/landing-sky';
@@ -148,11 +149,12 @@ export default function Welcome() {
                 />
             </Head>
             <SkipLink />
-            <div className="landing overflow-x-clip bg-background font-sans">
+            <div className="landing isolate overflow-x-clip bg-background font-sans">
+                <LandingGround of="page" className="fixed inset-0 -z-10" />
                 {/* It sticks out of view, just above the screen, so it scrolls away with the page and slides in from there. */}
                 <header
                     className={cn(
-                        'sticky -top-24 z-40 -mb-px border-b border-transparent transition-[top,border-color] duration-300 [view-transition-name:landing-header]',
+                        'sticky -top-24 z-40 -mb-px border-b border-transparent transition-[top,border-color] duration-300',
                         header.visibility !== 'top' && 'bg-background',
                         header.visibility === 'shown' && 'top-0 border-border',
                         // In place before the browser looks for the focus, which would move the page otherwise.
@@ -161,7 +163,16 @@ export default function Welcome() {
                     )}
                     {...header.focusHandlers}
                 >
-                    <div className="mx-auto flex w-full max-w-page items-center gap-2 px-4 py-4 sm:gap-4 md:px-8 md:py-6">
+                    {header.visibility !== 'top' && (
+                        <LandingGround
+                            of="page"
+                            className="absolute inset-0 -z-10"
+                        />
+                    )}
+                    <div
+                        data-blends=""
+                        className="mx-auto flex w-full max-w-page items-center gap-2 px-4 py-4 sm:gap-4 md:px-8 md:py-6"
+                    >
                         {/* The name wraps out of view when there is no room for it. */}
                         <p className="flex h-8 min-w-8 flex-wrap gap-x-2 overflow-hidden">
                             <AppLogo />
@@ -177,7 +188,7 @@ export default function Welcome() {
                             className="flex shrink-0 items-center gap-0.5 max-lg:ml-auto sm:gap-2"
                         >
                             <ThemeSwitch
-                                className="max-sm:w-9"
+                                className="transition-colors max-sm:w-9"
                                 onPointerEnter={prepareThemeFade}
                                 onFocus={prepareThemeFade}
                             />
@@ -215,7 +226,10 @@ export default function Welcome() {
                         >
                             <div className="relative">
                                 <LandingSky />
-                                <div className="relative z-10 mx-auto max-w-page px-4 pt-6 [view-transition-name:landing-intro] md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8">
+                                <div
+                                    data-blends=""
+                                    className="relative z-10 mx-auto max-w-page px-4 pt-6 md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8"
+                                >
                                     <Eyebrow>
                                         <Rss
                                             aria-hidden="true"
@@ -281,7 +295,7 @@ export default function Welcome() {
                                 isFirst
                                 className="relative -mt-4 -ml-[65%] aspect-3/2 w-[165%] max-md:mask-t-from-90% max-md:mask-t-to-97% md:absolute md:inset-x-0 md:top-[calc(var(--sky)-var(--head))] md:m-0 md:w-full"
                             />
-                            <div className="relative z-10 mx-auto max-w-6xl px-4 [view-transition-name:landing-window] max-md:mt-10 not-in-data-[contrast=high]:max-md:-mt-[34cqw] md:px-10">
+                            <div className="relative z-10 mx-auto max-w-6xl px-4 max-md:mt-10 not-in-data-[contrast=high]:max-md:-mt-[34cqw] md:px-10">
                                 <AppWindow />
                             </div>
                         </section>
@@ -289,6 +303,7 @@ export default function Welcome() {
 
                     <section
                         aria-labelledby="features"
+                        data-blends=""
                         className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20"
                     >
                         <div className="flex flex-col items-center gap-4 text-center">
@@ -322,11 +337,18 @@ export default function Welcome() {
 
                     <section
                         aria-labelledby="how-it-works"
-                        className="@container bg-sidebar"
+                        className="@container relative isolate bg-sidebar"
                     >
+                        <LandingGround
+                            of="sidebar"
+                            className="absolute inset-0 -z-10"
+                        />
                         <div className="relative md:flex md:min-h-[min(50cqw,46rem)] md:items-center">
                             <div className="relative z-10 mx-auto w-full max-w-page px-4 py-16 md:px-8">
-                                <div className="md:max-w-[36cqw] lg:max-w-sm">
+                                <div
+                                    data-blends=""
+                                    className="md:max-w-[36cqw] lg:max-w-sm"
+                                >
                                     <Eyebrow>How it works</Eyebrow>
                                     <h2
                                         id="how-it-works"
@@ -371,6 +393,7 @@ export default function Welcome() {
 
                     <section
                         aria-labelledby="faq"
+                        data-blends=""
                         className="mx-auto max-w-4xl px-4 py-16 md:px-8 md:py-24"
                     >
                         <h2
@@ -408,7 +431,10 @@ export default function Welcome() {
                     <section aria-labelledby="start" className="@container">
                         {/* As tall as the picture, with enough room below the text for the lighthouse on small screens. */}
                         <div className="relative overflow-hidden px-4 pt-10 text-center not-in-data-[contrast=high]:min-h-[max(33.4cqw,26rem)] in-data-[contrast=high]:pb-24 md:pt-[min(7cqw,8rem)]">
-                            <div className="relative z-10 flex flex-col items-center gap-7 [view-transition-name:landing-start]">
+                            <div
+                                data-blends=""
+                                className="relative z-10 flex flex-col items-center gap-7"
+                            >
                                 <h2
                                     id="start"
                                     className={cn(headingClass, 'md:text-6xl')}
@@ -426,7 +452,10 @@ export default function Welcome() {
                     </section>
                 </main>
 
-                <footer className="bg-primary text-primary-foreground dark:bg-background dark:text-foreground">
+                <footer
+                    data-blends=""
+                    className="bg-primary text-primary-foreground dark:bg-background dark:text-foreground"
+                >
                     <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 md:px-8">
                         <p className="flex items-center gap-2 [&_svg]:text-primary-foreground dark:[&_svg]:text-brand">
                             <AppLogo />
