@@ -194,7 +194,7 @@ function Sidebar({
             // The sheet has no Radix trigger, so focus must be restored manually.
             event.preventDefault()
             document
-              .querySelector<HTMLElement>("[data-sidebar=trigger]")
+              .querySelector<HTMLElement>("[data-sidebar=mobile-trigger]")
               ?.focus()
           }}
         >

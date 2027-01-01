@@ -13,12 +13,12 @@ export function PageBanner({
     summary: ReactNode;
 }) {
     return (
-        <header className="relative isolate grid min-h-30 shrink-0 grid-cols-[auto_1fr] content-center items-center gap-x-2 px-4 pt-3 pb-7 [view-transition-name:banner] in-data-[contrast=high]:min-h-0 md:px-6 lg:pb-3 forced-colors:min-h-0">
-            <SidebarTrigger className="-ml-1.5" />
+        <header className="relative isolate grid min-h-30 shrink-0 content-center items-center gap-x-2 px-4 pt-3 pb-7 [view-transition-name:banner] in-data-[contrast=high]:min-h-0 md:grid-cols-[auto_1fr] md:px-6 lg:pb-3 forced-colors:min-h-0">
+            <SidebarTrigger className="-ml-1.5 max-md:hidden" />
             <h1 className="font-display text-3xl leading-tight transition-colors duration-700 md:text-4xl md:leading-tight">
                 {title}
             </h1>
-            <div className="col-start-2 text-sm transition-colors duration-700 md:text-base dark:text-foreground/85">
+            <div className="text-sm transition-colors duration-700 md:col-start-2 md:text-base dark:text-foreground/85">
                 {summary}
             </div>
             <BannerScene />
