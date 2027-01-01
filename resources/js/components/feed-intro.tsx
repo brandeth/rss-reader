@@ -1,13 +1,24 @@
 import { Link } from '@inertiajs/react';
+import type { ReactNode } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { FeedTile } from '@/components/feed-tile';
 import { addressHost } from '@/lib/address';
+import { cn } from '@/lib/utils';
 import { show } from '@/routes/subscriptions';
 import type { SuggestedFeed } from '@/types';
 
-export function FeedIntro({ feed }: { feed: SuggestedFeed }) {
+export function FeedIntro({
+    feed,
+    hint,
+    className,
+}: {
+    feed: SuggestedFeed;
+    /** Shown after the name of a feed that is not followed. */
+    hint?: ReactNode;
+    className?: string;
+}) {
     return (
-        <div className="flex flex-1 gap-4 pb-4">
+        <div className={cn('flex flex-1 gap-4 pb-4', className)}>
             <FeedTile
                 key={feed.iconUrl}
                 title={feed.title}
@@ -16,11 +27,14 @@ export function FeedIntro({ feed }: { feed: SuggestedFeed }) {
             <div className="min-w-0 space-y-0.5">
                 <h3 className="text-base font-semibold break-words">
                     {feed.subscriptionId === null ? (
-                        feed.title
+                        <>
+                            {feed.title}
+                            {hint}
+                        </>
                     ) : (
                         <Link
                             href={show(feed.subscriptionId)}
-                            className="hover:underline"
+                            className="relative z-10 hover:underline"
                         >
                             {feed.title}
                         </Link>

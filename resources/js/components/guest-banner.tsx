@@ -27,7 +27,7 @@ function dismiss(guestId: number): void {
 }
 
 /**
- * Tell guests what signing up is for. It stays away for the rest of the session once it is dismissed.
+ * Tell guests what signing up is for, in fewer words when there is little room. It stays away for the rest of the session once it is dismissed.
  */
 export function GuestBanner() {
     const { user, guestLifetime, hasClosedGuestMessage } = usePage().props.auth;
@@ -44,28 +44,44 @@ export function GuestBanner() {
     return (
         <section
             aria-label="Guest session"
-            className="mx-4 mt-4 flex max-w-[calc(var(--container-page)-3rem)] items-start gap-2 rounded-lg bg-notice py-1.5 pr-1.5 pl-4 text-sm md:mx-6"
+            className="@container mx-4 mt-4 mb-1.5 max-w-[calc(var(--container-page)-3rem)] md:mx-6"
         >
-            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 py-0.5">
-                <p>
-                    Guest sessions are deleted after {guestLifetime} without
-                    activity. Sign up to keep your feeds and progress.
+            <div className="flex items-center gap-1 rounded-lg bg-notice py-1.5 pr-1.5 pl-4 text-sm">
+                <p className="min-w-0 flex-1 text-balance @3xl:hidden">
+                    Your feeds are deleted after {guestLifetime} without
+                    activity.
                 </p>
-                <Button size="sm" asChild>
+                <Button
+                    variant="link"
+                    size="sm"
+                    asChild
+                    className="shrink-0 underline @3xl:hidden"
+                >
                     <Link href={register()} prefetch>
                         Sign up
                     </Link>
                 </Button>
+                <div className="hidden flex-1 items-center gap-4 @3xl:flex">
+                    <p>
+                        Guest sessions are deleted after {guestLifetime} without
+                        activity. Sign up to keep your feeds and progress.
+                    </p>
+                    <Button size="sm" asChild>
+                        <Link href={register()} prefetch>
+                            Sign up
+                        </Link>
+                    </Button>
+                </div>
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Dismiss guest message"
+                    onClick={() => dismiss(user.id)}
+                    className="shrink-0"
+                >
+                    <X aria-hidden="true" />
+                </Button>
             </div>
-            <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Dismiss guest message"
-                onClick={() => dismiss(user.id)}
-                className="shrink-0"
-            >
-                <X aria-hidden="true" />
-            </Button>
         </section>
     );
 }

@@ -22,6 +22,7 @@ const SIZE = 5;
 
 /**
  * A button that shows the latest headlines of a feed in a window, before someone follows it.
+ * On small screens it covers the whole row of the feed, which must be positioned.
  */
 export function FeedHeadlines({
     feed,
@@ -66,10 +67,10 @@ export function FeedHeadlines({
                 <Button
                     variant="ghost"
                     size="sm"
-                    className="-ml-2.5 text-primary"
+                    className="text-primary max-md:absolute max-md:inset-0 max-md:h-auto! max-md:rounded-none max-md:hover:bg-accent/40 max-md:focus-visible:ring-inset md:-ml-2.5"
                 >
-                    <Eye aria-hidden="true" />
-                    Preview
+                    <Eye aria-hidden="true" className="max-md:hidden" />
+                    <span className="max-md:sr-only">Preview</span>
                     <span className="sr-only"> {feed.title}</span>
                 </Button>
             </DialogTrigger>
