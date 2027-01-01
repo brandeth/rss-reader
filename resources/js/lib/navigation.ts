@@ -10,12 +10,8 @@ export const mobileNavItems: NavItem[] = [
     { title: 'Search', href: search(), icon: Search },
 ];
 
-/** The main pages that phones have in the sidebar instead. */
-export const mobileSidebarItems: NavItem[] = [
-    { title: 'Discover', href: discover(), icon: Compass },
-];
-
+/** Phones have Discover in the panel with the feeds. */
 export const mainNavItems: NavItem[] = [
     ...mobileNavItems,
-    ...mobileSidebarItems,
+    { title: 'Discover', href: discover(), icon: Compass },
 ];

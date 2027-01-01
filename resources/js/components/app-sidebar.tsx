@@ -1,9 +1,9 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { Plus, Settings2, TriangleAlert } from 'lucide-react';
-import { useEffect } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import { Plus } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFeeds } from '@/components/nav-feeds';
 import { NavMain } from '@/components/nav-main';
+import { NavManageFeeds } from '@/components/nav-manage-feeds';
 import { NavUser } from '@/components/nav-user';
 import {
     Sidebar,
@@ -15,22 +15,20 @@ import {
     SidebarMenuItem,
     useSidebar,
 } from '@/components/ui/sidebar';
-import { useCurrentUrl } from '@/hooks/use-current-url';
-import { mainNavItems, mobileSidebarItems } from '@/lib/navigation';
+import { mainNavItems } from '@/lib/navigation';
 import { dashboard } from '@/routes';
-import { create, index as manageFeeds } from '@/routes/subscriptions';
+import { create } from '@/routes/subscriptions';
 
+/**
+ * The sidebar of larger screens. Phones have a panel with the feeds instead.
+ */
 export function AppSidebar() {
-    const { isMobile, setOpenMobile } = useSidebar();
+    const { isMobile } = useSidebar();
     const { sidebar } = usePage().props;
-    const { isCurrentUrl } = useCurrentUrl();
-    const problemCount = sidebar?.problemCount ?? 0;
 
-    // The layout persists between visits, so the mobile drawer must be closed.
-    useEffect(
-        () => router.on('navigate', () => setOpenMobile(false)),
-        [setOpenMobile],
-    );
+    if (isMobile) {
+        return null;
+    }
 
     return (
         <Sidebar collapsible="icon">
@@ -63,7 +61,7 @@ export function AppSidebar() {
             <SidebarContent>
                 <nav aria-label="Main">
                     <NavMain
-                        items={isMobile ? mobileSidebarItems : mainNavItems}
+                        items={mainNavItems}
                         unreadCount={sidebar?.unreadCount}
                         savedCount={sidebar?.savedCount}
                     />
@@ -79,43 +77,7 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="border-t">
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <SidebarMenuButton
-                            size="lg"
-                            asChild
-                            isActive={isCurrentUrl(manageFeeds())}
-                            tooltip={{ children: 'Manage feeds' }}
-                            className="group-data-[collapsible=icon]:justify-center data-[active=true]:bg-selected data-[active=true]:text-selected-foreground"
-                        >
-                            <Link
-                                href={manageFeeds()}
-                                prefetch
-                                aria-current={
-                                    isCurrentUrl(manageFeeds())
-                                        ? 'page'
-                                        : undefined
-                                }
-                            >
-                                <Settings2 aria-hidden="true" />
-                                <span className="grid group-data-[collapsible=icon]:sr-only">
-                                    <span>Manage feeds</span>
-                                    {problemCount > 0 && (
-                                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                                            <TriangleAlert
-                                                aria-hidden="true"
-                                                className="size-3.5 text-warning"
-                                            />
-                                            {problemCount === 1
-                                                ? '1 feed needs attention'
-                                                : `${problemCount} feeds need attention`}
-                                        </span>
-                                    )}
-                                </span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                </SidebarMenu>
+                <NavManageFeeds problemCount={sidebar?.problemCount ?? 0} />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
