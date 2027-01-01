@@ -19,6 +19,8 @@ void createInertiaApp({
             case name === 'accessibility':
             case name === 'onboarding':
                 return null;
+            // Opened by visitors who are not logged in yet, which the layout of the app does not support.
+            case name === 'guest':
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
