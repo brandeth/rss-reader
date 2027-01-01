@@ -17,6 +17,11 @@ const fullFormat = new Intl.DateTimeFormat('en', {
     timeStyle: 'short',
 });
 
+const shortFormat = new Intl.DateTimeFormat('en', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+});
+
 /**
  * Describe a past date as "2h ago". Dates in the future count as now, because
  * some feeds publish with a wrong clock.
@@ -44,6 +49,10 @@ export function formatTimeUntil(date: string): string {
 
 export function formatFullDate(date: string): string {
     return fullFormat.format(new Date(date));
+}
+
+export function formatShortDate(date: string): string {
+    return shortFormat.format(new Date(date));
 }
 
 /**

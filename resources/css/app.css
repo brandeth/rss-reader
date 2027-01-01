@@ -479,6 +479,15 @@ html:has([data-page-bar]) {
 }
 
 /*
+ * The same for an article on phones. Only its own links and targets, because the page would also move for the buttons in the header.
+ */
+@media (width < 48rem) {
+    [data-reader-header] ~ * :is(a, button, summary, [id]) {
+        scroll-margin-top: 4.5rem;
+    }
+}
+
+/*
  * Large, narrow capitals. Wider fonts that readers choose need a smaller size to fit in the same place.
  */
 @utility poster-* {
@@ -1257,6 +1266,11 @@ html:has([data-page-bar]) {
 
         a {
             @apply text-primary underline underline-offset-4;
+        }
+
+        > :first-child,
+        > div:first-child > :first-child {
+            margin-top: 0;
         }
 
         ul,

@@ -7,6 +7,7 @@ import { GuestBanner } from '@/components/guest-banner';
 import { KeyboardShortcuts } from '@/components/keyboard-shortcuts';
 import { MobileNav } from '@/components/mobile-nav';
 import { PageBanner } from '@/components/page-banner';
+import { ReaderHeader } from '@/components/reader-header';
 import { SkipLink } from '@/components/skip-link';
 import type { AppLayoutProps } from '@/types';
 
@@ -18,6 +19,7 @@ export default function AppSidebarLayout({
     summary,
     hasBanner = false,
     backTo,
+    actions,
 }: AppLayoutProps) {
     const { sidebar } = usePage().props;
 
@@ -34,6 +36,8 @@ export default function AppSidebarLayout({
                 {/* Another page has another header, so that its summary is not announced as a change. */}
                 {hasBanner && title ? (
                     <PageBanner key={title} title={title} summary={summary} />
+                ) : backTo ? (
+                    <ReaderHeader backTo={backTo} actions={actions} />
                 ) : (
                     <AppSidebarHeader
                         key={title}
@@ -41,7 +45,6 @@ export default function AppSidebarLayout({
                         title={title}
                         icon={icon}
                         summary={summary}
-                        backTo={backTo}
                     />
                 )}
                 {!backTo && <GuestBanner />}
