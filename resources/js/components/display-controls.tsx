@@ -122,7 +122,10 @@ export function ReadingControls() {
             <Choice name="font" />
             <Choice name="textSize" />
             <Choice name="lineSpacing" />
-            <Choice name="lineWidth" />
+            {/* Phones are narrower than the shortest lines. */}
+            <div className="max-sm:hidden">
+                <Choice name="lineWidth" />
+            </div>
         </div>
     );
 }

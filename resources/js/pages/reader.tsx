@@ -12,6 +12,7 @@ import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { ReadingControls } from '@/components/display-controls';
 import { FeedIcon } from '@/components/feed-icon';
+import { ReaderActions } from '@/components/reader-actions';
 import { Button } from '@/components/ui/button';
 import {
     Collapsible,
@@ -19,7 +20,7 @@ import {
     CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { useShortcuts } from '@/hooks/use-shortcuts';
-import { formatFullDate } from '@/lib/dates';
+import { formatFullDate, formatShortDate } from '@/lib/dates';
 import {
     isOpenedFromList,
     returnToList,
@@ -97,9 +98,9 @@ export default function Reader({
     return (
         <>
             <Head title={article.title} />
-            <div className="mx-auto w-full max-w-(--article-width) px-4 py-8 md:px-6 md:py-12">
+            <div className="mx-auto w-full max-w-(--article-width) px-4 pt-5 pb-8 md:px-6 md:py-12">
                 <article dir="auto">
-                    <header className="space-y-4 border-b pb-6">
+                    <header className="space-y-3 md:space-y-4 md:border-b md:pb-6">
                         <p className="flex items-center gap-2 text-sm text-muted-foreground">
                             <FeedIcon url={article.source.iconUrl} />
                             <Link
@@ -119,14 +120,23 @@ export default function Reader({
                         <p className="text-sm text-muted-foreground">
                             {article.author && `${article.author} · `}
                             {!article.hasDate && 'Found '}
-                            <time
-                                dateTime={article.date}
-                                suppressHydrationWarning
-                            >
-                                {formatFullDate(article.date)}
+                            <time dateTime={article.date}>
+                                <span
+                                    className="md:hidden"
+                                    suppressHydrationWarning
+                                >
+                                    {formatShortDate(article.date)}
+                                </span>
+                                <span
+                                    className="max-md:hidden"
+                                    suppressHydrationWarning
+                                >
+                                    {formatFullDate(article.date)}
+                                </span>
                             </time>
                         </p>
-                        <Collapsible className="flex flex-wrap gap-2">
+                        {/* Phones have these in the header of the page. */}
+                        <Collapsible className="flex flex-wrap gap-2 max-md:hidden">
                             {article.url && (
                                 <OriginalLink url={article.url}>
                                     Read original
@@ -188,14 +198,14 @@ export default function Reader({
                             </p>
                             {/* Sanitized on the server by the PrepareArticle action. */}
                             <div
-                                className="article-content pt-8"
+                                className="article-content pt-5 md:pt-8"
                                 dangerouslySetInnerHTML={{
                                     __html: article.content,
                                 }}
                             />
                         </>
                     ) : (
-                        <div className="space-y-4 pt-8">
+                        <div className="space-y-4 pt-5 md:pt-8">
                             {article.summary && (
                                 <p className="article-content">
                                     {article.summary}
@@ -305,5 +315,10 @@ function NeighbourLink({
 }
 
 Reader.layout = (props: ReaderPageProps) => ({
-    backTo: { title: props.list.title, url: props.list.url },
+    backTo: {
+        title: props.list.title,
+        url: props.list.url,
+        isTitleRepeated: props.list.title === props.article.source.title,
+    },
+    actions: <ReaderActions {...props} />,
 });
