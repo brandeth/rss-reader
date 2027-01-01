@@ -1,5 +1,6 @@
-import { Search } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import type { Ref } from 'react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -9,6 +10,7 @@ export function SearchField({
     text,
     onChange,
     onSubmit,
+    onClear,
     maxLength = 100,
     errorId,
     className,
@@ -18,6 +20,8 @@ export function SearchField({
     text: string;
     onChange: (text: string) => void;
     onSubmit: () => void;
+    /** Adds a button on phones, where browsers often have none. */
+    onClear?: () => void;
     maxLength?: number;
     /** The element that explains what is wrong with the text. */
     errorId?: string;
@@ -46,8 +50,24 @@ export function SearchField({
                 aria-describedby={errorId}
                 value={text}
                 onChange={(event) => onChange(event.target.value)}
-                className="pl-9 text-ellipsis"
+                className={cn(
+                    'pl-9 text-ellipsis',
+                    onClear &&
+                        'max-md:pr-11 max-md:[&::-webkit-search-cancel-button]:hidden',
+                )}
             />
+            {onClear && text !== '' && (
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Clear search"
+                    onClick={onClear}
+                    className="absolute top-1/2 right-0 -translate-y-1/2 md:hidden"
+                >
+                    <X aria-hidden="true" />
+                </Button>
+            )}
         </form>
     );
 }
