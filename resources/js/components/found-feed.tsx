@@ -3,20 +3,21 @@ import { Plus } from 'lucide-react';
 import SubscriptionController from '@/actions/App/Http/Controllers/SubscriptionController';
 import { CategoryField } from '@/components/category-field';
 import { FeedIntro, SiteLink } from '@/components/feed-intro';
+import { HeadlineList } from '@/components/headline-list';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { show } from '@/routes/subscriptions';
-import type { SuggestedFeed } from '@/types';
+import type { FoundFeed as Feed } from '@/types';
 
 /**
- * The feed of a website that is not in the list, with the choice to follow it.
+ * The feed at an address that someone entered, with the choice to follow it.
  */
 export function FoundFeed({
     feed,
     topic,
 }: {
-    feed: SuggestedFeed;
+    feed: Feed;
     /** The topic of a feed that is also a suggestion, which is the usual category for it. */
     topic?: string;
 }) {
@@ -28,6 +29,12 @@ export function FoundFeed({
             className="mt-6 max-w-2xl rounded-lg border border-primary bg-card p-4"
         >
             <FeedIntro feed={feed} />
+            <div className="border-t pt-3 pb-1">
+                <h4 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                    Latest headlines
+                </h4>
+                <HeadlineList headlines={feed.headlines} />
+            </div>
             <div className="space-y-4 border-t pt-3">
                 <SiteLink url={feed.siteUrl} />
                 {feed.subscriptionId === null ? (

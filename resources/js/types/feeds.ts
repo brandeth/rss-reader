@@ -210,6 +210,9 @@ export type Headline = {
     date: string | null;
 };
 
+/** The feed of an address that someone entered. */
+export type FoundFeed = SuggestedFeed & { headlines: Headline[] };
+
 export type Topic = {
     name: string;
     feeds: SuggestedFeed[];

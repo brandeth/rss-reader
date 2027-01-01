@@ -3,8 +3,8 @@ import { Eye } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SiteLink } from '@/components/feed-intro';
 import { FeedTile } from '@/components/feed-tile';
+import { HeadlineList } from '@/components/headline-list';
 import InputError from '@/components/input-error';
-import { RelativeTime } from '@/components/relative-time';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -121,25 +121,8 @@ export function FeedHeadlines({
                                 Try again
                             </Button>
                         </div>
-                    ) : !headlines ? null : headlines.length === 0 ? (
-                        <p className="py-3 text-sm text-muted-foreground">
-                            This feed has no articles yet.
-                        </p>
                     ) : (
-                        <ul role="list" className="divide-y">
-                            {headlines.map((headline, index) => (
-                                <li key={index} className="space-y-1 py-2.5">
-                                    <HeadlineTitle headline={headline} />
-                                    {headline.date && (
-                                        <p className="text-sm text-muted-foreground">
-                                            <RelativeTime
-                                                date={headline.date}
-                                            />
-                                        </p>
-                                    )}
-                                </li>
-                            ))}
-                        </ul>
+                        headlines && <HeadlineList headlines={headlines} />
                     )}
                 </section>
                 <div className="sticky bottom-0 flex items-center justify-between gap-3 border-t bg-background px-5 py-3">
@@ -148,26 +131,6 @@ export function FeedHeadlines({
                 </div>
             </DialogContent>
         </Dialog>
-    );
-}
-
-function HeadlineTitle({ headline }: { headline: Headline }) {
-    return (
-        <p className="text-sm font-semibold break-words">
-            {headline.url ? (
-                <a
-                    href={headline.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-sm hover:underline"
-                >
-                    {headline.title}
-                    <span className="sr-only"> (opens in new tab)</span>
-                </a>
-            ) : (
-                headline.title
-            )}
-        </p>
     );
 }
 

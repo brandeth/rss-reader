@@ -1,4 +1,4 @@
-import { Head, router, useHttp, useRemember } from '@inertiajs/react';
+import { Head, router, useRemember } from '@inertiajs/react';
 import {
     BrainCircuit,
     Check,
@@ -30,15 +30,14 @@ import {
 import { Spinner } from '@/components/ui/spinner';
 import { Switch } from '@/components/ui/switch';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { addressHost } from '@/lib/address';
+import { MAX_ADDRESS_LENGTH, useFeedLookup } from '@/hooks/use-feed-lookup';
 import { cn } from '@/lib/utils';
 import { findSuggestedFeeds, followedUrls } from '@/lib/suggested-feeds';
 import type { TopicMatch } from '@/lib/suggested-feeds';
-import { lookup, store } from '@/routes/discover';
+import { store } from '@/routes/discover';
 import type { SuggestedFeed, Topic } from '@/types';
 
 const ALL_TOPICS = 'all';
-const MAX_ADDRESS_LENGTH = 768;
 
 const topicIcons: Record<string, LucideIcon> = {
     Frontend: Code,
@@ -50,12 +49,15 @@ const topicIcons: Record<string, LucideIcon> = {
 
 export default function Discover({ topics }: { topics: Topic[] }) {
     const input = useRef<HTMLInputElement>(null);
-    const search = useHttp<{ url: string }, { feed: SuggestedFeed }>({
-        url: '',
-    });
-    const text = search.data.url;
-    const host = addressHost(text);
-    const [found, setFound] = useState<SuggestedFeed | null>(null);
+    const {
+        text,
+        host,
+        found,
+        error,
+        isLooking,
+        setText: setAddress,
+        find,
+    } = useFeedLookup();
     const [needsAddress, setNeedsAddress] = useState(false);
     // Someone who opens a feed and goes back continues with the same choices.
     const [{ topic, isHiding }, setChoices] = useRemember<{
@@ -90,21 +92,11 @@ export default function Discover({ topics }: { topics: Topic[] }) {
     };
 
     const setText = (value: string) => {
-        search.cancel();
-        search.clearErrors();
-        search.setData('url', value);
-        setFound(null);
+        setAddress(value);
         setNeedsAddress(false);
     };
 
     const findFeed = () => {
-        if (search.processing) {
-            return;
-        }
-
-        setFound(null);
-        search.clearErrors();
-
         if (host === null) {
             setNeedsAddress(true);
             input.current?.focus();
@@ -112,24 +104,7 @@ export default function Discover({ topics }: { topics: Topic[] }) {
             return;
         }
 
-        search
-            .post(lookup.url(), {
-                onSuccess: ({ feed }) => setFound(feed),
-                onHttpException: ({ status }) =>
-                    search.setError(
-                        'url',
-                        status === 429
-                            ? 'You looked for many feeds in a short time. Wait a minute, then try again.'
-                            : 'Something went wrong. Reload the page and try again.',
-                    ),
-                onNetworkError: () =>
-                    search.setError(
-                        'url',
-                        'Cove could not be reached. Check your connection and try again.',
-                    ),
-            })
-            // The callbacks above explain every problem, and a search that was cancelled needs no message.
-            .catch(() => {});
+        find();
     };
 
     return (
@@ -145,13 +120,11 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                             onChange={setText}
                             onSubmit={findFeed}
                             maxLength={MAX_ADDRESS_LENGTH}
-                            errorId={
-                                search.errors.url ? 'search-message' : undefined
-                            }
+                            errorId={error ? 'search-message' : undefined}
                             className="min-w-0 flex-1 **:data-[slot=input]:h-11 **:data-[slot=input]:bg-card md:**:data-[slot=input]:text-base"
                         />
                         <Button
-                            aria-disabled={search.processing}
+                            aria-disabled={isLooking}
                             onClick={findFeed}
                             className="h-11 shrink-0 px-5! max-md:hidden"
                         >
@@ -165,9 +138,9 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                             role="status"
                             className="min-w-0 text-sm break-words text-muted-foreground"
                         >
-                            {search.errors.url ? (
-                                <InputError message={search.errors.url} />
-                            ) : search.processing ? (
+                            {error ? (
+                                <InputError message={error} />
+                            ) : isLooking ? (
                                 <p className="flex items-center gap-2">
                                     <Spinner aria-hidden="true" />
                                     Looking for a feed at {host}…
@@ -189,7 +162,7 @@ export default function Discover({ topics }: { topics: Topic[] }) {
                         {/* The list is filtered while someone types, so small screens only have this button for an address. */}
                         {host !== null && (
                             <Button
-                                aria-disabled={search.processing}
+                                aria-disabled={isLooking}
                                 onClick={findFeed}
                                 className="h-11 shrink-0 px-5! md:hidden"
                             >
