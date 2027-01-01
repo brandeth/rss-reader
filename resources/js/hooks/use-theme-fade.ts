@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { onAppearanceChange } from '@/hooks/use-appearance';
 import { isReady, nextFrames } from '@/hooks/use-scene-change';
+import { afterEntrance, endEntrance } from '@/lib/landing-entrance';
 
 /** Long enough for most connections, because the sun cannot set without the painting of the night. */
 const longestWait = 1500;
@@ -234,11 +235,14 @@ export function useThemeFade(): void {
         let isMounted = true;
         let isWaiting = false;
         // A quiet moment after the page is there is a good time to download them, so that the sun can set at the first change too.
-        const early = window.setTimeout(() => {
-            findPictures(otherTheme()).forEach((image) => {
-                image.loading = 'eager';
-            });
-        }, 1500);
+        let early: number | undefined;
+        const stopWaiting = afterEntrance(() => {
+            early = window.setTimeout(() => {
+                findPictures(otherTheme()).forEach((image) => {
+                    image.loading = 'eager';
+                });
+            }, 1500);
+        });
 
         const stop = onAppearanceChange(async ({ to, apply }) => {
             if (
@@ -248,6 +252,7 @@ export function useThemeFade(): void {
                 apply();
             } else if (!isWaiting) {
                 isWaiting = true;
+                endEntrance();
                 await isReady(loadPictures(to), longestWait);
                 await nextFrames();
 
@@ -261,6 +266,7 @@ export function useThemeFade(): void {
 
         return () => {
             isMounted = false;
+            stopWaiting();
             clearTimeout(early);
             stop();
         };

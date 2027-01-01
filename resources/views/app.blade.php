@@ -26,6 +26,13 @@
                     }
 
                     Object.assign(document.documentElement.dataset, settings);
+
+                    @if ($page['component'] === 'welcome')
+                        // Cover the painting before it shows, because a pencil draws it at the first visit.
+                        if (!sessionStorage.getItem('landing-entrance') && settings.contrast !== 'high' && settings.scenery !== 'still' && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+                            document.documentElement.dataset.entrance = 'wait';
+                        }
+                    @endif
                 } catch {}
             })();
         </script>

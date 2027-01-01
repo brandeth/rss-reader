@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { landingUrl, themes } from '@/components/landing-picture';
 import { useIsVisible } from '@/hooks/use-is-visible';
 import { useMovingScenery } from '@/hooks/use-moving-scenery';
+import { afterEntrance } from '@/lib/landing-entrance';
 import { findLayers, loadLayers } from '@/lib/scene-layers';
 
 /** The layers of both themes that are there already. */
@@ -36,15 +37,17 @@ export function LandingDetails({
 
     useEffect(() => {
         if (canMove && isVisible) {
-            // Both themes, so that nothing has to be added while one fades into the other.
-            Promise.all(
-                themes.map(({ folder }) =>
-                    loadLayers(landingUrl(`${folder}/${name}-details.svg`)),
-                ),
-            ).then(
-                () => setLayers(findAll(name)),
-                () => {},
-            );
+            return afterEntrance(() => {
+                // Both themes, so that nothing has to be added while one fades into the other.
+                Promise.all(
+                    themes.map(({ folder }) =>
+                        loadLayers(landingUrl(`${folder}/${name}-details.svg`)),
+                    ),
+                ).then(
+                    () => setLayers(findAll(name)),
+                    () => {},
+                );
+            });
         }
     }, [canMove, isVisible, name]);
 

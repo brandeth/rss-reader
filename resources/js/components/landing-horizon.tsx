@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { LandingDetails } from '@/components/landing-details';
 import { landingUrl, themes } from '@/components/landing-picture';
+import { startEntrance } from '@/lib/landing-entrance';
 import { cn } from '@/lib/utils';
 
 const scenes = {
@@ -73,6 +74,19 @@ export function LandingHorizon({
                 />
             </div>
             <LandingDetails name={name} scene={ref} {...size} />
+            {isFirst && <Entrance />}
         </div>
     );
+}
+
+/** The paper on which a pencil draws the painting, the first time someone sees it. */
+function Entrance() {
+    const ref = useRef<HTMLCanvasElement>(null);
+
+    useEffect(
+        () => startEntrance(ref.current!, landingUrl('hero-sketch.json')),
+        [],
+    );
+
+    return <canvas ref={ref} className="entrance" />;
 }
