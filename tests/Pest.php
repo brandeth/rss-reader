@@ -1,6 +1,8 @@
 <?php
 
+use App\Jobs\FetchFeedIconJob;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 /*
@@ -16,6 +18,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
+    // Every new feed asks for its icon, which most tests are not about.
+    ->beforeEach(fn () => Queue::fake([FetchFeedIconJob::class]))
     ->in('Feature');
 
 /*

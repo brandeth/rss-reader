@@ -27,11 +27,13 @@ export function FeedTile({
     className,
 }: {
     title: string;
-    url: string;
+    url: string | null;
     className?: string;
 }) {
     /** The width of the icon, or 0 when it could not be loaded. */
     const [width, setWidth] = useState<number | null>(null);
+
+    const hasNoIcon = url === null || width === 0;
 
     // An icon can be ready before React is, and then there is no event for it.
     const check = (image: HTMLImageElement | null) => {
@@ -45,13 +47,13 @@ export function FeedTile({
             aria-hidden="true"
             className={cn(
                 'flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border font-display text-lg',
-                width === 0
+                hasNoIcon
                     ? `border-transparent ${colorOf(title)}`
                     : 'bg-white dark:bg-[#ece9df]',
                 className,
             )}
         >
-            {width === 0 ? (
+            {hasNoIcon ? (
                 initials(title)
             ) : (
                 <img
@@ -61,7 +63,6 @@ export function FeedTile({
                     width={ICON_SIZE}
                     height={ICON_SIZE}
                     loading="lazy"
-                    referrerPolicy="no-referrer"
                     onLoad={(event) =>
                         setWidth(event.currentTarget.naturalWidth)
                     }

@@ -3,7 +3,7 @@ export type FeedHealth = 'pending' | 'healthy' | 'quiet' | 'error' | 'dead';
 export type SidebarFeed = {
     id: number;
     title: string;
-    iconUrl: string;
+    iconUrl: string | null;
     health: FeedHealth;
     unreadCount: number;
 };
@@ -40,7 +40,7 @@ export type FeedDetails = {
     description: string | null;
     feedUrl: string;
     siteUrl: string | null;
-    iconUrl: string;
+    iconUrl: string | null;
     health: FeedHealth;
     problem: string | null;
     lastUpdatedAt: string | null;
@@ -84,7 +84,7 @@ export type FeedItem = {
     isSaved: boolean;
     /** Only set in the list of saved articles. */
     savedAt?: string;
-    source: { id: number; title: string; iconUrl: string };
+    source: { id: number; title: string; iconUrl: string | null };
     category: string | null;
 };
 
@@ -199,7 +199,7 @@ export type SuggestedFeed = {
     siteUrl: string;
     title: string;
     description: string;
-    iconUrl: string;
+    iconUrl: string | null;
     /** Only set when the reader follows the feed. */
     subscriptionId: number | null;
 };

@@ -4,6 +4,7 @@ namespace App\Actions\Feeds;
 
 use App\Exceptions\FeedException;
 use App\Models\Feed;
+use App\Models\FeedIcon;
 use App\Models\User;
 
 class LookUpFeed
@@ -13,7 +14,7 @@ class LookUpFeed
     /**
      * Describe the feed of a website, so that a user can decide whether to follow it. Nothing is saved.
      *
-     * @return array{url: string, siteUrl: string, title: string, description: string, iconUrl: string, subscriptionId: int|null}
+     * @return array{url: string, siteUrl: string, title: string, description: string, iconUrl: string|null, subscriptionId: int|null}
      *
      * @throws FeedException
      */
@@ -28,7 +29,7 @@ class LookUpFeed
             'siteUrl' => $siteUrl,
             'title' => $feed->title ?? (parse_url($siteUrl, PHP_URL_HOST) ?: $siteUrl),
             'description' => $feed->description ?? '',
-            'iconUrl' => $feed->iconUrl(),
+            'iconUrl' => FeedIcon::query()->where('url', $feed->iconSource())->first(FeedIcon::LISTED)?->copyUrl(),
             'subscriptionId' => $user->subscriptions()->whereRelation('feed', 'url', $feed->url)->value('id'),
         ];
     }

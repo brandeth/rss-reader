@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryOrderController;
 use App\Http\Controllers\DigestController;
 use App\Http\Controllers\DiscoverController;
 use App\Http\Controllers\FeedExportController;
+use App\Http\Controllers\FeedIconController;
 use App\Http\Controllers\FeedImportController;
 use App\Http\Controllers\FeedLookupController;
 use App\Http\Controllers\FeedPreviewController;
@@ -24,6 +25,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::inertia('accessibility', 'accessibility')->name('accessibility');
+
+// Icons are not personal. Without a session, they load faster and browsers can share them between accounts.
+Route::get('feed-icons/{icon}', FeedIconController::class)
+    ->where('icon', '[0-9]{1,18}')
+    ->withoutMiddleware('web')
+    ->name('feed-icons.show');
 
 Route::get('guest', [GuestSessionController::class, 'create'])->name('guest.create');
 Route::post('guest', [GuestSessionController::class, 'store'])->middleware('throttle:10,1')->name('guest.store');

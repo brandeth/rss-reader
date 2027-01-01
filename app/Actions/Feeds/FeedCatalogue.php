@@ -3,6 +3,7 @@
 namespace App\Actions\Feeds;
 
 use App\Models\Feed;
+use App\Models\FeedIcon;
 use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Support\Collection;
@@ -51,15 +52,30 @@ class FeedCatalogue
     }
 
     /**
+     * Get the addresses of the icons of all feeds.
+     *
+     * @return list<string>
+     */
+    public function iconSources(): array
+    {
+        return array_values($this->categories()->flatten(1)
+            ->map(fn (array $feed): string => (new Feed($feed))->iconSource())
+            ->unique()
+            ->all());
+    }
+
+    /**
      * Describe the feeds for a user, with the subscriptions they already have.
      *
-     * @return list<array{name: string, feeds: list<array{url: string, siteUrl: string, title: string, description: string, iconUrl: string, subscriptionId: int|null}>}>
+     * @return list<array{name: string, feeds: list<array{url: string, siteUrl: string, title: string, description: string, iconUrl: string|null, subscriptionId: int|null}>}>
      */
     public function topicsFor(User $user): array
     {
         $subscriptions = $user->subscriptions()->with('feed')->get();
         $followed = $subscriptions->keyBy(fn (Subscription $subscription): string => $subscription->feed->url)
             ->union($subscriptions->keyBy(fn (Subscription $subscription): string => (string) $subscription->feed->starter_url));
+
+        $icons = FeedIcon::query()->whereIn('url', $this->iconSources())->get(FeedIcon::LISTED)->keyBy('url');
 
         return array_values($this->categories()->map(fn (array $feeds, string $name): array => [
             'name' => $name,
@@ -68,7 +84,7 @@ class FeedCatalogue
                 'siteUrl' => $feed['site_url'],
                 'title' => $feed['title'],
                 'description' => $feed['description'],
-                'iconUrl' => (new Feed($feed))->iconUrl(),
+                'iconUrl' => $icons->get((new Feed($feed))->iconSource())?->copyUrl(),
                 'subscriptionId' => $followed->get($feed['url'])?->id,
             ], $feeds),
         ])->all());

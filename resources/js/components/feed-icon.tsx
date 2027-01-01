@@ -6,12 +6,12 @@ export function FeedIcon({
     url,
     className,
 }: {
-    url: string;
+    url: string | null;
     className?: string;
 }) {
     const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
-    if (failedUrl === url) {
+    if (url === null || failedUrl === url) {
         return (
             <Rss
                 aria-hidden="true"
@@ -30,7 +30,6 @@ export function FeedIcon({
             width={16}
             height={16}
             loading="lazy"
-            referrerPolicy="no-referrer"
             onError={() => setFailedUrl(url)}
             className={cn('size-4 shrink-0 rounded-sm', className)}
         />

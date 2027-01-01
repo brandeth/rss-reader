@@ -34,7 +34,7 @@ test('the feed of a website is described and nothing is saved', function () {
             'siteUrl' => 'https://example.com/blog',
             'title' => 'Example',
             'description' => 'All about examples',
-            'iconUrl' => 'https://example.com/favicon.ico',
+            'iconUrl' => null,
             'subscriptionId' => null,
         ]]);
 
