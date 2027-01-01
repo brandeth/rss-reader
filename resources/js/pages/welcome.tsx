@@ -124,7 +124,7 @@ function StartButton() {
                 </Link>
             ) : (
                 <Link href={register()}>
-                    Start reading free
+                    Start free
                     <ArrowRight aria-hidden="true" />
                 </Link>
             )}
@@ -143,7 +143,7 @@ export default function Welcome() {
                 <meta
                     head-key="description"
                     name="description"
-                    content="Follow your favorite blogs and news sites in one quiet place. Try it without an account."
+                    content="New articles from the sites you love, without ads or noise. Try it without an account."
                 />
             </Head>
             <SkipLink />
@@ -229,24 +229,43 @@ export default function Welcome() {
                                         At your pace.
                                     </span>
                                 </h1>
-                                <p className="mt-4 max-w-sm text-lg">
-                                    Follow your favorite blogs and news sites in
-                                    one quiet place.
+                                <p className="mt-4 max-w-sm text-lg text-balance">
+                                    New articles from the sites you love,
+                                    without ads or noise.
                                 </p>
-                                <div className="mt-7 flex flex-wrap gap-3">
-                                    <StartButton />
+                                {/* Phones have two equal buttons in a row, or below each other when they do not fit. Larger screens have the note above them, where the sea is not behind it. */}
+                                <div
+                                    className={cn(
+                                        'mt-7 flex flex-col gap-3',
+                                        !auth.user && 'md:mt-4',
+                                    )}
+                                >
+                                    <div
+                                        className={cn(
+                                            'flex flex-wrap gap-3',
+                                            !auth.user &&
+                                                'max-sm:grid max-sm:max-w-md max-sm:grid-cols-[repeat(auto-fit,minmax(9.75rem,1fr))]',
+                                        )}
+                                    >
+                                        <StartButton />
+                                        {!auth.user && (
+                                            <TryAsGuest
+                                                size="lg"
+                                                variant="outline"
+                                                className={cn(
+                                                    buttonClass,
+                                                    'border-primary',
+                                                )}
+                                            >
+                                                <Compass aria-hidden="true" />
+                                                Try the demo
+                                            </TryAsGuest>
+                                        )}
+                                    </div>
                                     {!auth.user && (
-                                        <TryAsGuest
-                                            size="lg"
-                                            variant="outline"
-                                            className={cn(
-                                                buttonClass,
-                                                'border-primary',
-                                            )}
-                                        >
-                                            <Compass aria-hidden="true" />
-                                            Explore demo
-                                        </TryAsGuest>
+                                        <p className="text-sm md:order-first">
+                                            No account needed for the demo.
+                                        </p>
                                     )}
                                 </div>
                             </div>

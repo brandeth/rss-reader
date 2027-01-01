@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { useAppearance } from '@/hooks/use-appearance';
 
 /**
- * Shows a sun or a moon, unless something else on the page already does.
+ * Shows the sun in the light theme and the moon in the dark one, like the pictures, unless something else on the page already does.
  */
 export function ThemeSwitch({
     hasIcon = true,
@@ -27,8 +27,8 @@ export function ThemeSwitch({
             {/* The styles choose the icon, because the server does not know the theme. */}
             {hasIcon && (
                 <>
-                    <Moon aria-hidden="true" className="size-5 dark:hidden" />
-                    <Sun
+                    <Sun aria-hidden="true" className="size-5 dark:hidden" />
+                    <Moon
                         aria-hidden="true"
                         className="hidden size-5 dark:block"
                     />
