@@ -73,7 +73,7 @@ export default function Saved({ sort, search, total, items }: SavedPageProps) {
                 />
                 <ListActions />
             </PageBar>
-            <div className="flex w-full max-w-page flex-1 flex-col">
+            <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
                 <div className="px-4 pt-4 md:px-6">
                     <SearchField
                         ref={input}

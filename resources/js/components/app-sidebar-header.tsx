@@ -4,6 +4,9 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
+/**
+ * The title of a page without a picture. It lines up with the centered content below, and the sidebar button stays at the side.
+ */
 export function AppSidebarHeader({
     breadcrumbs = [],
     title,
@@ -20,11 +23,11 @@ export function AppSidebarHeader({
     return (
         <header
             className={cn(
-                'flex min-h-14 shrink-0 items-center gap-2 border-b px-4 py-2',
+                'flex min-h-14 shrink-0 items-center gap-2 border-b px-4 py-2 md:grid md:grid-cols-[minmax(auto,calc((100%-var(--container-page))/2+--spacing(4)))_1fr] md:px-6',
                 isTitleHidden && 'max-md:sr-only',
             )}
         >
-            <SidebarTrigger className="-ml-1 max-md:hidden" />
+            <SidebarTrigger className="-ml-1.5 max-md:hidden" />
             {title ? (
                 <div className="flex min-w-0 items-center gap-3">
                     {icon}

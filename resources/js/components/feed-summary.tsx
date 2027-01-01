@@ -31,75 +31,84 @@ export function FeedSummary({ feed }: { feed: FeedDetails }) {
         );
 
     return (
-        <section
-            aria-label="About this feed"
-            className="space-y-2 border-b px-4 py-3 md:space-y-3 md:px-6 md:py-4"
-        >
-            {feed.description && (
-                <p className="line-clamp-2 max-w-content text-sm text-muted-foreground md:line-clamp-3">
-                    {feed.description}
-                </p>
-            )}
-            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-                <FeedHealth health={feed.health} />
-                {feed.lastUpdatedAt && (
-                    <span>
-                        Last updated <RelativeTime date={feed.lastUpdatedAt} />
-                    </span>
-                )}
-            </p>
-            <FeedProblem feed={feed} />
-            <div
-                className={cn(
-                    'flex flex-wrap gap-2',
-                    !feed.problem && 'max-md:hidden',
-                )}
-            >
-                <Button
-                    variant="outline"
-                    size="sm"
-                    aria-disabled={isChecking}
-                    onClick={() => !isChecking && check()}
-                >
-                    <RefreshCw
-                        aria-hidden="true"
-                        className={isChecking ? 'animate-spin' : undefined}
-                    />
-                    {isChecking
-                        ? 'Checking…'
-                        : feed.problem
-                          ? 'Try again'
-                          : 'Check now'}
-                </Button>
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="max-md:hidden"
-                    asChild
-                >
-                    <Link href={edit(feed.id)}>
-                        <Pencil aria-hidden="true" />
-                        Edit feed
-                    </Link>
-                </Button>
-                {feed.siteUrl && (
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="max-md:hidden"
-                        asChild
+        <section aria-label="About this feed" className="border-b">
+            <div className="@container mx-auto max-w-page px-4 py-3 md:px-6 md:py-4">
+                <div className="flex flex-col gap-2 md:gap-3 @3xl:flex-row @3xl:items-start @3xl:justify-between @3xl:gap-8">
+                    <div className="min-w-0 space-y-2">
+                        {feed.description && (
+                            <p className="line-clamp-2 max-w-content text-sm text-muted-foreground md:line-clamp-3">
+                                {feed.description}
+                            </p>
+                        )}
+                        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                            <FeedHealth health={feed.health} />
+                            {feed.lastUpdatedAt && (
+                                <span>
+                                    Last updated{' '}
+                                    <RelativeTime date={feed.lastUpdatedAt} />
+                                </span>
+                            )}
+                        </p>
+                        <FeedProblem feed={feed} />
+                    </div>
+                    <div
+                        className={cn(
+                            'flex shrink-0 flex-wrap gap-2',
+                            !feed.problem && 'max-md:hidden',
+                        )}
                     >
-                        <a
-                            href={feed.siteUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            aria-disabled={isChecking}
+                            onClick={() => !isChecking && check()}
                         >
-                            <ExternalLink aria-hidden="true" />
-                            Visit website
-                            <span className="sr-only"> (opens in new tab)</span>
-                        </a>
-                    </Button>
-                )}
+                            <RefreshCw
+                                aria-hidden="true"
+                                className={
+                                    isChecking ? 'animate-spin' : undefined
+                                }
+                            />
+                            {isChecking
+                                ? 'Checking…'
+                                : feed.problem
+                                  ? 'Try again'
+                                  : 'Check now'}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            className="max-md:hidden"
+                            asChild
+                        >
+                            <Link href={edit(feed.id)}>
+                                <Pencil aria-hidden="true" />
+                                Edit feed
+                            </Link>
+                        </Button>
+                        {feed.siteUrl && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="max-md:hidden"
+                                asChild
+                            >
+                                <a
+                                    href={feed.siteUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <ExternalLink aria-hidden="true" />
+                                    Visit website
+                                    <span className="sr-only">
+                                        {' '}
+                                        (opens in new tab)
+                                    </span>
+                                </a>
+                            </Button>
+                        )}
+                    </div>
+                </div>
             </div>
         </section>
     );

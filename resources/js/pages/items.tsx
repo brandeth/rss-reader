@@ -120,7 +120,7 @@ export default function Items({
                     </ListActions>
                 </PageBar>
             )}
-            <div className="flex w-full max-w-page flex-1 flex-col">
+            <div className="mx-auto flex w-full max-w-page flex-1 flex-col">
                 <div
                     role="status"
                     className="sticky top-18 z-10 flex justify-center"
