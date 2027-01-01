@@ -153,6 +153,22 @@ composer ci:check
 
 This checks the formatting and types, and runs the PHP and JavaScript tests.
 
+## Put it online
+
+The app is ready for the free plans of [Render](https://render.com) and [Supabase](https://supabase.com). It can share a Supabase project with other apps, because it gets its own schema and login.
+
+1. **Prepare the database.** In the SQL editor of Supabase, run [`render/database.sql`](render/database.sql) once. Copy the password it shows.
+2. **Find the address.** In Supabase, choose **Connect** and look for the **session pooler**. Copy its host, and the project reference, which is the part after `postgres.` in the username.
+3. **Create the app.** In Render, choose **New > Blueprint** and pick this repository. Render reads [`render.yaml`](render.yaml) and asks for three values:
+
+| Setting       | Value                                            |
+| ------------- | ------------------------------------------------ |
+| `DB_HOST`     | The host of the session pooler                   |
+| `DB_USERNAME` | `rss_reader.` followed by your project reference |
+| `DB_PASSWORD` | The password from step 1                         |
+
+The region in `render.yaml` is Virginia. Change it first if your database is somewhere else, because Render can't move an app later.
+
 ## What you can learn from it
 
 Each topic points to the code where it happens.
@@ -181,7 +197,7 @@ Measured on the live site on DATE.
 
 ## Known limits
 
-- **Quiet hosting:** on Railway's free plan, feeds are only updated while someone uses the app. After a quiet period, new articles take a moment to appear.
+- **Quiet hosting:** on Render's free plan, the app goes to sleep when nobody uses it. The next visit can take a minute, and new articles take a moment to appear.
 - **Email:** password resets and email verification need a host that can send email. Set `AUTH_EMAILS_ENABLED=false` to turn them off when it can't.
 - **Short articles:** some feeds only share a summary. Cove links to the website for the rest.
 - **Large feeds:** at most 200 articles are read from a feed at a time. An account can follow up to 500 feeds.

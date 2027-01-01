@@ -32,6 +32,20 @@ test('the address in X-Real-IP is used instead of one a visitor claims to have',
     attemptLogin($user, '198.51.100.6')->assertTooManyRequests();
 });
 
+test('only the header that the host uses is trusted', function () {
+    config(['trustedproxy.proxies' => '*', 'trustedproxy.visitor_header' => 'CF-Connecting-IP']);
+    $user = User::factory()->create();
+    $this->withHeader('CF-Connecting-IP', '203.0.113.1');
+
+    foreach (range(1, 5) as $attempt) {
+        $this->withHeader('X-Real-IP', "198.51.100.{$attempt}");
+        attemptLogin($user, "198.51.100.{$attempt}")->assertRedirect();
+    }
+
+    $this->withHeader('X-Real-IP', '198.51.100.6');
+    attemptLogin($user, '198.51.100.6')->assertTooManyRequests();
+});
+
 test('visitors can not choose their own address without a trusted proxy', function () {
     $user = User::factory()->create();
 
