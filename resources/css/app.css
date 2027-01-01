@@ -1183,10 +1183,16 @@
     }
 }
 
-/* Text takes its new color at once while it is out of sight. What is not on the screen does not have to change slowly. */
+/* On a slow device, the sun and the moon still move, but without the glow, and the boats and birds change halfway. */
+[data-theme-simple] .landing {
+    .details {
+        transition: visibility 0s calc(var(--change) / 2);
+        opacity: 1 !important;
+    }
+}
+
+/* Text takes its new color at once, below a copy with the old one. What is not on the screen does not have to change slowly. */
 [data-theme-fading] .landing :is(a, button),
-[data-theme-plain] .landing *,
-[data-theme-plain] .landing *::before,
 .landing .day-and-night:not([data-ready]) *,
 .landing .day-and-night:not([data-ready]) *::before {
     transition: none !important;
@@ -1221,7 +1227,7 @@
     }
 
     /* The glow of the painting goes on upward while the theme changes. */
-    &.day-and-night .dusk::before {
+    &.day-and-night .dusk {
         background: radial-gradient(
             ellipse 110cqw 26rem at 27cqw calc(100% - 7rem),
             rgb(196 92 128 / 0.3),
@@ -1387,38 +1393,18 @@
     }
 }
 
-/* A warm glow over the horizon halfway through. One of the two is always out of sight, except during the change. */
-:is(.landing-horizon, .landing-sky) {
-    .dusk {
-        position: absolute;
-        inset: 0;
-        transition: opacity 0.45s ease-in-out;
-
-        &::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            background: radial-gradient(
-                ellipse 48% 40% at var(--dusk),
-                rgb(255 138 69 / 0.55),
-                rgb(240 120 90 / 0.42) 35%,
-                rgb(196 92 128 / 0.22) 65%,
-                transparent
-            );
-            transition: opacity 0.45s 0.45s ease-in-out;
-        }
-    }
-
-    .dark & .dusk {
-        opacity: 0;
-        transition-delay: 0.45s;
-
-        &::before {
-            opacity: 1;
-            transition-delay: 0s;
-        }
-    }
+/* A warm glow over the horizon, which only shows halfway through the change. */
+:is(.landing-horizon, .landing-sky) .dusk {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: radial-gradient(
+        ellipse 48% 40% at var(--dusk),
+        rgb(255 138 69 / 0.55),
+        rgb(240 120 90 / 0.42) 35%,
+        rgb(196 92 128 / 0.22) 65%,
+        transparent
+    );
 }
 
 @media (prefers-reduced-motion: reduce) {

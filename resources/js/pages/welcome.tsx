@@ -170,7 +170,7 @@ export default function Welcome() {
                         />
                     )}
                     <div
-                        data-dims=""
+                        data-blends=""
                         className="mx-auto flex w-full max-w-page items-center gap-2 px-4 py-4 sm:gap-4 md:px-8 md:py-6"
                     >
                         {/* The name wraps out of view when there is no room for it. */}
@@ -227,7 +227,7 @@ export default function Welcome() {
                             <div className="relative">
                                 <LandingSky />
                                 <div
-                                    data-dims=""
+                                    data-blends=""
                                     className="relative z-10 mx-auto max-w-page px-4 pt-6 md:min-h-[calc(max(33rem,min(41cqw,100svh-10rem))-var(--head))] md:px-8 md:pt-8"
                                 >
                                     <Eyebrow>
@@ -303,7 +303,7 @@ export default function Welcome() {
 
                     <section
                         aria-labelledby="features"
-                        data-dims=""
+                        data-blends=""
                         className="mx-auto max-w-page px-4 py-16 md:px-8 md:py-20"
                     >
                         <div className="flex flex-col items-center gap-4 text-center">
@@ -346,7 +346,7 @@ export default function Welcome() {
                         <div className="relative md:flex md:min-h-[min(50cqw,46rem)] md:items-center">
                             <div className="relative z-10 mx-auto w-full max-w-page px-4 py-16 md:px-8">
                                 <div
-                                    data-dims=""
+                                    data-blends=""
                                     className="md:max-w-[36cqw] lg:max-w-sm"
                                 >
                                     <Eyebrow>How it works</Eyebrow>
@@ -393,7 +393,7 @@ export default function Welcome() {
 
                     <section
                         aria-labelledby="faq"
-                        data-dims=""
+                        data-blends=""
                         className="mx-auto max-w-4xl px-4 py-16 md:px-8 md:py-24"
                     >
                         <h2
@@ -432,7 +432,7 @@ export default function Welcome() {
                         {/* As tall as the picture, with enough room below the text for the lighthouse on small screens. */}
                         <div className="relative overflow-hidden px-4 pt-10 text-center not-in-data-[contrast=high]:min-h-[max(33.4cqw,26rem)] in-data-[contrast=high]:pb-24 md:pt-[min(7cqw,8rem)]">
                             <div
-                                data-dims=""
+                                data-blends=""
                                 className="relative z-10 flex flex-col items-center gap-7"
                             >
                                 <h2
@@ -453,7 +453,7 @@ export default function Welcome() {
                 </main>
 
                 <footer
-                    data-dims=""
+                    data-blends=""
                     className="bg-primary text-primary-foreground dark:bg-background dark:text-foreground"
                 >
                     <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 md:px-8">

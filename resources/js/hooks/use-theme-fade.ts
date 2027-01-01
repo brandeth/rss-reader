@@ -4,14 +4,14 @@ import type { ResolvedAppearance } from '@/hooks/use-appearance';
 import { onAppearanceChange } from '@/hooks/use-appearance';
 import { isReady, nextFrames } from '@/hooks/use-scene-change';
 
-const leaving = { duration: 160, easing: 'ease-out' };
-const arriving = { duration: 640, delay: 120, easing: 'ease-in-out' };
+/** Long enough for most connections, because the sun cannot set without the painting of the night. */
+const longestWait = 1500;
 
 let rest: number | undefined;
 /** Whether the device could not keep up with the last change. */
 let isSlow = false;
 
-/** Look at how many frames the device manages during a change. Below 40 a second, the next one is a plain fade. */
+/** Look at how many frames the device manages during a change. Below 55 a second, the next ones leave out the glow. */
 function watchSpeed(duration: number): void {
     const start = performance.now();
     let frames = 0;
@@ -22,7 +22,7 @@ function watchSpeed(duration: number): void {
         if (now - start < duration) {
             requestAnimationFrame(count);
         } else if (!document.hidden) {
-            isSlow = (frames * 1000) / (now - start) < 40;
+            isSlow = (frames * 1000) / (now - start) < 55;
         }
     };
     requestAnimationFrame(count);
@@ -38,90 +38,176 @@ function findOnScreen(selector: string): HTMLElement[] {
     );
 }
 
+function otherTheme(): ResolvedAppearance {
+    return document.documentElement.classList.contains('dark')
+        ? 'light'
+        : 'dark';
+}
+
 /** The pictures of the other theme are hidden, so the browser has not loaded them yet. Only those on the screen are needed. */
-async function loadPictures(theme: ResolvedAppearance): Promise<void> {
-    const scenes = findOnScreen('.landing .day-and-night');
-    const pictures = findOnScreen('.landing [data-theme]')
-        .map((element) => element.parentElement!)
-        .concat(scenes)
+function findPictures(theme: ResolvedAppearance): HTMLImageElement[] {
+    return findOnScreen('.landing :is(.day-and-night, [data-theme])')
+        .map((element) => element.closest('.day-and-night') ?? element)
+        .map((element) =>
+            element.matches('[data-theme]') ? element.parentElement! : element,
+        )
         .flatMap((element) => [
             ...element.querySelectorAll<HTMLImageElement>(
                 `[data-theme='${theme}'] img`,
             ),
-        ]);
+        ])
+        .filter((image, index, images) => images.indexOf(image) === index);
+}
 
-    await Promise.all(
-        [...new Set(pictures)].map((image) => {
+function decode(images: HTMLImageElement[]): Promise<unknown> {
+    return Promise.all(
+        images.map((image) => {
             image.loading = 'eager';
 
             return image.decode();
         }),
     );
+}
+
+async function loadPictures(theme: ResolvedAppearance): Promise<void> {
+    const scenes = new Set(findOnScreen('.landing .day-and-night'));
 
     // Until the next change, these keep both themes on the page, so that one can fade into the other.
-    for (const scene of document.querySelectorAll('.landing .day-and-night')) {
-        scene.toggleAttribute(
-            'data-ready',
-            scenes.includes(scene as HTMLElement),
-        );
+    for (const scene of document.querySelectorAll<HTMLElement>(
+        '.landing .day-and-night',
+    )) {
+        if (!scenes.has(scene)) {
+            delete scene.dataset.ready;
+        }
     }
+
+    // One picture that fails or takes long does not hold back the sunset of another one.
+    await Promise.allSettled([
+        decode(findPictures(theme)),
+        ...[...scenes].map(async (scene) => {
+            await decode([
+                ...scene.querySelectorAll<HTMLImageElement>(
+                    `[data-theme='${theme}'] img`,
+                ),
+            ]);
+            scene.dataset.ready = '';
+        }),
+    ]);
 }
 
 /** Load the pictures as soon as someone is about to change the theme. */
 export function prepareThemeFade(): void {
-    loadPictures(
-        document.documentElement.classList.contains('dark') ? 'light' : 'dark',
-    ).catch(() => {});
+    void loadPictures(otherTheme());
 }
 
-/**
- * Change the theme while the text is out of sight for a moment. The paintings and the plain backgrounds fade by themselves. Only opacity and transforms change, because the browser would have to draw everything else again in every frame.
- */
-async function fadeTheme(apply: () => void): Promise<void> {
-    const root = document.documentElement;
-    // The window keeps its place, so a plain cover hides what is in it. On a slow device, the whole page goes out of sight instead and nothing else moves.
-    const isPlain = isSlow;
-    const parts = isPlain
-        ? findOnScreen('.landing').map((part) => ({ part, shown: 1 }))
-        : [
-              ...findOnScreen('[data-dims]').map((part) => ({
-                  part,
-                  shown: 1,
-              })),
-              ...findOnScreen("[data-ground='card']").map((part) => ({
-                  part,
-                  shown: 0,
-              })),
-          ];
-    root.toggleAttribute('data-theme-plain', isPlain);
-    const left = parts.map(({ part, shown }) =>
-        part.animate({ opacity: 1 - shown }, { ...leaving, fill: 'forwards' }),
-    );
-    // The boats and birds wait, which leaves more time for the fade.
-    root.dataset.themeChanging = '';
-    await Promise.all(left.map((animation) => animation.finished));
+/** What a theme changes about an element. */
+const look = [
+    'color',
+    'background-color',
+    'background-image',
+    'border-top-color',
+    'border-right-color',
+    'border-bottom-color',
+    'border-left-color',
+    'fill',
+    'stroke',
+    'display',
+    'visibility',
+    'opacity',
+    'transform',
+];
 
-    root.dataset.themeFading = '';
-    flushSync(apply);
+function keepLook(original: Element, copy: HTMLElement): void {
+    const style = getComputedStyle(original);
 
-    if (!isPlain) {
-        watchSpeed(900);
-    }
-
-    for (const { part, shown } of parts) {
-        part.animate(
-            { opacity: [1 - shown, shown] },
-            { ...arriving, fill: 'backwards' },
+    for (const property of look) {
+        copy.style.setProperty(
+            property,
+            style.getPropertyValue(property),
+            'important',
         );
     }
 
-    left.forEach((animation) => animation.cancel());
-    void nextFrames().then(() => {
-        delete root.dataset.themeFading;
-        delete root.dataset.themePlain;
+    copy.style.setProperty('transition', 'none', 'important');
+    copy.removeAttribute('id');
+    // Only one of the questions with the same name can be open.
+    copy.removeAttribute('name');
+
+    if (style.display !== 'none') {
+        [...original.children].forEach((child, index) =>
+            keepLook(child, copy.children[index] as HTMLElement),
+        );
+    }
+}
+
+/** Make a picture of a part of the page that keeps the colors of this moment, for the same place. */
+function copyPart(part: HTMLElement): HTMLElement {
+    const copy = part.cloneNode(true) as HTMLElement;
+    keepLook(part, copy);
+    // It fades away itself.
+    copy.style.removeProperty('opacity');
+    copy.removeAttribute('data-blends');
+    copy.ariaHidden = 'true';
+    copy.inert = true;
+    Object.assign(copy.style, {
+        position: 'absolute',
+        zIndex: getComputedStyle(part).zIndex,
+        top: `${part.offsetTop}px`,
+        left: `${part.offsetLeft}px`,
+        width: `${part.offsetWidth}px`,
+        height: `${part.offsetHeight}px`,
+        minHeight: '0',
+        maxWidth: 'none',
+        margin: '0',
+        boxShadow: 'none',
+        pointerEvents: 'none',
     });
+
+    return copy;
+}
+
+/**
+ * Change the theme below a copy of the text and the small pictures, which fades away. The paintings and the plain backgrounds fade by themselves. Only opacity and transforms change, because the browser would have to draw everything else again in every frame.
+ */
+function blendTheme(apply: () => void): void {
+    const root = document.documentElement;
+    const parts = findOnScreen('.landing [data-blends]');
+    const copies = parts.map(copyPart);
+    parts.forEach((part, index) => part.after(copies[index]));
+
+    // The boats and birds wait, which leaves more time for the fade.
+    root.dataset.themeChanging = '';
+    root.toggleAttribute('data-theme-simple', isSlow);
+    root.dataset.themeFading = '';
+    flushSync(apply);
+
+    if (!isSlow) {
+        watchSpeed(900);
+
+        // The glow of the sunset.
+        for (const dusk of findOnScreen('.landing [data-ready] .dusk')) {
+            dusk.animate(
+                { opacity: [0, 1, 0], easing: 'ease-in-out' },
+                { duration: 900 },
+            );
+        }
+    }
+
+    for (const copy of copies) {
+        const remove = () => copy.remove();
+        copy.animate(
+            // Halfway, the text is as light as what is behind it, so that part goes by quickly.
+            { opacity: [1, 0.9, 0.1, 0], offset: [0, 0.36, 0.64, 1] },
+            { duration: 900, fill: 'forwards' },
+        ).finished.then(remove, remove);
+    }
+
+    void nextFrames().then(() => delete root.dataset.themeFading);
     clearTimeout(rest);
-    rest = window.setTimeout(() => delete root.dataset.themeChanging, 1200);
+    rest = window.setTimeout(() => {
+        delete root.dataset.themeChanging;
+        delete root.dataset.themeSimple;
+    }, 1200);
 }
 
 /** Fade the page from one theme to the other, once its pictures are there. */
@@ -129,6 +215,12 @@ export function useThemeFade(): void {
     useEffect(() => {
         let isMounted = true;
         let isWaiting = false;
+        // A quiet moment after the page is there is a good time to download them, so that the sun can set at the first change too.
+        const early = window.setTimeout(() => {
+            findPictures(otherTheme()).forEach((image) => {
+                image.loading = 'eager';
+            });
+        }, 1500);
 
         const stop = onAppearanceChange(async ({ to, apply }) => {
             if (
@@ -138,11 +230,11 @@ export function useThemeFade(): void {
                 apply();
             } else if (!isWaiting) {
                 isWaiting = true;
-                await isReady(loadPictures(to));
+                await isReady(loadPictures(to), longestWait);
                 await nextFrames();
 
                 if (isMounted) {
-                    await fadeTheme(apply);
+                    blendTheme(apply);
                 }
 
                 isWaiting = false;
@@ -151,6 +243,7 @@ export function useThemeFade(): void {
 
         return () => {
             isMounted = false;
+            clearTimeout(early);
             stop();
         };
     }, []);
