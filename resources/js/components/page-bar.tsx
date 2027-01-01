@@ -5,7 +5,7 @@ import { useSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 
 /**
- * The tabs and actions of a list. They stay at the top while the list scrolls, together with the title once the page has scrolled past it.
+ * The tabs and actions of a list. They stay at the top while the list scrolls, together with the title once the page has scrolled past it. Phones have the count below the title, so that long titles fit.
  */
 export function PageBar({
     title,
@@ -53,27 +53,32 @@ export function PageBar({
                 <div className="@container max-w-page px-4 md:px-6">
                     <div className="flex h-16 items-center gap-3 md:gap-4">
                         {isStuck && (
-                            <div className="flex min-w-0 animate-in items-center gap-3 fade-in motion-reduce:animate-none md:gap-4">
+                            <div className="relative min-w-0 animate-in fade-in motion-reduce:animate-none md:flex md:items-center md:gap-4">
                                 {icon}
                                 <button
                                     type="button"
                                     onClick={backToTop}
-                                    className="min-w-0 truncate rounded-sm font-display text-lg hover:underline md:text-xl pointer-coarse:min-h-11"
+                                    className="block max-w-full min-w-0 rounded-sm font-display hover:underline max-md:text-[1.125rem] max-md:leading-tight max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-1 md:text-xl md:pointer-coarse:min-h-11"
                                 >
-                                    {title}
+                                    <span className="block truncate">
+                                        {title}
+                                    </span>
                                     <span className="sr-only">
                                         , back to top
                                     </span>
                                 </button>
                                 {isSidebarHidden && Boolean(count) && (
-                                    <span className="shrink-0 rounded-full bg-selected px-2.5 py-0.5 text-sm font-medium text-selected-foreground">
+                                    <span className="block shrink-0 text-sm max-md:text-muted-foreground md:rounded-full md:bg-selected md:px-2.5 md:py-0.5 md:font-medium md:text-selected-foreground">
                                         {count!.toLocaleString('en')}
-                                        <span className="sr-only"> unread</span>
+                                        <span className="md:sr-only">
+                                            {' '}
+                                            unread
+                                        </span>
                                     </span>
                                 )}
                                 <span
                                     aria-hidden="true"
-                                    className="h-6 w-px shrink-0 bg-border max-sm:hidden"
+                                    className="h-6 w-px shrink-0 bg-border max-md:hidden"
                                 />
                             </div>
                         )}
