@@ -2,7 +2,8 @@
 
 services:
     - type: web
-      name: cove
+      # Render makes the address from this name: reygarcia-rss-reader.onrender.com
+      name: reygarcia-rss-reader
       runtime: docker
       plan: free
       # Next to us-east-1, where the Supabase project is. It can't change once the service exists.
