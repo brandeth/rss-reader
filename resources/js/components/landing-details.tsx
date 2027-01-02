@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { landingUrl, themes } from '@/components/landing-picture';
 import { useIsVisible } from '@/hooks/use-is-visible';
 import { useMovingScenery } from '@/hooks/use-moving-scenery';
@@ -60,7 +60,8 @@ export function LandingDetails({
 
     const hasLayers = canMove && Object.values(layers).some(Boolean);
 
-    useLayoutEffect(() => {
+    // Not a layout effect: someone who comes back has the layers already, and those run before the element of the painting is known.
+    useEffect(() => {
         if (hasLayers) {
             let stop = () => {};
             const stopWaiting = afterEntrance(() => {
