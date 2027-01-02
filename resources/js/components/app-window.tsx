@@ -75,9 +75,15 @@ export function AppWindow({ className }: { className?: string }) {
                 className,
             )}
         >
-            <LandingGround of="card" className="absolute inset-0 -z-10" />
+            {/* These two shine through at the round corners, so the paper cannot hide them alone. */}
+            <LandingGround
+                of="card"
+                data-color={900}
+                className="absolute inset-0 -z-10"
+            />
             <LandingGround
                 of="edge"
+                data-color={1500}
                 className="absolute inset-0 z-10 rounded-[inherit]"
             />
             {/* The paper of the entrance. The articles are above it, because a pencil writes them later. */}
