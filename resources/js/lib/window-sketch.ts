@@ -82,31 +82,54 @@ function drawStraight(
 /** Four lines that cross a little at the corners. */
 function drawBox(
     { left, top, right, bottom }: DOMRect,
-    inset: number,
     random: () => number,
 ): Place[][] {
-    const over = inset > 8 ? -inset / 3 : 1.5;
+    const over = 1.5;
+
+    return [
+        drawStraight([left - over, top], [right + over, top], random),
+        drawStraight([right, top - over], [right, bottom + over], random),
+        drawStraight([right + over, bottom], [left - over, bottom], random),
+        drawStraight([left, bottom + over], [left, top - over], random),
+    ];
+}
+
+/** The four sides of a sheet, each with the round corner that follows it. */
+function drawRoundBox(
+    { left, top, right, bottom }: DOMRect,
+    radius: number,
+    random: () => number,
+): Place[][] {
+    const corner = (x: number, y: number, from: number): Place[] =>
+        Array.from({ length: 7 }, (_, index) => {
+            const angle = (from + index / 6) * (Math.PI / 2);
+
+            return [
+                x + Math.cos(angle) * radius,
+                y + Math.sin(angle) * radius,
+            ] as const;
+        });
+    const start = { x: left + radius, y: top + radius };
+    const end = { x: right - radius, y: bottom - radius };
 
     return [
         [
-            [left + inset - over, top],
-            [right - inset + over, top],
+            ...drawStraight([start.x, top], [end.x, top], random),
+            ...corner(end.x, start.y, -1),
         ],
         [
-            [right, top + inset - over],
-            [right, bottom - inset + over],
+            ...drawStraight([right, start.y], [right, end.y], random),
+            ...corner(end.x, end.y, 0),
         ],
         [
-            [right - inset + over, bottom],
-            [left + inset - over, bottom],
+            ...drawStraight([end.x, bottom], [start.x, bottom], random),
+            ...corner(start.x, end.y, 1),
         ],
         [
-            [left, bottom - inset + over],
-            [left, top + inset - over],
+            ...drawStraight([left, end.y], [left, start.y], random),
+            ...corner(start.x, start.y, 2),
         ],
-    ].map(([from, to]) =>
-        drawStraight(from as unknown as Place, to as unknown as Place, random),
-    );
+    ];
 }
 
 /** Words that nobody can read yet: a quick wave for each of them. */
@@ -304,14 +327,13 @@ export function sketchFrame(
     frame: HTMLElement,
     banner: BannerSketch,
     theme: ResolvedAppearance,
-    visibleHeight: number,
 ): { lines: Line[]; washes: Wash[] } {
     const origin = frame.getBoundingClientRect();
     const drawer = createDrawer(theme, 4711);
     const { random, add } = drawer;
-    const outline = drawBox(
-        new DOMRect(0.5, 0.5, origin.width - 1, origin.height - 1),
-        14,
+    const outline = drawRoundBox(
+        new DOMRect(0.75, 0.75, origin.width - 1.5, origin.height - 1.5),
+        parseFloat(getComputedStyle(frame).borderTopLeftRadius),
         random,
     );
     outline.forEach((side, index) =>
@@ -323,7 +345,7 @@ export function sketchFrame(
     )) {
         const rect = move(element.getBoundingClientRect(), origin);
 
-        if (rect.width === 0 || rect.top > visibleHeight) {
+        if (rect.width === 0) {
             continue;
         }
 
@@ -335,7 +357,7 @@ export function sketchFrame(
         }
 
         if (kinds.includes('box')) {
-            drawBox(rect, 3, random).forEach((side, index) =>
+            drawBox(rect, random).forEach((side, index) =>
                 add(side, { start: start + index * 60, duration: 160 }),
             );
         }
@@ -383,29 +405,29 @@ export function sketchFrame(
 
     const { width } = origin;
 
-    // The color starts at the lighthouse in the banner, like in the painting.
+    // The color starts at the lighthouse in the banner, like in the painting. Each place starts when the color has almost reached it.
     const washes = (
         [
-            [0, 0.93, 70, 0.24, 1, 1300],
-            [1, 0.68, 80, 0.28, 1.1, 1400],
-            [2, 0.4, 70, 0.3, 1.2, 1520],
-            [0, 0.1, 80, 0.26, 1.5, 1640],
-            [1, 0.85, 230, 0.32, 1.6, 1560],
-            [2, 0.5, 260, 0.36, 1.8, 1680],
-            [0, 0.1, 300, 0.3, 2.3, 1760],
-            [1, 0.72, 440, 0.5, 1.7, 1800],
+            [0, 0.93, 70, 0.34, 1.7, 1300],
+            [1, 0.66, 80, 0.34, 1.6, 1550],
+            [2, 0.86, 170, 0.34, 1.9, 1640],
+            [2, 0.4, 80, 0.34, 1.7, 1740],
+            [0, 0.56, 190, 0.36, 2, 1760],
+            [2, 0.8, 320, 0.4, 2.2, 1860],
+            [1, 0.26, 200, 0.36, 2, 1860],
+            [0, 0.12, 90, 0.3, 1.8, 1880],
+            [1, 0.4, 350, 0.44, 2.2, 1900],
+            [0, 0.08, 360, 0.34, 2.2, 1940],
         ] as const
-    )
-        .filter(([, , y]) => y < visibleHeight + 100)
-        .map(([blot, x, y, reach, scaleY, start]) => ({
-            blot,
-            x: x * width,
-            y,
-            scaleX: Math.max(1.1, (reach * width) / 100),
-            scaleY,
-            start,
-            duration: 820,
-        }));
+    ).map(([blot, x, y, reach, scaleY, start]) => ({
+        blot,
+        x: x * width,
+        y,
+        scaleX: Math.max(1.4, (reach * width) / 100),
+        scaleY,
+        start,
+        duration: 820,
+    }));
 
     return { lines: drawer.lines, washes };
 }

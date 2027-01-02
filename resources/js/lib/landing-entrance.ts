@@ -49,6 +49,7 @@ const firstRow = 1450;
 const waiting = new Set<() => void>();
 let finish: (() => void) | null = null;
 let showRows: (() => void) | null = null;
+let watchRows: (() => void) | null = null;
 
 /** Run something that would slow down the entrance once it is over, or right away when there is none. */
 export function afterEntrance(run: () => void): () => void {
@@ -173,6 +174,10 @@ function play(sheets: Sheet[]): void {
         last = now;
         sheets.forEach((sheet) => drawSheet(sheet, time));
 
+        if (time > firstRow) {
+            watchRows?.();
+        }
+
         if (slow > 8) {
             leave(300);
             showRows?.();
@@ -185,31 +190,25 @@ function play(sheets: Sheet[]): void {
     requestAnimationFrame(draw);
 }
 
-/** Put the frame of the window on a sheet, as far as it is on the screen. */
+/** Put the frame of the window on a sheet, if it is on the screen. */
 function createFrame(
     canvas: HTMLCanvasElement,
     banner: BannerSketch,
     theme: ResolvedAppearance,
     blots: HTMLCanvasElement[],
 ): Sheet | null {
-    const { top, width, height } = canvas.getBoundingClientRect();
-    const visibleHeight = Math.min(height, window.innerHeight - top + 80);
+    const { top, width } = canvas.getBoundingClientRect();
 
-    if (width === 0 || visibleHeight <= 80) {
+    if (width === 0 || top >= window.innerHeight) {
         canvas.style.height = '0';
 
         return null;
     }
 
-    const content = sketchFrame(
-        canvas.parentElement!,
-        banner,
-        theme,
-        visibleHeight,
-    );
-    canvas.style.height = `${visibleHeight}px`;
-
-    return createSheet(canvas, width, { ...content, blots });
+    return createSheet(canvas, width, {
+        ...sketchFrame(canvas.parentElement!, banner, theme),
+        blots,
+    });
 }
 
 /** Write one row of the list, and then let its text appear. */
@@ -284,14 +283,14 @@ function prepareRows(): void {
         { threshold: 0.4 },
     );
     rows.forEach((row) => (row.dataset.hidden = ''));
-    const first = window.setTimeout(
-        () => rows.forEach((row) => observer.observe(row)),
-        firstRow,
-    );
+    watchRows = () => {
+        watchRows = null;
+        rows.forEach((row) => observer.observe(row));
+    };
 
     showRows = () => {
         showRows = null;
-        clearTimeout(first);
+        watchRows = null;
         clearTimeout(timer);
         observer.disconnect();
         rows.forEach((row) => delete row.dataset.hidden);
