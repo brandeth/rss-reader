@@ -997,6 +997,84 @@
     }
 }
 
+/* The paper for the pencil, in the color of the page. The script removes it. If that does not work, it goes away by itself. */
+.landing .entrance {
+    --paper: #fdf1e1;
+    --paper-top: var(--paper);
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(var(--paper-top), var(--paper) 50%);
+
+    .dark & {
+        --paper: #07141c;
+    }
+
+    [data-entrance] & {
+        display: block;
+    }
+
+    [data-entrance='wait'] & {
+        animation: entrance-leave 0.3s 6s forwards;
+    }
+
+    /* The script has painted the paper on it. */
+    [data-entrance='play'] & {
+        background: none;
+    }
+}
+
+/* Phones have more sky above it. */
+@media (width < 48rem) {
+    .dark .landing-horizon .entrance {
+        --paper-top: #0b1a24;
+    }
+}
+
+/* The shadow would show the window below the paper. */
+.landing [data-window] {
+    transition: box-shadow 0.5s;
+
+    [data-entrance] & {
+        box-shadow: none;
+    }
+}
+
+/* The articles appear when the pencil has written them. */
+.landing [data-row] {
+    > :not(.row-sheet) {
+        transition: opacity 0.35s ease-in-out;
+    }
+
+    [data-entrance='wait'] &,
+    &[data-hidden] {
+        border-color: transparent;
+
+        > :not(.row-sheet) {
+            opacity: 0;
+        }
+    }
+
+    [data-entrance='wait'] & > * {
+        animation: entrance-show 0.3s 6s forwards;
+    }
+
+    .row-sheet {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+}
+
+@keyframes entrance-show {
+    to {
+        opacity: 1;
+    }
+}
+
 @keyframes entrance-leave {
     to {
         visibility: hidden;
@@ -1286,40 +1364,6 @@
  */
 .landing-horizon {
     isolation: isolate;
-
-    /* The paper for the pencil, in the color of the page. The script removes it. If that does not work, it goes away by itself. */
-    .entrance {
-        display: none;
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        --paper: #fdf1e1;
-        --paper-top: var(--paper);
-        background: linear-gradient(var(--paper-top), var(--paper) 50%);
-
-        .dark & {
-            --paper: #07141c;
-
-            /* Phones have more sky above it. */
-            @media (width < 48rem) {
-                --paper-top: #0b1a24;
-            }
-        }
-
-        [data-entrance] & {
-            display: block;
-        }
-
-        [data-entrance='wait'] & {
-            animation: entrance-leave 0.3s 6s forwards;
-        }
-
-        /* The script has painted the paper on it. */
-        [data-entrance='play'] & {
-            background: none;
-        }
-    }
 
     .sky {
         position: absolute;

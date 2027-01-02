@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import bannerSketch from '../../images/hero/banner-sketch.json?url';
 import { LandingDetails } from '@/components/landing-details';
 import { landingUrl, themes } from '@/components/landing-picture';
 import { startEntrance } from '@/lib/landing-entrance';
@@ -84,7 +85,11 @@ function Entrance() {
     const ref = useRef<HTMLCanvasElement>(null);
 
     useEffect(
-        () => startEntrance(ref.current!, landingUrl('hero-sketch.json')),
+        () =>
+            startEntrance(ref.current!, {
+                painting: landingUrl('hero-sketch.json'),
+                banner: bannerSketch,
+            }),
         [],
     );
 
