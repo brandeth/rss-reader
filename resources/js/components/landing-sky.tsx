@@ -1,5 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useRef } from 'react';
 import { landingUrl, themes } from '@/components/landing-picture';
+import { useIsVisible } from '@/hooks/use-is-visible';
+import { useMovingScenery } from '@/hooks/use-moving-scenery';
 
 /** Next to the text on most phones. The first two numbers are percentages of the width and distances from the top in rem. */
 const stars = [
@@ -21,43 +23,65 @@ const stars = [
 ];
 
 const birds = [
-    { left: '79%', top: '10.1rem', width: 18 },
-    { left: '89%', top: '11.4rem', width: 13 },
+    { left: '79%', top: '10.1rem', width: 18, animationDelay: '-0.6s' },
+    { left: '89%', top: '11.4rem', width: 13, animationDelay: '-2.2s' },
 ];
 
-/** They have the shape of a cloud in the painting. */
+/** The left one and the right one, which meet in the body. */
+const wings = [
+    'M-26-6q16-4 26 5Q2.5 2 1.5 4.4 0 6-2 5-10-5-26-6Z',
+    'M0-1Q10-14 29-9 11-10 1 5-1 6-2.4 4-2.5 1 0-1Z',
+];
+
+/** They have the shape of a cloud in the painting. Their color comes up from there, at a time in milliseconds of the entrance. */
 const clouds = [
-    { left: '66%', top: '6.5rem', width: '42%', opacity: 1 },
-    { left: '76%', top: '14.1rem', width: '34%', opacity: 0.7 },
-    { left: '-14%', top: '4.4rem', width: '36%', opacity: 0.55 },
-    { left: '52%', top: '23.6rem', width: '38%', opacity: 0.8 },
+    { left: '52%', top: '23.6rem', width: '38%', opacity: 0.8, color: 1500 },
+    { left: '76%', top: '14.1rem', width: '34%', opacity: 0.7, color: 1750 },
+    { left: '66%', top: '6.5rem', width: '42%', opacity: 1, color: 1950 },
+    { left: '-14%', top: '4.4rem', width: '36%', opacity: 0.55, color: 2000 },
 ];
 
 /**
  * The sky behind the text on phones, where the painting of the lighthouse starts below it. It goes on behind the painting, which fades into it. High contrast leaves it out.
  */
 export function LandingSky() {
+    const ref = useRef<HTMLDivElement>(null);
+    const canMove = useMovingScenery(
+        '(prefers-reduced-motion: no-preference) and (width < 48rem)',
+    );
+    const isVisible = useIsVisible(ref);
     const cloud = { maskImage: `url(${landingUrl('cloud.webp')})` };
 
     return (
         <div
+            ref={ref}
             aria-hidden="true"
             className="landing-sky day-and-night pointer-events-none absolute inset-x-0 -top-(--head) -bottom-32 select-none in-data-[contrast=high]:hidden md:hidden forced-colors:hidden"
         >
             {themes.map(({ theme }) => (
                 <div key={theme} data-theme={theme}>
-                    {clouds.map(({ opacity, ...place }) => (
+                    {theme === 'dark' && (
+                        <div data-color={1900} className="glow" />
+                    )}
+                    {clouds.map(({ opacity, color, ...place }) => (
                         <div
                             key={place.top}
+                            data-pencil="cloud"
+                            data-color={color}
                             className="cloud"
                             style={{ ...cloud, ...place, opacity }}
                         />
                     ))}
                     {theme === 'dark' ? (
-                        <svg className="absolute size-full" fill="#dfe9ea">
+                        <svg
+                            data-color={1700}
+                            className="absolute size-full"
+                            fill="#dfe9ea"
+                        >
                             {stars.map(([x, y, size]) => (
                                 <circle
                                     key={`${x}-${y}`}
+                                    data-pencil="star"
                                     cx={`${x}%`}
                                     cy={`${y}rem`}
                                     r={size}
@@ -66,21 +90,38 @@ export function LandingSky() {
                             ))}
                         </svg>
                     ) : (
-                        birds.map((bird) => (
-                            <svg
-                                key={bird.left}
-                                viewBox="-27 -14 57 20"
-                                fill="#124848"
-                                className="absolute -rotate-12"
-                                style={bird as CSSProperties}
-                            >
-                                <path d="M-26-6q16-4 26 5Q10-14 29-9 11-10 1 5L-2 5Q-10-5-26-6Z" />
-                            </svg>
-                        ))
+                        <div
+                            data-color={1850}
+                            data-paused={canMove && isVisible ? undefined : ''}
+                            className="landing-layers absolute inset-0"
+                        >
+                            <div className="flock inset-0">
+                                {birds.map(({ animationDelay, ...place }) => (
+                                    <div
+                                        key={place.left}
+                                        data-pencil="bird"
+                                        className="gull aspect-57/20 -rotate-12"
+                                        style={{ ...place, animationDelay }}
+                                    >
+                                        {wings.map((wing) => (
+                                            <svg
+                                                key={wing}
+                                                viewBox="-27 -14 57 20"
+                                                fill="#124848"
+                                                style={{ animationDelay }}
+                                            >
+                                                <path d={wing} />
+                                            </svg>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
                     )}
                 </div>
             ))}
             <div className="dusk" />
+            <canvas className="entrance" />
         </div>
     );
 }

@@ -9,6 +9,7 @@ import {
     drawSheet,
     pencils,
 } from '@/lib/pencil';
+import { sketchSky } from '@/lib/sky-sketch';
 import type { BannerSketch } from '@/lib/window-sketch';
 import { sketchFrame, sketchRow } from '@/lib/window-sketch';
 
@@ -49,6 +50,7 @@ const firstRow = 1450;
 const waiting = new Set<() => void>();
 let finish: (() => void) | null = null;
 let showRows: (() => void) | null = null;
+let showColors: (() => void) | null = null;
 let watchRows: (() => void) | null = null;
 
 /** Run something that would slow down the entrance once it is over, or right away when there is none. */
@@ -81,7 +83,40 @@ function findSheets(): HTMLCanvasElement[] {
     ];
 }
 
+/** Keep what the paper does not cover out of sight until the color gets there. Each part says when that is. */
+function prepareColors(theme: ResolvedAppearance): void {
+    const animations = [
+        ...document.querySelectorAll<HTMLElement>('.landing [data-color]'),
+    ]
+        .filter((part) => {
+            const scene = part.closest<HTMLElement>('[data-theme]');
+
+            return !scene || scene.dataset.theme === theme;
+        })
+        .map((part) =>
+            part.animate([{ opacity: 0 }, {}], {
+                delay: Number(part.dataset.color),
+                duration: 600,
+                easing: 'ease-in-out',
+                fill: 'backwards',
+            }),
+        );
+
+    showColors = () => {
+        showColors = null;
+
+        for (const animation of animations) {
+            const delay = Number(animation.effect!.getTiming().delay);
+            animation.currentTime = Math.max(
+                delay,
+                Number(animation.currentTime),
+            );
+        }
+    };
+}
+
 function close(): void {
+    showColors = null;
     delete document.documentElement.dataset.entrance;
 
     for (const canvas of findSheets()) {
@@ -160,7 +195,10 @@ function play(sheets: Sheet[]): void {
             );
         }
     };
-    finish = () => leave(200);
+    finish = () => {
+        leave(200);
+        showColors?.();
+    };
 
     const draw = (now: number) => {
         if (isOver) {
@@ -180,6 +218,7 @@ function play(sheets: Sheet[]): void {
 
         if (slow > 8) {
             leave(300);
+            showColors?.();
             showRows?.();
         } else if (time > fade.start) {
             leave(fade.duration);
@@ -209,6 +248,20 @@ function createFrame(
         ...sketchFrame(canvas.parentElement!, banner, theme),
         blots,
     });
+}
+
+/** Put the lines of the sky on a sheet without paper, because the sky below is plain. Only phones have it. */
+function createSky(
+    canvas: HTMLCanvasElement,
+    theme: ResolvedAppearance,
+): Sheet | null {
+    return canvas.clientWidth === 0
+        ? null
+        : createSheet(canvas, canvas.clientWidth, {
+              lines: sketchSky(canvas, theme),
+              washes: [],
+              blots: [],
+          });
 }
 
 /** Write one row of the list, and then let its text appear. */
@@ -374,9 +427,14 @@ export function startEntrance(
 
         const frames = findSheets()
             .filter((sheet) => sheet !== canvas)
-            .map((sheet) => createFrame(sheet, banner, theme, blots))
+            .map((sheet) =>
+                sheet.closest('.landing-sky')
+                    ? createSky(sheet, theme)
+                    : createFrame(sheet, banner, theme, blots),
+            )
             .filter((sheet) => sheet !== null);
         prepareRows();
+        prepareColors(theme);
         play([painting, ...frames]);
     });
 

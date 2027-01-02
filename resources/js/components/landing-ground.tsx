@@ -6,12 +6,16 @@ import { cn } from '@/lib/utils';
 export function LandingGround({
     of,
     className,
+    ...props
 }: {
     of: 'page' | 'sidebar' | 'card' | 'edge';
     className?: string;
+    /** When it appears in the entrance, in milliseconds. */
+    'data-color'?: number;
 }) {
     return (
         <div
+            {...props}
             aria-hidden="true"
             data-ground={of}
             className={cn(
