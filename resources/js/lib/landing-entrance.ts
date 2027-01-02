@@ -65,6 +65,11 @@ export function afterEntrance(run: () => void): () => void {
     return () => waiting.delete(run);
 }
 
+/** Whether the pencil is at work, which needs all the time of the browser. */
+export function isDrawing(): boolean {
+    return document.documentElement.dataset.entrance === 'play';
+}
+
 /** Show the painting soon, such as when the theme is about to change. */
 export function endEntrance(): void {
     finish?.();

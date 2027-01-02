@@ -959,7 +959,7 @@
     }
 
     > .flock {
-        animation: layer-fly 22s ease-in-out infinite alternate;
+        animation: layer-fly 22s -11s ease-in-out infinite alternate;
     }
 
     .gull {
@@ -977,11 +977,11 @@
     > .sail {
         --from: -1%;
         --to: 1%;
-        animation: layer-drift 13s ease-in-out infinite alternate;
+        animation: layer-drift 13s -6.5s ease-in-out infinite alternate;
     }
 
     .boat {
-        animation: layer-bob 3s ease-in-out infinite alternate;
+        animation: layer-bob 3s -1.5s ease-in-out infinite alternate;
     }
 
     > .grass {
@@ -992,7 +992,7 @@
         animation: layer-rise 6s ease-in-out infinite;
     }
 
-    :is([data-paused], [data-theme-changing]) & * {
+    :is([data-paused], [data-theme-changing], [data-entrance]) & * {
         animation-play-state: paused !important;
     }
 }
@@ -1016,15 +1016,15 @@
 
 @keyframes layer-fly {
     0% {
-        transform: translate(-3.1%, 0.8%);
+        transform: translate(-3.6%, 2.4%);
     }
 
     50% {
-        transform: translate(0.5%, -1.6%);
+        transform: none;
     }
 
     100% {
-        transform: translate(4.9%, 0.4%);
+        transform: translate(4.4%, 2%);
     }
 }
 
